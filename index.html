@@ -7,7 +7,7 @@
 <title>Luiz Dias — Portfólio</title>
 <link rel="alternate" hreflang="pt-BR" href="https://portfolio-luizdias.vercel.app/">
 <link rel="alternate" hreflang="en" href="https://portfolio-luizdias.vercel.app/en/">
-<meta name="description" content="Luiz Dias — solução de problemas, automação de processos e desenvolvimento de soluções digitais para empresas.">
+<meta name="description" content="Luiz Dias — desenvolvimento de sistemas internos e automação de processos com React, TypeScript, Node.js e PostgreSQL.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
@@ -115,6 +115,16 @@ section.block { margin-top: 80px; scroll-margin-top: 72px; }
 .prob .where { display: flex; flex-wrap: wrap; gap: 6px; }
 .prob .where a { font: 500 .76rem/1 var(--f-mono); text-decoration: none; padding: 5px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); }
 .prob .where a:hover { color: var(--ink); border-color: var(--ink-3); }
+
+/* portal */
+.mods { padding: 8px 22px 16px; background: var(--panel-2); align-self: stretch; }
+.mods ul { list-style: none; margin: 0; padding: 0; }
+.mods li { padding: 14px 0; border-bottom: 1px dashed var(--line); display: grid; gap: 5px; }
+.mods li:last-child { border-bottom: 0; }
+.mods .mh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.mods .mh b { font-weight: 600; }
+.mods p { margin: 0; font-size: .92rem; color: var(--ink-2); }
+.project .pipeline { border-top: 1px solid var(--line); }
 
 /* método */
 .method { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; counter-reset: s; }
@@ -283,6 +293,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
     <a class="brand" href="#inicio"><i></i>luiz.dias</a>
     <div class="right">
     <nav aria-label="Seções">
+      <a href="#portal">Portal DIME</a>
       <a href="#problemas">O que resolvo</a>
       <a href="#projetos">Projetos</a>
       <a href="#orion">ORION</a>
@@ -305,7 +316,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
         <div class="label"><b>&gt;</b> solução de problemas · automação de processos · soluções digitais</div>
         <h1>Luiz Dias</h1>
         <p class="role">Transformo processos manuais em <span>fluxos digitais organizados</span>.</p>
-        <p class="lede">Trabalho como jovem aprendiz na DIME Distribuidora desde janeiro de 2026. No setor de frota, os controles ficavam espalhados em planilhas, então comecei a desenvolver sistemas para resolver isso. Hoje são cinco, em quatro áreas da empresa. Também desenvolvo o ORION, um assistente que cria sistemas a partir de pedidos em linguagem natural. Curso Análise e Desenvolvimento de Sistemas na UNISUAM (5º período).</p>
+        <p class="lede">Sou jovem aprendiz na DIME Distribuidora desde janeiro de 2026. Na frota, os controles ficavam espalhados em planilhas, então comecei a desenvolver sistemas para resolver isso. Hoje levo esses sistemas para o portal corporativo da empresa, no frontend e no backend, com React, TypeScript, Node.js e PostgreSQL. Curso Análise e Desenvolvimento de Sistemas na UNISUAM (5º período) e, fora do trabalho, desenvolvo o ORION.</p>
         <div class="cta">
           <a class="btn" href="#projetos">Ver projetos</a>
           <a class="btn alt" href="cv/Curriculo_Luiz_Dias.pdf" target="_blank" rel="noopener">Currículo (PDF) ↓</a>
@@ -321,14 +332,59 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
     <div class="strip" aria-label="Resumo">
       <div><b>5</b><span>sistemas internos desenvolvidos</span></div>
       <div><b>4</b><span>áreas envolvidas: frota, comercial, qualidade e transporte terceirizado</span></div>
-      <div><b>10</b><span>sistemas gerados pelo ORION em testes</span></div>
+      <div><b>3</b><span>módulos integrados ao portal corporativo</span></div>
       <div><b>334</b><span>notas fiscais lidas por automação (OCR)</span></div>
     </div>
   </div>
 
+  <section class="block" id="portal">
+    <div class="sec-head">
+      <div class="label"><b>01</b> / trabalho atual</div>
+      <h2 class="sec">De sistemas avulsos a módulos do portal da empresa</h2>
+      <p>Os sistemas que criei para cada setor estão virando módulos do Portal DIME, onde ficam os sistemas internos da empresa. É o meu trabalho mais recente e o mais completo tecnicamente.</p>
+    </div>
+    <article class="project">
+      <div class="p-head">
+        <div class="p-title"><h3>Portal DIME</h3><span class="status s-ok">em desenvolvimento contínuo</span></div>
+      </div>
+      <dl class="ficha">
+        <div><dt>período</dt><dd>nov/2026 – atual</dd></div>
+        <div><dt>objetivo</dt><dd>Reunir em um só portal sistemas que nasceram separados, com login e permissões únicos</dd></div>
+        <div><dt>minha contribuição</dt><dd>Módulos completos: banco de dados, API, telas, testes e documentação</dd></div>
+      </dl>
+      <div class="p-body">
+        <div class="story">
+          <div><h4>problema</h4><p>Cada sistema tinha seu próprio login, banco e visual. Isso dificultava controlar acessos, cruzar informações e manter tudo atualizado.</p></div>
+          <div><h4>o que faço</h4><ul><li>Migro as regras de cada sistema para a API e o banco do portal.</li><li>Construo as telas em React com o design system do portal.</li><li>Aplico permissões por perfil e registro de alterações.</li><li>Escrevo testes automatizados e envio o código para revisão por pull request.</li><li>Integro serviços externos: abastecimento (SOAP), Gmail e armazenamento de arquivos.</li></ul></div>
+          <p class="login">O portal é interno, por isso não tem demo pública. As demos abaixo são dos sistemas que deram origem aos módulos.</p>
+          <div class="tools"><span>React</span><span>TypeScript</span><span>Tailwind</span><span>Node.js</span><span>Express</span><span>Prisma</span><span>PostgreSQL</span><span>AWS S3</span><span>Vitest</span><span>Git</span></div>
+        </div>
+        <div class="mods">
+          <ul>
+            <li><div class="mh"><b>Frota</b><span class="status s-ok">integrado</span></div><p>Veículos, motoristas, multas, manutenções, combustível, chamados e checklists em vídeo. Ficha por veículo com modelo 3D e QR Code.</p></li>
+            <li><div class="mh"><b>Qualidade 10S</b><span class="status s-ok">integrado</span></div><p>Vistorias, não conformidades, auditorias, indicadores e relatórios em PDF, Word e Excel. Painel para a gestão com metas e modo TV.</p></li>
+            <li><div class="mh"><b>Motoristas agregados</b><span class="status s-ok">integrado</span></div><p>Serviços e ocorrências de terceiros, com comissão, bônus e fechamento por quinzena.</p></li>
+            <li><div class="mh"><b>Frota comercial</b><span class="status s-warn">em desenvolvimento</span></div><p>Reservas e rotas, área do condutor no celular, assinatura digital e acompanhamento no mapa em tempo real.</p></li>
+            <li><div class="mh"><b>RH e Departamento Pessoal</b><span class="status s-mute">protótipo</span></div><p>Telas de admissão, férias, benefícios, treinamentos e triagem de currículos em PDF.</p></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pipeline" aria-label="Como um sistema vira módulo do portal">
+        <ol>
+          <li><b>Sistema original</b><span>Primeira versão, criada para o setor.</span></li>
+          <li><b>Regras</b><span>Cálculos, status e exceções mapeados.</span></li>
+          <li><b>Banco e API</b><span>Prisma, PostgreSQL e Express.</span></li>
+          <li><b>Telas</b><span>React e TypeScript.</span></li>
+          <li><b>Testes e revisão</b><span>Vitest e pull request.</span></li>
+          <li><b>Integração</b><span>Módulo dentro do portal.</span></li>
+        </ol>
+      </div>
+    </article>
+  </section>
+
   <section class="block" id="problemas">
     <div class="sec-head">
-      <div class="label"><b>01</b> / o que eu resolvo</div>
+      <div class="label"><b>02</b> / o que eu resolvo</div>
       <h2 class="sec">Problemas comuns em qualquer empresa, e como resolvi cada um</h2>
       <p>Estes problemas apareceram na operação de uma distribuidora, mas existem em empresas de qualquer setor. Cada um aponta para o projeto em que foi tratado.</p>
     </div>
@@ -357,7 +413,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
   </section>
 
   <section class="block" aria-labelledby="como">
-    <div class="sec-head"><div class="label"><b>02</b> / como eu trabalho</div><h2 class="sec" id="como">Do problema observado à melhoria em uso</h2></div>
+    <div class="sec-head"><div class="label"><b>03</b> / como eu trabalho</div><h2 class="sec" id="como">Do problema observado à melhoria em uso</h2></div>
     <ol class="method">
       <li><b>Observar a rotina</b><span>Acompanhar como o trabalho é feito de verdade e onde ele trava.</span></li>
       <li><b>Identificar o gargalo</b><span>Tarefas manuais, retrabalho, informação espalhada, prazos sem controle.</span></li>
@@ -368,9 +424,9 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
   <section class="block" id="projetos">
     <div class="sec-head">
-      <div class="label"><b>03</b> / projetos em destaque</div>
+      <div class="label"><b>04</b> / projetos em destaque</div>
       <h2 class="sec">Soluções criadas para problemas reais</h2>
-      <p>Cada ficha mostra o período documentado, a situação atual e a minha contribuição. As demonstrações usam empresa e dados fictícios.</p>
+      <p>Estas são as primeiras versões, em JavaScript e Supabase, que deram origem aos módulos do portal. As demonstrações usam empresa e dados fictícios.</p>
     </div>
     <nav class="index" aria-label="Projetos">
       <a href="#frota"><span>01</span>Gestão de Frota</a>
@@ -384,11 +440,11 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
     <article class="project" id="frota">
       <div class="p-head">
-        <div class="p-title"><span class="p-num">01</span><h3>Sistema de Gestão de Frota</h3><span class="status s-ok">em uso · evolução contínua</span></div>
-        <div class="actions"><a class="btn" href="frota/" target="_blank" rel="noopener">Abrir demo ↗</a></div>
+        <div class="p-title"><span class="p-num">01</span><h3>Sistema de Gestão de Frota</h3><span class="status s-ok">em uso · agora também no portal</span></div>
+        <div class="actions"><a class="btn" href="frota/" target="_blank" rel="noopener">Abrir demo ↗</a><a class="btn alt" href="https://github.com/luizdiaz1/gestao-de-frota" target="_blank" rel="noopener">Código ↗</a></div>
       </div>
       <dl class="ficha">
-        <div><dt>período</dt><dd>2026 – atual<small>registro mais antigo: 18/06/2026</small></dd></div>
+        <div><dt>período</dt><dd>2026 – atual</dd></div>
         <div><dt>objetivo</dt><dd>Centralizar os controles de um setor inteiro e tirar a dependência de planilhas</dd></div>
         <div><dt>minha contribuição</dt><dd>Levantamento, definição dos fluxos, desenvolvimento, manutenção e evolução</dd></div>
       </dl>
@@ -423,14 +479,14 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
     <article class="project" id="passeio">
       <div class="p-head">
-        <div class="p-title"><span class="p-num">02</span><h3>Controle de Veículos de Passeio</h3><span class="status s-ok">publicado · em evolução</span></div>
+        <div class="p-title"><span class="p-num">02</span><h3>Controle de Veículos de Passeio</h3><span class="status s-ok">publicado · versão do portal em desenvolvimento</span></div>
         <div class="actions">
           <a class="btn" href="promotor/" target="_blank" rel="noopener">Painel de controle ↗</a>
-          <a class="btn alt" href="promotor/#/condutor" target="_blank" rel="noopener">Área do condutor ↗</a>
+          <a class="btn alt" href="promotor/#/condutor" target="_blank" rel="noopener">Área do condutor ↗</a><a class="btn alt" href="https://github.com/luizdiaz1/controle-veiculos-passeio" target="_blank" rel="noopener">Código ↗</a>
         </div>
       </div>
       <dl class="ficha">
-        <div><dt>período</dt><dd>2026<small>versão analisada: 08/10/2026 · início a confirmar</small></dd></div>
+        <div><dt>período</dt><dd>2026</dd></div>
         <div><dt>objetivo</dt><dd>Comprovar e acompanhar o uso dos carros da equipe comercial</dd></div>
         <div><dt>minha contribuição</dt><dd>Levantamento, definição do fluxo de retirada e devolução, desenvolvimento e ajustes</dd></div>
       </dl>
@@ -463,11 +519,11 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
     <article class="project" id="qualidade">
       <div class="p-head">
-        <div class="p-title"><span class="p-num">03</span><h3>Sistema de Qualidade 10S</h3><span class="status s-info">em implantação</span></div>
-        <div class="actions"><a class="btn" href="qualidade/" target="_blank" rel="noopener">Abrir demo ↗</a></div>
+        <div class="p-title"><span class="p-num">03</span><h3>Sistema de Qualidade 10S</h3><span class="status s-ok">integrado ao portal</span></div>
+        <div class="actions"><a class="btn" href="qualidade/" target="_blank" rel="noopener">Abrir demo ↗</a><a class="btn alt" href="https://github.com/luizdiaz1/qualidade-10s" target="_blank" rel="noopener">Código ↗</a></div>
       </div>
       <dl class="ficha">
-        <div><dt>período</dt><dd>2026<small>versão analisada: 06/10/2026 · início a confirmar</small></dd></div>
+        <div><dt>período</dt><dd>2026</dd></div>
         <div><dt>objetivo</dt><dd>Digitalizar vistorias e auditorias e acompanhar as correções</dd></div>
         <div><dt>minha contribuição</dt><dd>Tradução do relatório e das planilhas oficiais em fluxo digital, desenvolvimento e ajustes</dd></div>
       </dl>
@@ -503,7 +559,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
         <div class="actions"><a class="btn" href="frota/" target="_blank" rel="noopener">Ver na demo ↗</a></div>
       </div>
       <dl class="ficha">
-        <div><dt>período</dt><dd>2026<small>versão analisada do app: 01/10/2026 · início a confirmar</small></dd></div>
+        <div><dt>período</dt><dd>2026</dd></div>
         <div><dt>objetivo</dt><dd>Documentar o estado dos veículos e as ocorrências com evidência</dd></div>
         <div><dt>minha contribuição</dt><dd>Definição dos registros, desenvolvimento do app e dos módulos de ocorrências</dd></div>
       </dl>
@@ -533,11 +589,11 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
     <article class="project" id="agregados">
       <div class="p-head">
-        <div class="p-title"><span class="p-num">05</span><h3>Controle de Agregados e CIOT</h3><span class="status s-warn">em desenvolvimento</span></div>
-        <div class="actions"><a class="btn" href="agregados/" target="_blank" rel="noopener">Abrir demo ↗</a></div>
+        <div class="p-title"><span class="p-num">05</span><h3>Controle de Agregados e CIOT</h3><span class="status s-ok">integrado ao portal</span></div>
+        <div class="actions"><a class="btn" href="agregados/" target="_blank" rel="noopener">Abrir demo ↗</a><a class="btn alt" href="https://github.com/luizdiaz1/controle-agregados-ciot" target="_blank" rel="noopener">Código ↗</a></div>
       </div>
       <dl class="ficha">
-        <div><dt>período</dt><dd>2026<small>versão analisada: 05/10/2026 · início a confirmar</small></dd></div>
+        <div><dt>período</dt><dd>2026</dd></div>
         <div><dt>objetivo</dt><dd>Organizar serviços de terceiros e padronizar o cálculo da remuneração</dd></div>
         <div><dt>minha contribuição</dt><dd>Estruturação das informações e das regras, desenvolvimento</dd></div>
       </dl>
@@ -551,7 +607,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
               <li>Calculadora de pagamento por quinzena, CIOTs, relatórios e auditoria.</li>
             </ul>
           </div>
-          <div><h4>resultados</h4><p>Ainda em desenvolvimento. Na demonstração, as regras de remuneração já são aplicadas de forma padronizada.</p></div>
+          <div><h4>resultados</h4><p>Regras de remuneração aplicadas sempre da mesma forma. O módulo já faz parte do Portal DIME.</p></div>
           <p class="login">Entrar na demo: <code>qualquer e-mail e senha</code></p>
           <div class="tools"><span>JavaScript (ES modules)</span><span>Supabase</span></div>
         </div>
@@ -578,23 +634,23 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
         <p>Reconhecimento de texto em notas fiscais de serviço para localizar as placas dos veículos, sem conferir documento por documento.</p>
       </article>
       <article class="mini">
-        <span class="k">projeto pessoal</span>
-        <h4>ORION</h4>
-        <p>Assistente que gera sistemas completos a partir de um pedido em linguagem natural. Detalhes logo abaixo.</p>
+        <span class="k">app · pwa · em testes</span>
+        <h4>Chamados por QR Code</h4>
+        <p>O motorista lê o QR Code do veículo e abre o chamado pelo celular, sem login. Funciona sem internet e envia quando a conexão volta.</p>
       </article>
     </div>
   </section>
 
   <section class="block" id="orion">
     <div class="sec-head">
-      <div class="label"><b>04</b> / projeto pessoal em destaque</div>
+      <div class="label"><b>05</b> / projeto pessoal em destaque</div>
       <h2 class="sec">ORION: do pedido em linguagem natural ao sistema funcionando</h2>
       <p>O ORION é o projeto em que levo a automação um passo adiante: em vez de construir cada sistema à mão, construo o assistente que os constrói.</p>
     </div>
     <article class="orion">
       <div class="orion-top">
         <div class="orion-intro">
-          <span class="status s-warn" style="justify-self:start">em desenvolvimento · desde 07/10/2026 (etapa documentada)</span>
+          <span class="status s-warn" style="justify-self:start">em desenvolvimento · desde out/2026</span>
           <h3>Um assistente de IA para Windows que cria e mantém sistemas</h3>
           <p>A partir de um pedido como “faça um sistema completo de gestão de frota”, o ORION define a estrutura, gera o código, testa o resultado e coloca o sistema no ar no próprio computador. Depois, aceita mudanças por conversa (“adicione o campo X”, “crie um relatório de Y”) e guarda cada versão.</p>
           <ul class="caps">
@@ -668,7 +724,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
   <section class="block" id="trajetoria">
     <div class="sec-head">
-      <div class="label"><b>05</b> / trajetória</div>
+      <div class="label"><b>06</b> / trajetória</div>
       <h2 class="sec">Da operação para a criação de soluções</h2>
       <p>A experiência na DIME Distribuidora foi onde aprendi a enxergar processos de dentro: primeiro executando, depois identificando o que travava e construindo a solução.</p>
     </div>
@@ -676,28 +732,31 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
       <li><div class="t-date">jan–mar/2026<small>DIME Distribuidora</small></div><div class="t-dot"></div><div class="t-body"><b>Jovem Aprendiz – Expedição</b><span>Contato com o fluxo operacional e com a ligação entre operação e áreas administrativas.</span></div></li>
       <li><div class="t-date">abr/2026 · atual<small>DIME Distribuidora</small></div><div class="t-dot"></div><div class="t-body"><b>Jovem Aprendiz – Auxiliar de Frota</b><span>Rotinas administrativas e operacionais do setor; apoio à continuidade das atividades durante as férias do supervisor.</span></div></li>
       <li><div class="t-date">abr–jul/2026<small>relatórios</small></div><div class="t-dot"></div><div class="t-body"><b>Indicadores para a gestão</b><span>Relatórios mensais de eficiência de combustível com critério de cálculo definido.</span></div></li>
-      <li><div class="t-date">18/06/2026<small>registro mais antigo</small></div><div class="t-dot"></div><div class="t-body"><b>Sistema de Gestão de Frota</b><span>Plataforma que substitui as planilhas do setor; segue em uso e evolução.</span></div></li>
-      <li><div class="t-date">out/2026<small>versões analisadas</small></div><div class="t-dot"></div><div class="t-body"><b>Soluções para outras áreas</b><span>Veículos de Passeio (comercial), Qualidade 10S, Checklists e Ocorrências, Agregados e CIOT.</span></div></li>
-      <li><div class="t-date">07/10/2026<small>etapa documentada</small></div><div class="t-dot"></div><div class="t-body"><b>ORION</b><span>Assistente que gera sistemas; 10 sistemas gerados entre 09 e 11/10/2026.</span></div></li>
+      <li><div class="t-date">jun/2026<small>primeiro sistema</small></div><div class="t-dot"></div><div class="t-body"><b>Sistema de Gestão de Frota</b><span>Plataforma que substitui as planilhas do setor; segue em uso e evolução.</span></div></li>
+      <li><div class="t-date">jun–out/2026<small>novos sistemas</small></div><div class="t-dot"></div><div class="t-body"><b>Soluções para outras áreas</b><span>Veículos de Passeio (comercial), Qualidade 10S, Checklists e Ocorrências, Agregados e CIOT.</span></div></li>
+      <li><div class="t-date">out/2026<small>projeto pessoal</small></div><div class="t-dot"></div><div class="t-body"><b>ORION</b><span>Assistente que gera sistemas; 10 sistemas gerados entre 09 e 11/10/2026.</span></div></li>
+    <li><div class="t-date">nov/2026 · atual<small>DIME Distribuidora</small></div><div class="t-dot"></div><div class="t-body"><b>Portal DIME</b><span>Módulos de Frota, Qualidade 10S e Agregados integrados ao portal da empresa; Frota comercial em desenvolvimento.</span></div></li>
     </ol>
   </section>
 
   <section class="block" id="competencias">
     <div class="sec-head">
-      <div class="label"><b>06</b> / competências demonstradas</div>
+      <div class="label"><b>07</b> / competências demonstradas</div>
       <h2 class="sec">Onde cada competência aparece</h2>
       <p>Em vez de uma lista solta, a tabela liga cada competência aos projetos que a comprovam.</p>
     </div>
     <div class="matrix-wrap">
       <table class="matrix">
-        <thead><tr><th scope="col"></th><th scope="col">frota</th><th scope="col">passeio</th><th scope="col">qualidade</th><th scope="col">checklists</th><th scope="col">agregados</th><th scope="col">orion</th></tr></thead>
+        <thead><tr><th scope="col"></th><th scope="col">portal</th><th scope="col">frota</th><th scope="col">passeio</th><th scope="col">qualidade</th><th scope="col">checklists</th><th scope="col">agregados</th><th scope="col">orion</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Análise de processos<small>mapear a rotina e achar o gargalo</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td></tr>
-          <tr><th scope="row">Digitalização de controles<small>do papel e da planilha para o sistema</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
-          <tr><th scope="row">Automação de cálculos e alertas<small>regras aplicadas pelo sistema</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
-          <tr><th scope="row">Estruturação de fluxos<small>etapas, status e responsáveis</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
-          <tr><th scope="row">Rastreabilidade e evidências<small>histórico, anexos, auditoria</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
-          <tr><th scope="row">Integração de ferramentas e IA<small>banco, armazenamento, mapas, modelos de IA</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Análise de processos<small>mapear a rotina e achar o gargalo</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td></tr>
+          <tr><th scope="row">Digitalização de controles<small>do papel e da planilha para o sistema</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Automação de cálculos e alertas<small>regras aplicadas pelo sistema</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Estruturação de fluxos<small>etapas, status e responsáveis</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Rastreabilidade e evidências<small>histórico, anexos, auditoria</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Integração de ferramentas e IA<small>banco, armazenamento, mapas, modelos de IA</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Desenvolvimento full stack<small>telas, API e banco de dados</small></th><td><span class="dot" title="Sim"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot half" title="Parcial"></span></td><td><span class="dot" title="Sim"></span></td></tr>
+          <tr><th scope="row">Testes e revisão de código<small>testes automatizados e pull requests</small></th><td><span class="dot" title="Sim"></span></td><td><span aria-label="Não se aplica">–</span></td><td><span aria-label="Não se aplica">–</span></td><td><span aria-label="Não se aplica">–</span></td><td><span aria-label="Não se aplica">–</span></td><td><span aria-label="Não se aplica">–</span></td><td><span class="dot half" title="Parcial"></span></td></tr>
         </tbody>
       </table>
     </div>
@@ -706,14 +765,18 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
   <section class="block two" aria-label="Formação e contato">
     <div>
-      <div class="sec-head"><div class="label"><b>07</b> / formação</div><h2 class="sec">Formação acadêmica</h2></div>
+      <div class="sec-head"><div class="label"><b>08</b> / formação</div><h2 class="sec">Formação acadêmica</h2></div>
       <div class="card">
         <h3>Tecnólogo em Análise e Desenvolvimento de Sistemas</h3>
         <p>UNISUAM · 5º período · previsão jul/2027</p>
       </div>
+      <div class="card" style="margin-top:12px">
+        <h3>Idiomas</h3>
+        <p>Português (nativo) · Inglês (intermediário)</p>
+      </div>
     </div>
     <div id="contato" style="scroll-margin-top:72px">
-      <div class="sec-head"><div class="label"><b>08</b> / contato</div><h2 class="sec">Vamos conversar</h2></div>
+      <div class="sec-head"><div class="label"><b>09</b> / contato</div><h2 class="sec">Vamos conversar</h2></div>
       <div class="card contact">
         <div><span>e-mail</span><code id="email">guilhermeluiz671@gmail.com</code><button type="button" class="copy" id="copyEmail">copiar</button></div>
         <div><span>linkedin</span><a href="https://www.linkedin.com/in/luiz-dias-76ab892b9" target="_blank" rel="noopener">linkedin.com/in/luiz-dias-76ab892b9</a></div>
@@ -726,7 +789,7 @@ table.matrix { border-collapse: collapse; width: 100%; min-width: 760px; font-si
 
   <footer class="foot">
     <span>luiz dias · portfólio</span>
-    <span>As datas indicam a referência mais antiga encontrada nos arquivos e registros de cada projeto; onde o início não foi confirmado, isso está indicado. As demonstrações usam empresa, pessoas e valores fictícios.</span>
+    <span>As demonstrações usam empresa, pessoas e valores fictícios.</span>
   </footer>
 </main>
 
