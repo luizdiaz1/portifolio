@@ -8,7 +8,7 @@ const EvidenciasModule = {
     const evidencias = EvidenciasQuery.listarComContexto();
 
     if (!evidencias.length) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🖼</div><h3>Nenhuma evidência cadastrada</h3><p>As fotos adicionadas às não conformidades aparecerão aqui.</p></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('image')}</div><h3>Nenhuma evidência cadastrada</h3><p>As fotos adicionadas às não conformidades aparecerão aqui.</p></div>`;
       return;
     }
 
@@ -59,7 +59,7 @@ const EvidenciasModule = {
               <td>NC ${String(e.nc_numero).padStart(2, '0')}</td>
               <td>${Utils.escapeHtml(e.nc_area)}</td>
               <td>${Utils.formatarDataHora(e.created_at)}</td>
-              <td>${e.vistoria_id ? `<button class="btn btn-ghost btn-sm" data-abrir="${e.vistoria_id}">Abrir vistoria →</button>` : ''}</td>
+              <td>${e.vistoria_id ? `<button class="btn btn-ghost btn-sm" data-abrir="${e.vistoria_id}">Abrir vistoria</button>` : ''}</td>
             </tr>`
             )
             .join('')}

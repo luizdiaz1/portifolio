@@ -8,14 +8,14 @@ const UsuariosModule = {
 
   async render(container) {
     const token = ++this._token;
-    container.innerHTML = `<div class="empty-state"><p>Carregando usuários...</p></div>`;
+    container.innerHTML = `<div class="empty-state"><p>Carregando usuários…</p></div>`;
 
     let usuarios;
     try {
       usuarios = await Auth.listarUsuarios();
     } catch (err) {
       if (token !== this._token) return;
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠</div><h3>Não foi possível carregar os usuários</h3><p>${Utils.escapeHtml(err.message)}</p><p>Confirme que o arquivo <code>database/sql/auth-auditoria.sql</code> foi executado no Supabase.</p></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('triangle-alert')}</div><h3>Não foi possível carregar os usuários</h3><p>${Utils.escapeHtml(err.message)}</p><p>Confirme que o arquivo <code>database/sql/auth-auditoria.sql</code> foi executado no Supabase.</p></div>`;
       return;
     }
     // Se o usuário já trocou de tela enquanto carregava, não desenha por cima.

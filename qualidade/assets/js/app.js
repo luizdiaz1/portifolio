@@ -5,16 +5,16 @@
  */
 
 const NAV_ITEMS = [
-  { route: 'dashboard', icon: '▦', label: 'Dashboard' },
-  { route: 'vistorias', icon: '📋', label: 'Vistorias' },
-  { route: 'nao-conformidades', icon: '⚠', label: 'Não Conformidades' },
-  { route: 'acompanhamento', icon: '🎯', label: 'Acompanhamento' },
-  { route: 'evidencias', icon: '🖼', label: 'Evidências' },
-  { route: 'relatorios', icon: '📄', label: 'Relatórios' },
-  { route: 'auditorias-10s', icon: '✔', label: 'Auditorias 10S' },
-  { route: 'alertas', icon: '🔔', label: 'Central de Alertas', badgeKey: 'total' },
-  { route: 'usuarios', icon: '👥', label: 'Usuários', adminOnly: true },
-  { route: 'auditoria', icon: '🛡', label: 'Log de atividades', adminOnly: true },
+  { route: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+  { route: 'vistorias', icon: 'clipboard-list', grupo: 'Vistorias', label: 'Vistorias' },
+  { route: 'nao-conformidades', icon: 'triangle-alert', label: 'Não Conformidades' },
+  { route: 'acompanhamento', icon: 'target', label: 'Acompanhamento' },
+  { route: 'evidencias', icon: 'image', label: 'Evidências' },
+  { route: 'relatorios', icon: 'file-text', label: 'Relatórios' },
+  { route: 'auditorias-10s', icon: 'list-checks', grupo: 'Programa 10S', label: 'Auditorias 10S' },
+  { route: 'alertas', icon: 'bell', label: 'Central de Alertas', badgeKey: 'total' },
+  { route: 'usuarios', icon: 'users', grupo: 'Administração', label: 'Usuários', adminOnly: true },
+  { route: 'auditoria', icon: 'history', label: 'Log de atividades', adminOnly: true },
 ];
 
 const TITLES = {
@@ -92,7 +92,7 @@ const Router = {
     if (mod && mod.render) {
       mod.render(container, params);
     } else {
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Página não encontrada</h3></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('search')}</div><h3>Página não encontrada</h3></div>`;
     }
 
     if (mesmaTela) window.scrollTo(0, rolagem);
@@ -108,8 +108,9 @@ const Router = {
       const active = route === item.route ? 'active' : '';
       const badge =
         item.badgeKey && alertCount > 0 ? `<span class="nav-badge">${alertCount}</span>` : '';
-      return `<div class="nav-item ${active}" data-route="${item.route}">
-        <span class="nav-icon">${item.icon}</span>
+      const grupo = item.grupo ? `<div class="nav-grupo">${item.grupo}</div>` : '';
+      return `${grupo}<div class="nav-item ${active}" data-route="${item.route}">
+        <span class="nav-icon">${icone(item.icon)}</span>
         <span>${item.label}</span>
         ${badge}
       </div>`;
@@ -163,7 +164,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     Utils.qs('app-shell').classList.remove('hidden');
     Utils.qs('view-root').innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">🔌</div>
+        <div class="empty-icon">${icone('plug')}</div>
         <h3>Supabase não configurado</h3>
         <p>Preencha SUPABASE_URL e SUPABASE_ANON_KEY em <code>database/supabase.js</code>
         (veja o README) para conectar o sistema ao banco de dados.</p>

@@ -25,6 +25,27 @@ window.DEMO_FILE_URL = function (bucket, path) {
   var RESP = ['Carlos', 'Marcos', 'Rafael', 'Bruno', 'Luiz', 'Equipe'];
   var FORNEC = ['Oficina Exemplo Diesel', 'Auto Peças Modelo', 'Pneus & Cia Demo', 'Elétrica Diesel Fictícia', 'Interna'];
 
+  // Postos fictícios: [código, nome, cidade, diferença de preço por litro]
+  var POSTOS = [['P01', 'Posto Rota Norte', 'Rio de Janeiro', -0.11], ['P02', 'Auto Posto Exemplo', 'Rio de Janeiro', 0.06], ['P03', 'Posto Via Dutra Demo', 'Nova Iguaçu', -0.04],
+    ['P04', 'Posto Serra Azul', 'Petrópolis', 0.19], ['P05', 'Rede Modelo Caxias', 'Duque de Caxias', -0.08], ['P06', 'Posto Porto Seco', 'Duque de Caxias', 0.03], ['P07', 'Posto Baía Demo', 'Niterói', 0.09]];
+  function abastecimento(id, t, quando, litros, km, status, d) {
+    var p = POSTOS[D.pick([0, 0, 0, 1, 2, 2, 3, 4, 4, 4, 5, 6])];
+    var s500 = t.id % 6 === 0;
+    var pr = +(6.02 + (d + 178) * 0.0016 + Math.sin(d / 17) * 0.05 + p[3] + (p[0] === 'P06' && d > -7 ? 0.38 : 0) - (s500 ? 0.13 : 0)).toFixed(3);
+    return { id: id, cd_abastecimento: 'AB' + D.pad(id, 6), data_evento: quando, veiculo_id: t.id, placa: t.placa, cod_posto: p[0], posto_nome: p[1], cidade: p[2],
+      combustivel: s500 ? 'DIESEL S500' : 'DIESEL S10', litros: litros, preco_unitario: pr, valor_total: +(litros * pr).toFixed(2), hodometro: km, status_codigo: status, cancelado: false };
+  }
+  // Simula o que a operadora devolve em uma sincronização: abastecimentos feitos há poucos minutos.
+  window.DEMO_OPERADORA = function (linhas) {
+    var prox = linhas.reduce(function (m, a) { return Math.max(m, a.id); }, 0) + 1, vistos = {}, fila = [];
+    linhas.forEach(function (a) { if (a.combustivel !== 'ARLA 32' && a.placa && !vistos[a.placa]) { vistos[a.placa] = 1; fila.push(a); } });
+    return fila.slice(-3).map(function (u, i) {
+      var x = new Date(Date.now() - (i * 11 + 4) * 60000), l = D.int(100, 180);
+      var a = abastecimento(prox + i, { id: u.veiculo_id, placa: u.placa }, D.iso(x) + 'T' + D.pad(x.getHours()) + ':' + D.pad(x.getMinutes()) + ':00', l, u.hodometro + l * 5, 'S', 0);
+      a.combustivel = u.combustivel; return a;
+    });
+  };
+
   window.DEMO_SEED = function () {
     D.reseed(55);
     var veiculos = [], motoristas = [];
@@ -154,6 +175,21 @@ window.DEMO_FILE_URL = function (bucket, path) {
       });
     });
 
+    // ---------- abastecimentos (operadora do cartão) ----------
+    var abast = [];
+    trucks.forEach(function (t, ti) {
+      var km = 80000 + ti * 9300, base = KML[grupo(t.modelo)] || 5;
+      for (var d = -178 + (ti % 5); d <= 0; d += D.int(3, 6)) {
+        var dt = D.dateOffset(d); if (dt.getDay() === 0) { d++; dt = D.dateOffset(d); if (d > 0) break; }
+        var parcial = D.chance(0.12), litros = +(parcial ? D.int(40, 80) + D.rnd() : D.int(95, 190) + D.rnd()).toFixed(1);
+        km += Math.round(litros * base * (0.93 + D.rnd() * 0.14) * (ti === 6 && d > -12 ? 0.62 : 1));
+        var hora = d === 0 ? D.int(5, 6) : D.int(5, 18);
+        abast.push(abastecimento(abast.length + 1, t, D.iso(dt) + 'T' + D.pad(hora) + ':' + D.pad(D.int(0, 59)) + ':00', litros, ti === 11 && d > -9 && d < -3 ? km - 52000 : km, parcial ? 'N' : 'S', d));
+        if (D.chance(0.12)) { var ar = abastecimento(abast.length + 1, t, D.iso(dt) + 'T' + D.pad(hora) + ':59:00', D.int(10, 25), km, 'S', d); ar.combustivel = 'ARLA 32'; ar.preco_unitario = 4.19; ar.valor_total = +(ar.litros * 4.19).toFixed(2); abast.push(ar); }
+      }
+    });
+    var sincs = [0, 1, 2, 3].map(function (i) { var x = new Date(Date.now() - (i * 6 + 2) * 3600000); return { id: 4 - i, iniciado_em: D.iso(x) + 'T' + D.pad(x.getHours()) + ':00:00', origem: 'automatica', recebidos: [4, 7, 5, 3][i], status: 'concluida' }; });
+
     var profiles = [
       { id: 'demo-user-0001', usuario: 'gestor@frota.demo', nome: 'Gestor de Frota (Demo)', perfil: 'admin', status: 'ativo', ultimo_acesso: D.ts(0, 8), created_at: D.ts(-200, 9) },
       { id: 'user-2', usuario: 'luiz@frota.demo', nome: 'Luiz', perfil: 'admin', status: 'ativo', ultimo_acesso: D.ts(-1, 17), created_at: D.ts(-200, 9) },
@@ -172,7 +208,7 @@ window.DEMO_FILE_URL = function (bucket, path) {
       veiculos: veiculos, motoristas: motoristas, multas: multas, pontos: pontos, trocas_oleo: oleo, tacografos: taco,
       manutencoes: manut, manutencoes_meses: manutMeses, producao_dia: prod, producao: [], producao_meses: prodMeses,
       chamados: chamados, checklists: checklists, brats: brats, brat_arquivos: bratArq, sinistros_avarias: sin, sinistros_arquivos: sinArq,
-      eficiencia_config: [{ id: 1, meta_kml: 4.5, atualizado_em: D.ts(-60, 9), atualizado_por: 'Gestor de Frota (Demo)' }], eficiencia_competencias: comp, eficiencia_veiculos_mes: efv, eficiencia_roteiros: [],
+      eficiencia_config: [{ id: 1, meta_kml: 4.5, atualizado_em: D.ts(-60, 9), atualizado_por: 'Gestor de Frota (Demo)' }], eficiencia_competencias: comp, eficiencia_veiculos_mes: efv, eficiencia_roteiros: [], ctf_abastecimentos: abast, ctf_sincronizacoes: sincs,
       profiles: profiles, auditoria: aud, lixeira_operacional: lixeira, anexos_frota: []
     };
   };

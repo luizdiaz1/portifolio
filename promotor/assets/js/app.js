@@ -71,8 +71,8 @@ const state = {
   theme: (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(UI_THEME_KEY));
-      return saved === 'light' ? 'light' : 'dark';
-    } catch { return 'dark'; }
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch { return 'light'; }
   })(),
   sidebarCollapsed: (() => {
     try { return JSON.parse(localStorage.getItem(UI_SIDEBAR_KEY)) === true; }
@@ -1137,7 +1137,7 @@ function destinationPickerHtml(options={}) {
       <button class="btn small" type="button" data-destination-clear>Limpar ponto</button>
     </div>
     <div class="destination-results" data-destination-results></div>
-    <div class="destination-map" data-destination-map><span>Carregando mapa...</span></div>
+    <div class="destination-map" data-destination-map><span>Carregando mapa…</span></div>
     <div class="destination-details" data-destination-details>${helper}</div>
   </div>`;
 }
@@ -1314,7 +1314,7 @@ function initDestinationPickers(root=document) {
     async function doSearch() {
       const query = input.value.trim();
       if (!query) return toast('Digite pelo menos uma parte do cliente/endereço ou toque no mapa.');
-      if (resultsEl) resultsEl.innerHTML = '<div class="muted">Buscando...</div>';
+      if (resultsEl) resultsEl.innerHTML = '<div class="muted">Buscando…</div>';
       try {
         const items = await nominatimSearch(query);
         showSearchResults(items);
@@ -1752,14 +1752,14 @@ function routeEvidenceButtonHtml(stop) {
   const hasSignature = Boolean(stop?.assinatura_entrega_url);
   const total = before.length + after.length;
   if (!total && !hasSignature) return `<div class="route-evidence-empty">Sem comprovação anexada</div>`;
-  return `<div class="route-evidence-actions"><button type="button" class="btn small evidence-btn" data-view-delivery-evidence="${escapeHtml(stop.id)}">📷 Ver fotos${total ? ` • ${total}` : ''}</button>${hasSignature ? `<span class="evidence-signature-ok">✓ Assinatura</span>` : ''}</div>`;
+  return `<div class="route-evidence-actions"><button type="button" class="btn small evidence-btn" data-view-delivery-evidence="${escapeHtml(stop.id)}">${icon('camera')} Ver fotos${total ? ` • ${total}` : ''}</button>${hasSignature ? `<span class="evidence-signature-ok">✓ Assinatura</span>` : ''}</div>`;
 }
 function movementEvidenceHtml(m) {
   const stops = routeStopsForMovement(m.id);
   const withEvidence = stops.filter(s => (Array.isArray(s.fotos_antes) && s.fotos_antes.length) || (Array.isArray(s.fotos_depois) && s.fotos_depois.length) || s.assinatura_entrega_url);
   const photoCount = withEvidence.reduce((sum, s) => sum + (Array.isArray(s.fotos_antes) ? s.fotos_antes.length : 0) + (Array.isArray(s.fotos_depois) ? s.fotos_depois.length : 0), 0);
   if (!withEvidence.length) return `<span class="pill muted evidence-summary-empty">Sem fotos</span>`;
-  return `<span class="pill evidence-summary">📷 ${photoCount} foto${photoCount === 1 ? '' : 's'}</span>`;
+  return `<span class="pill evidence-summary">${icon('camera')} ${photoCount} foto${photoCount === 1 ? '' : 's'}</span>`;
 }
 function movementEvidenceButtonHtml(m) {
   const stops = routeStopsForMovement(m.id);
@@ -1794,7 +1794,7 @@ function openDeliveryPhotoModal(url) {
         <button type="button" class="btn" data-lightbox-zoom-out aria-label="Diminuir zoom">−</button>
         <button type="button" class="btn" data-lightbox-reset title="Restaurar zoom">100%</button>
         <button type="button" class="btn" data-lightbox-zoom-in aria-label="Aumentar zoom">+</button>
-        <button type="button" class="btn" data-lightbox-new-tab>↗ Abrir em nova aba</button>
+        <button type="button" class="btn" data-lightbox-new-tab>Abrir em nova aba</button>
       </div>
     </div>`;
 
@@ -1863,7 +1863,7 @@ async function drawRoadRouteOnMap(map, points, fallbackLine) {
       try { map.removeLayer(fallbackLine); } catch {}
     }
     const latLngs = route.map(([lng, lat]) => [lat, lng]);
-    window.L.polyline(latLngs, {color:'#facc15', weight:5, opacity:.92}).addTo(map);
+    window.L.polyline(latLngs, {color:'#0b6b4b', weight:5, opacity:.92}).addTo(map);
   } catch {}
 }
 async function geocodeRoutePoint(item) {
@@ -1929,7 +1929,7 @@ async function initRouteDetailsMap(id) {
   let fallbackLine = null;
   if (points.length > 1) {
     const latLngs = points.map(p => [p.lat, p.lng]);
-    fallbackLine = window.L.polyline(latLngs, {color:'#facc15', weight:4, opacity:.72, dashArray:'8,10'}).addTo(map);
+    fallbackLine = window.L.polyline(latLngs, {color:'#0b6b4b', weight:4, opacity:.72, dashArray:'8,10'}).addTo(map);
     drawRoadRouteOnMap(map, points, fallbackLine);
   }
   if (missing.length) {
@@ -2208,6 +2208,8 @@ const ICONS = {
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>',
   chevron:'<path d="m9 6 6 6-6 6"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
   menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.8"/>',
@@ -2362,7 +2364,7 @@ async function expireSession() {
 }
 async function init() {
   applyUiPreferences();
-  app.innerHTML = `<div class="driver-shell"><div class="driver-card"><div class="driver-header"><div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div><h1>Carregando</h1><p>Preparando o Controle de Frota Comercial.</p></div></div></div>`;
+  app.innerHTML = `<div class="driver-shell"><div class="driver-card"><div class="driver-header"><div class="logo">${icon('route')}</div><h1>Carregando</h1><p>Preparando o Controle de Frota Comercial.</p></div></div></div>`;
   try {
     if (!hasSupabase) await DB.init();      // modo local: os usuários ficam no próprio navegador
     await restoreSession();                 // valida a sessão no banco antes de carregar qualquer dado
@@ -2375,7 +2377,7 @@ async function init() {
 
 function errorScreen(err) {
   try { console.error(err); } catch {}
-  return `<div class="driver-shell"><div class="driver-card"><div class="driver-header"><div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div><h1>Não foi possível abrir o sistema</h1><p>Não foi possível abrir o sistema agora. Verifique sua conexão e tente novamente em instantes.</p></div></div></div>`;
+  return `<div class="driver-shell"><div class="driver-card"><div class="driver-header"><div class="logo">${icon('route')}</div><h1>Não foi possível abrir o sistema</h1><p>Não foi possível abrir o sistema agora. Verifique sua conexão e tente novamente em instantes.</p></div></div></div>`;
 }
 
 function render() {
@@ -2394,7 +2396,7 @@ function renderMonitorLogin() {
     <main class="login-shell">
       <section class="login-card">
         <div class="driver-header">
-          <div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div>
+          <div class="logo">${icon('route')}</div>
           <h1>Primeiro acesso</h1>
           <p>Cadastre o administrador do sistema.</p>
         </div>
@@ -2409,7 +2411,7 @@ function renderMonitorLogin() {
     <main class="login-shell">
       <section class="login-card">
         <div class="driver-header">
-          <div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div>
+          <div class="logo">${icon('route')}</div>
           <h1>${isCondutorLogin ? 'Área do condutor' : 'Acesso do controle'}</h1>
           <p>${isCondutorLogin ? 'Entre com o e-mail e a senha fornecidos pelo administrador.' : 'Entre com seu usuário para abrir o painel de controle.'}</p>
         </div>
@@ -2647,7 +2649,7 @@ function renderCondutor() {
     <main class="driver-shell condutor-shell">
       <section class="driver-card">
         <div class="condutor-bar">
-          <div class="condutor-brand"><div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div><span>Área do condutor</span></div>
+          <div class="condutor-brand"><div class="logo">${icon('route')}</div><span>Área do condutor</span></div>
           <button class="btn ghost small" type="button" data-condutor-logout>${icon('logout')}<span>Sair</span></button>
         </div>
         <div class="condutor-ident">
@@ -2684,7 +2686,7 @@ function renderDriver() {
     <main class="driver-shell">
       <section class="driver-card">
         <div class="driver-header">
-          <div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div>
+          <div class="logo">${icon('route')}</div>
           <h1>Controle de Frota Comercial</h1>
           <p>Registre a retirada ou devolução antes da liberação da chave.</p>
         </div>
@@ -3302,7 +3304,7 @@ function renderMonitor() {
         <div class="topbar-left">
           <button class="icon-btn nav-burger" type="button" data-nav-open aria-label="Abrir menu">${icon('menu')}</button>
           <div class="brand">
-            <div class="logo"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo"></div>
+            <div class="logo">${icon('route')}</div>
             <div class="brand-text"><h1>Controle de Frota Comercial</h1><p>Rotas <span class="crumb-sep">›</span> ${escapeHtml(TAB_LABELS[state.tab] || 'Início')}</p></div>
           </div>
         </div>
@@ -3341,7 +3343,7 @@ function sidebar() {
     <div class="sidebar-head">
       <button class="sidebar-toggle" type="button" data-toggle-sidebar aria-label="Alternar menu lateral" title="${state.sidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}">${icon('menu')}</button>
       <span class="sidebar-title">Menu</span>
-      <button class="icon-btn nav-close" type="button" data-nav-close aria-label="Fechar menu">✕</button>
+      <button class="icon-btn nav-close" type="button" data-nav-close aria-label="Fechar menu">${icon('x')}</button>
     </div>
     <nav class="sidebar-nav">
       ${groups.map(g => `<div class="nav-group">${g.title ? `<div class="nav-group-title">${g.title}</div>` : ''}${g.items.map(btn).join('')}</div>`).join('')}
@@ -4096,7 +4098,7 @@ function openRouteDetailsModal(id) {
             <div><h4>Mapa da rota</h4><span>C1, C2, C3... seguem a ordem em que o condutor registra os clientes.</span></div>
             <span class="pill">${geoCount ? `${geoCount} cliente(s)` : 'Sem mapa'}</span>
           </div>
-          <div class="route-map" data-route-map="${escapeHtml(m.id)}"><div class="route-map-empty">Carregando mapa da rota...</div></div>
+          <div class="route-map" data-route-map="${escapeHtml(m.id)}"><div class="route-map-empty">Carregando mapa da rota…</div></div>
           <div class="route-map-caption">O mapa usa C1, C2, C3... na ordem da rota e tenta mostrar todos os clientes com endereço ou ponto cadastrado.</div>
         </section>
         <section class="route-points-panel">
@@ -4971,10 +4973,10 @@ function openVehicleModal(vehicle={}) {
     <form id="vehicleForm" class="form-grid">
       <input type="hidden" name="id" value="${escapeHtml(vehicle.id || '')}">
       <div class="field"><label>Placa</label><input name="placa" required value="${escapeHtml(vehicle.placa || '')}" placeholder="ABC1D23"></div>
-      <div class="field"><label>Modelo</label><input name="modelo" required value="${escapeHtml(vehicle.modelo || '')}" placeholder="HB20, Argo, Mobi..."></div>
+      <div class="field"><label>Modelo</label><input name="modelo" required value="${escapeHtml(vehicle.modelo || '')}" placeholder="HB20, Argo, Mobi…"></div>
       <div class="field"><label>Ano</label><input name="ano" type="number" min="1900" max="2100" value="${escapeHtml(vehicle.ano || '')}" placeholder="2026"></div>
       <div class="field"><label>Renavam</label><input name="renavam" value="${escapeHtml(vehicle.renavam || '')}" placeholder="Opcional"></div>
-      <div class="field"><label>Contrato</label><input name="contrato" value="${escapeHtml(vehicle.contrato || '')}" placeholder="Localiza, próprio..."></div>
+      <div class="field"><label>Contrato</label><input name="contrato" value="${escapeHtml(vehicle.contrato || '')}" placeholder="Localiza, próprio…"></div>
       <div class="field"><label>Status</label><select name="status"><option value="disponivel">Disponível</option><option value="manutencao" ${vehicle.status==='manutencao'?'selected':''}>Manutenção</option><option value="ocorrencia" ${vehicle.status==='ocorrencia'?'selected':''}>Ocorrência</option></select></div>
       <div class="field full"><label>Observação</label><textarea name="observacao">${escapeHtml(vehicle.observacao || '')}</textarea></div>
       <button class="btn primary full" type="submit">Salvar veículo</button>
@@ -5080,7 +5082,7 @@ function printHtml(html) {
   setTimeout(() => window.print(), 50);
 }
 function printHeader(title, subtitle='') {
-  return `<div class="print-title"><div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}<p>Data de impressão: ${new Date().toLocaleString('pt-BR')}</p></div><div style="display:flex;align-items:center;gap:10px"><img src="./assets/images/logo-exemplo.png" alt="Distribuidora Exemplo" style="width:56px;height:56px;object-fit:contain" /><strong>Controle de Frota Comercial</strong></div></div>`;
+  return `<div class="print-title"><div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}<p>Data de impressão: ${new Date().toLocaleString('pt-BR')}</p></div><div style="display:flex;align-items:center;gap:10px">${icon('route')}<strong>Controle de Frota Comercial</strong></div></div>`;
 }
 function movementPrintHtml(m) {
   return `${printHeader('Ficha de retirada e entrega de veículo', `Uso ${escapeHtml(m.numero_uso)}`)}

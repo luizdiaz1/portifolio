@@ -105,8 +105,8 @@ const RelatorioExport = (() => {
     return mapa;
   }
 
-  /** Mascote (abelha) em PNG, preservando a transparência. */
-  async function prepararAbelha() {
+  /** Selo da qualidade em PNG, preservando a transparência. */
+  async function prepararSelo() {
     try {
       const resp = await fetch('assets/images/selo-qualidade.png', { cache: 'force-cache' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -163,20 +163,20 @@ const RelatorioExport = (() => {
      info = { titulo, codigo, data, status, geradoEm }
      ========================================================= */
   const COR = {
-    AZUL: [16, 58, 94], VERDE: [0, 107, 63], TEXTO: [29, 42, 51], CINZA: [88, 105, 113],
-    BORDA: [203, 214, 220], FUNDO: [246, 248, 249], FUNDO_VERDE: [238, 246, 241], AMARELO: [245, 216, 59],
+    AZUL: [31, 52, 64], VERDE: [14, 94, 111], TEXTO: [29, 42, 51], CINZA: [88, 105, 113],
+    BORDA: [203, 214, 220], FUNDO: [246, 248, 249], FUNDO_VERDE: [234, 243, 245], AMARELO: [141, 180, 189],
   };
 
-  function cabecalhoRodapePdf(doc, info, logo, abelha) {
+  function cabecalhoRodapePdf(doc, info, logo, imgSelo) {
     const PW = 210, PH = 297, ML = 15, MR = 15, W = PW - ML - MR;
     const fonte = (estilo, tam, cor = COR.TEXTO) => { doc.setFont('helvetica', estilo); doc.setFontSize(tam); doc.setTextColor(...cor); };
     const total = doc.getNumberOfPages();
     const titulo = info.titulo.toUpperCase();
-    const beeD = abelha ? encaixar(abelha.w, abelha.h, 24, 19) : { w: 0, h: 0 };
+    const seloD = imgSelo ? encaixar(imgSelo.w, imgSelo.h, 24, 19) : { w: 0, h: 0 };
     const logoD = logo ? encaixar(logo.w, logo.h, 30, 13) : { w: 28, h: 0 };
     const docVals = [['DOCUMENTO', info.codigo], ['DATA', info.data], ['STATUS', info.status || '—']];
     fonte('bold', 7.5); const valW = Math.max(...docVals.map(([, v]) => doc.getTextWidth(String(v))));
-    const docDir = PW - MR - (beeD.w ? beeD.w + 4 : 0);
+    const docDir = PW - MR - (seloD.w ? seloD.w + 4 : 0);
     const docX = docDir - valW - 17;
     const xt = ML + logoD.w + 5;
     const larguraTitulo = docX - 6 - xt;
@@ -196,7 +196,7 @@ const RelatorioExport = (() => {
         fonte('normal', 6.3, COR.CINZA); doc.text(r, docX, 13 + i * 4.4, { charSpace: 0.1 });
         fonte('bold', 7.5, COR.AZUL); doc.text(String(v), docDir, 13 + i * 4.4, { align: 'right' });
       });
-      if (abelha) doc.addImage(abelha.dataUrl, 'PNG', PW - MR - beeD.w, 26.2 - beeD.h, beeD.w, beeD.h, 'selo-qualidade', 'NONE');
+      if (imgSelo) doc.addImage(imgSelo.dataUrl, 'PNG', PW - MR - seloD.w, 26.2 - seloD.h, seloD.w, seloD.h, 'selo-qualidade', 'NONE');
       doc.setFillColor(...COR.VERDE); doc.rect(ML, 27, W * 0.78, 1, 'F');
       doc.setFillColor(...COR.AMARELO); doc.rect(ML + W * 0.78, 27, W * 0.22, 1, 'F');
 
@@ -213,14 +213,14 @@ const RelatorioExport = (() => {
   async function pdf(m, opcoes = {}) {
     const densidade = opcoes.densidade === 9 ? 9 : 6;
     await carregarLib('jspdf');
-    const [fotos, logo, abelha] = await Promise.all([prepararFotos(m, opcoes.progresso), prepararLogo(), prepararAbelha()]);
+    const [fotos, logo, imgSelo] = await Promise.all([prepararFotos(m, opcoes.progresso), prepararLogo(), prepararSelo()]);
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
     doc.setProperties({ title: `Relatório de Vistoria ${m.codigo}`, subject: 'Qualidade 10S', author: 'Distribuidora Exemplo · Qualidade', creator: 'Qualidade 10S · Demo' });
 
-    const AZUL = [16, 58, 94], VERDE = [0, 107, 63], TEXTO = [29, 42, 51], CINZA = [88, 105, 113];
-    const BORDA = [203, 214, 220], FUNDO = [246, 248, 249], FUNDO_VERDE = [238, 246, 241], CINZA_FOTO = [238, 242, 244], AMARELO = [245, 216, 59];
+    const AZUL = [31, 52, 64], VERDE = [14, 94, 111], TEXTO = [29, 42, 51], CINZA = [88, 105, 113];
+    const BORDA = [203, 214, 220], FUNDO = [246, 248, 249], FUNDO_VERDE = [234, 243, 245], CINZA_FOTO = [238, 242, 244], AMARELO = [141, 180, 189];
     const PW = 210, PH = 297, ML = 15, MR = 15, MT = 33, MB = 18, W = PW - ML - MR;
     const PT = 0.3528; // mm por ponto
     let y = MT;
@@ -452,7 +452,7 @@ const RelatorioExport = (() => {
         nc.retorno ? (nc.retorno.eficacia || 'Pendente de verificação') : 'Pendente de verificação.']), 'Nenhum registro.');
 
     /* ---------- Cabeçalho e rodapé em todas as páginas ---------- */
-    cabecalhoRodapePdf(doc, { titulo: 'Relatório de Vistoria', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm }, logo, abelha);
+    cabecalhoRodapePdf(doc, { titulo: 'Relatório de Vistoria', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm }, logo, imgSelo);
 
     const blob = doc.output('blob');
     baixar(blob, nomeArquivo(m, 'pdf'));
@@ -481,7 +481,7 @@ const RelatorioExport = (() => {
 
   async function pdfAuditoria(m) {
     await carregarLib('jspdf');
-    const [logo, abelha] = await Promise.all([prepararLogo(), prepararAbelha()]);
+    const [logo, imgSelo] = await Promise.all([prepararLogo(), prepararSelo()]);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
     doc.setProperties({ title: `Relatório de Auditoria 10S ${m.codigo}`, subject: 'Qualidade 10S', author: 'Distribuidora Exemplo · Qualidade', creator: 'Qualidade 10S · Demo' });
@@ -768,7 +768,7 @@ const RelatorioExport = (() => {
         { total: true, cels: [`NOTA GERAL${m.completa ? '' : ' (INCOMPLETA)'}`, '', '', m.geralParcialTxt] }],
       '', (h) => garantir(h + 20));
 
-    cabecalhoRodapePdf(doc, { titulo: 'Relatório de Auditoria 10S', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm }, logo, abelha);
+    cabecalhoRodapePdf(doc, { titulo: 'Relatório de Auditoria 10S', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm }, logo, imgSelo);
     const blob = doc.output('blob');
     baixar(blob, `Relatorio-Auditoria-10S-${m.codigo}.pdf`);
     return blob;
@@ -789,14 +789,14 @@ const RelatorioExport = (() => {
      DOCX — base compartilhada (cabeçalho, rodapé, estilos, página)
      info = { titulo, codigo, data, status, geradoEm, descricao }
      ========================================================= */
-  const DX = { AZUL: '103A5E', VERDE: '006B3F', AMARELO: 'F5D83B', CINZA: '586971', TEXTO: '1D2A33', BORDA: 'CBD6DC', FUNDO: 'F6F8F9' };
+  const DX = { AZUL: '1F3440', VERDE: '0E5E6F', AMARELO: '8DB4BD', CINZA: '586971', TEXTO: '1D2A33', BORDA: 'CBD6DC', FUNDO: 'F6F8F9' };
   const MM_TW = 56.6929; // twips por mm
   const PAGE_W_TW = 11906;
   const MARG_LR_TW = Math.round(15 * MM_TW);
   const CW_TW = PAGE_W_TW - 2 * MARG_LR_TW; // largura útil (180 mm)
   const pxDeMm = (mm) => Math.round((mm / 25.4) * 96);
 
-  function montarDocx(D, info, corpo, logo, abelha) {
+  function montarDocx(D, info, corpo, logo, imgSelo) {
     const {
       Document, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle,
       ShadingType, AlignmentType, ImageRun, Header, Footer, PageNumber, TabStopType, VerticalAlign, TableLayoutType,
@@ -828,7 +828,7 @@ const RelatorioExport = (() => {
             ]),
             celCab(hw[2], [linhaDoc('DOCUMENTO', info.codigo), linhaDoc('DATA', info.data), linhaDoc('STATUS', info.status || '—')],
               { borders: { ...bordasNenhuma, left: { style: BorderStyle.SINGLE, size: 18, color: DX.AMARELO } }, margins: { left: 140, right: 60 } }),
-            celCab(hw[3], [new Paragraph({ alignment: AlignmentType.RIGHT, children: abelha ? [imgRun(abelha, 24, 19)] : [] })], { margins: { left: 0, right: 0 } }),
+            celCab(hw[3], [new Paragraph({ alignment: AlignmentType.RIGHT, children: imgSelo ? [imgRun(imgSelo, 24, 19)] : [] })], { margins: { left: 0, right: 0 } }),
           ] })],
         }),
         new Table({
@@ -879,7 +879,7 @@ const RelatorioExport = (() => {
   async function docx(m, opcoes = {}) {
     const densidade = opcoes.densidade === 9 ? 9 : 6;
     await carregarLib('docx');
-    const [fotos, logo, abelha] = await Promise.all([prepararFotos(m, opcoes.progresso), prepararLogo(), prepararAbelha()]);
+    const [fotos, logo, imgSelo] = await Promise.all([prepararFotos(m, opcoes.progresso), prepararLogo(), prepararSelo()]);
     const D = window.docx;
     const {
       Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle,
@@ -887,7 +887,7 @@ const RelatorioExport = (() => {
       HeadingLevel, TableLayoutType,
     } = D;
 
-    const AZUL = '103A5E', VERDE = '006B3F', AMARELO = 'F5D83B', CINZA = '586971', TEXTO = '1D2A33', BORDA = 'CBD6DC', FUNDO = 'F6F8F9';
+    const AZUL = '1F3440', VERDE = '0E5E6F', AMARELO = '8DB4BD', CINZA = '586971', TEXTO = '1D2A33', BORDA = 'CBD6DC', FUNDO = 'F6F8F9';
     const MM = 56.6929; // twips por mm
     const PAGE_W = 11906, MARG_LR = Math.round(15 * MM);
     const CW = PAGE_W - 2 * MARG_LR; // largura útil em twips (180 mm)
@@ -1107,7 +1107,7 @@ const RelatorioExport = (() => {
         nc.retorno ? (nc.retorno.eficacia || 'Pendente de verificação') : 'Pendente de verificação.']), 'Nenhum registro.'));
 
     const documento = montarDocx(D, { titulo: 'Relatório de Vistoria', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm,
-      descricao: 'Relatório de vistoria gerado pelo Sistema de Qualidade 10S' }, corpo, logo, abelha);
+      descricao: 'Relatório de vistoria gerado pelo Sistema de Qualidade 10S' }, corpo, logo, imgSelo);
 
     const blob = await Packer.toBlob(documento);
     baixar(blob, nomeArquivo(m, 'docx'));
@@ -1119,7 +1119,7 @@ const RelatorioExport = (() => {
      ========================================================= */
   async function docxAuditoria(m) {
     await carregarLib('docx');
-    const [logo, abelha] = await Promise.all([prepararLogo(), prepararAbelha()]);
+    const [logo, imgSelo] = await Promise.all([prepararLogo(), prepararSelo()]);
     const D = window.docx;
     const {
       Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle,
@@ -1320,7 +1320,7 @@ const RelatorioExport = (() => {
         { total: true, cels: [`NOTA GERAL${m.completa ? '' : ' (INCOMPLETA)'}`, '', '', m.geralParcialTxt] }], ''));
 
     const documento = montarDocx(D, { titulo: 'Relatório de Auditoria 10S', codigo: m.codigo, data: m.data, status: m.status, geradoEm: m.geradoEm,
-      descricao: 'Relatório de auditoria 10S gerado pelo Sistema de Qualidade 10S' }, corpo, logo, abelha);
+      descricao: 'Relatório de auditoria 10S gerado pelo Sistema de Qualidade 10S' }, corpo, logo, imgSelo);
     const blob = await Packer.toBlob(documento);
     baixar(blob, `Relatorio-Auditoria-10S-${m.codigo}.docx`);
     return blob;

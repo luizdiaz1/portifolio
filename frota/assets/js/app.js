@@ -182,7 +182,7 @@
       ${statsHtml(stats)}
       ${chamadosQuickFiltersHtml()}
       <div class="module-tools">
-        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em chamados..." />
+        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em chamados…" />
         <span class="results-counter">${rows.length} chamado${rows.length===1?'':'s'} exibido${rows.length===1?'':'s'}</span>
       </div>
       ${chamadoCardsHtml(rows)}
@@ -213,7 +213,7 @@
           <span class="plate">${esc(r.placa || '-')}</span>
           <span class="multa-card-driver">${esc(r.motorista_nome || 'Motorista não informado')}</span>
           <span class="multa-card-auto">${esc(r.modelo || '')}</span>
-          <div class="multa-card-badges">${tag(CHAMADO_CATEGORIAS[r.categoria]||r.categoria||'Outro','gray')}${chamadoPrioridadeTag(r.prioridade)}${r.foto_url?tag('📷 Com foto','blue'):''}</div>
+          <div class="multa-card-badges">${tag(CHAMADO_CATEGORIAS[r.categoria]||r.categoria||'Outro','gray')}${chamadoPrioridadeTag(r.prioridade)}${r.foto_url?tag('Com foto','blue'):''}</div>
         </div>
         <div class="multa-card-row2">${esc(normalizeCardText(r.descricao||'') || 'Sem descrição do problema.')}</div>
         <div class="multa-card-row3">
@@ -265,15 +265,15 @@
       </div>
       <div class="multa-detail-section multa-detail-wide">
         <h4>Observação interna</h4>
-        <div class="field wide" style="gap:8px"><textarea id="chamadoObs-${esc(r.id)}" placeholder="Observações da equipe de frota...">${esc(r.observacao_interna || '')}</textarea></div>
+        <div class="field wide" style="gap:8px"><textarea id="chamadoObs-${esc(r.id)}" placeholder="Observações da equipe de frota…">${esc(r.observacao_interna || '')}</textarea></div>
         <div class="report-actions"><button class="btn js-chamado-save-obs" data-id="${esc(r.id)}" type="button">Salvar observação</button></div>
       </div>
       <div class="multa-detail-section multa-detail-wide">
         <h4>Solução registrada</h4>
-        <div class="field wide" style="gap:8px"><textarea id="chamadoSolucao-${esc(r.id)}" placeholder="O que foi feito para resolver...">${esc(r.solucao || '')}</textarea></div>
+        <div class="field wide" style="gap:8px"><textarea id="chamadoSolucao-${esc(r.id)}" placeholder="O que foi feito para resolver…">${esc(r.solucao || '')}</textarea></div>
         <div id="chamadoSolFotoBox-${esc(r.id)}" style="margin-top:10px">${chamadoSolFotoPreviewHtml(r)}</div>
         <div class="report-actions">
-          <label class="btn" style="cursor:pointer">📷 Anexar foto da solução<input type="file" accept="image/*" capture="environment" class="js-chamado-sol-foto-input" data-id="${esc(r.id)}" hidden /></label>
+          <label class="btn" style="cursor:pointer">${icone('camera')} Anexar foto da solução<input type="file" accept="image/*" capture="environment" class="js-chamado-sol-foto-input" data-id="${esc(r.id)}" hidden /></label>
           <button class="btn js-chamado-save-solucao" data-id="${esc(r.id)}" type="button">Salvar solução</button>
         </div>
       </div>
@@ -344,7 +344,7 @@
   function btn2id(ev){ return ev.currentTarget.dataset.id || ev.target.dataset.id; }
   function chamadoSolFotoPreviewHtml(r){
     const pending = chamadoPendingSolFotos[r.id];
-    if(pending) return `<div class="clean-info" style="display:inline-flex;gap:8px;align-items:center"><span>📎 ${esc(pending.name)}</span><button type="button" class="icon-btn js-chamado-sol-foto-remove" data-id="${esc(r.id)}" title="Remover">×</button></div>`;
+    if(pending) return `<div class="clean-info" style="display:inline-flex;gap:8px;align-items:center"><span>${icone('paperclip')} ${esc(pending.name)}</span><button type="button" class="icon-btn js-chamado-sol-foto-remove" data-id="${esc(r.id)}" title="Remover">${icone('x')}</button></div>`;
     if(r.solucao_foto_url) return `<a href="${esc(r.solucao_foto_url)}" target="_blank" rel="noopener"><img src="${esc(r.solucao_foto_url)}" alt="Foto da solução" style="max-width:220px;max-height:180px;border-radius:10px;border:1px solid var(--line2);display:block" /></a>`;
     return '';
   }
@@ -439,7 +439,7 @@
           if(novoPath){ removerArquivosStorage(CHAMADOS_BUCKET, [novoPath]); novoPath = null; }
           renderChamados();
           refreshChamadoModalIfOpen(id);
-          toast('⚠️ A observação foi salva, mas a FOTO não: falta rodar a migração SQL mais recente (coluna solucao_foto_url) no Supabase.');
+          toast('A observação foi salva, mas a FOTO não: falta rodar a migração SQL mais recente (coluna solucao_foto_url) no Supabase.');
           return;
         }
         throw res.error;
@@ -532,8 +532,8 @@
         ${plate(v.placa)}
         <small style="color:var(--muted);text-align:center;max-width:320px">Ao escanear, o motorista é direcionado direto para a abertura de um chamado deste veículo, sem login.</small>
         <div class="qr-modal-actions">
-          <button class="btn" id="qrDownloadBtn" type="button">⬇️ Baixar QR Code (PNG)</button>
-          <button class="btn primary" id="qrPrintBtn" type="button">🖨️ Imprimir etiqueta</button>
+          <button class="btn" id="qrDownloadBtn" type="button">${icone('download')} Baixar QR Code (PNG)</button>
+          <button class="btn primary" id="qrPrintBtn" type="button">${icone('printer')} Imprimir etiqueta</button>
         </div>
       </div>`;
     const save = $('#modalSave'), cancel = $('#modalCancel');
@@ -558,7 +558,7 @@
     if(!area){ area = document.createElement('div'); area.id = 'qrPrintArea'; document.body.appendChild(area); }
     area.innerHTML = `<div class="qr-label-print">
       <span class="qr-label-brand">FROTA EXEMPLO</span>
-      <span class="qr-label-model">🚚 ${esc(v.modelo || 'Veículo')}</span>
+      <span class="qr-label-model">${icone('truck')} ${esc(v.modelo || 'Veículo')}</span>
       <span class="qr-label-plate">${plate(v.placa)}</span>
       <span class="qr-label-hint">Aponte a câmera e informe qualquer problema do veículo.</span>
       <canvas id="qrPrintCanvas" width="220" height="220"></canvas>
@@ -773,7 +773,7 @@
     if(clean(r.status) === 'pago') badges.push(tag('PAGA','green'));
     if(clean(r.status) === 'recorrendo') badges.push(tag('RECURSO','blue'));
     if(r.envio_rca) badges.push(tag('RCA','gray'));
-    if(multaPrioridadeAtiva(r)) badges.push(tag('★ FAVORITA','yellow'));
+    if(multaPrioridadeAtiva(r)) badges.push(tag('FAVORITA','yellow'));
     return badges.join('');
   }
   function multaCardHtml(r){
@@ -798,10 +798,10 @@
         </div>
       </button>
       <div class="multa-card-actions">
-        ${isReadOnly() ? '' : `<button class="icon-btn js-fav ${favAtivo?'active':''}" data-id="${esc(r.id)}" type="button" title="${favAtivo?'Remover prioridade':'Favoritar'}">${favAtivo?'★':'☆'}</button>`}
-        <button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>
-        <button class="icon-btn js-gerar-doc" data-id="${esc(r.id)}" type="button" title="Gerar Documentos (Comunicação de Multa + E-mail)">📄</button>
-        ${isReadOnly()?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}
+        ${isReadOnly() ? '' : `<button class="icon-btn js-fav ${favAtivo?'active':''}" data-id="${esc(r.id)}" type="button" title="${favAtivo?'Remover prioridade':'Favoritar'}">${favAtivo?icone('star'):icone('star')}</button>`}
+        <button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>
+        <button class="icon-btn js-gerar-doc" data-id="${esc(r.id)}" type="button" title="Gerar Documentos (Comunicação de Multa + E-mail)">${icone('file-text')}</button>
+        ${isReadOnly()?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}
       </div>
       <div class="multa-card-detail" id="multaDetail-${esc(r.id)}" hidden>
         ${multaCardDetailHtml(r)}
@@ -886,9 +886,9 @@
   }
 
   const MODULES = [
-    {key:'dashboard', icon:'📊', title:'Dashboard', subtitle:'Resumo geral da frota e dos controles operacionais'},
+    {key:'dashboard', icon:icone('layout-dashboard'), title:'Dashboard', subtitle:'Resumo geral da frota e dos controles operacionais'},
     {
-      key:'multas', table:'multas', icon:'⚠️', title:'Multas', subtitle:'Controle de infrações e prazos', dateField:'data', monthFilter:true, monthFilterSelect:true, softDelete:true, order:'id', ascending:false,
+      key:'multas', table:'multas', icon:icone('receipt-text'), title:'Multas', subtitle:'Controle de infrações e prazos', dateField:'data', monthFilter:true, monthFilterSelect:true, softDelete:true, order:'id', ascending:false,
       fields:[
         ['placa','Placa','text'], ['motorista','Motorista','text'], ['auto','Auto','text'], ['orgao','Órgão','text'],
         ['data','Data da multa','date'], ['hora','Hora','text'], ['municipio','Município','text'], ['local','Local','text'],
@@ -910,7 +910,7 @@
       stats: rows => multasResumoStats(rows)
     },
     {
-      key:'pontos', table:'pontos', icon:'🪪', title:'Pontos', subtitle:'Pontuação consolidada por motorista', dateField:'data', softDelete:true, order:'data', ascending:false,
+      key:'pontos', table:'pontos', icon:icone('id-card'), title:'Pontos', subtitle:'Pontuação consolidada por motorista', dateField:'data', softDelete:true, order:'data', ascending:false,
       fields:[
         ['multa_id','Selecionar multa','multa-select','wide'],
         ['motorista','Motorista','text'], ['data','Data','date'], ['placa','Placa','text'], ['auto','Auto','text'],
@@ -925,7 +925,7 @@
       }
     },
     {
-      key:'motoristas', table:'motoristas', icon:'👥', title:'Motoristas', subtitle:'Cadastro de condutores', softDelete:true, order:'nome', ascending:true,
+      key:'motoristas', table:'motoristas', icon:icone('users'), title:'Motoristas', subtitle:'Cadastro de condutores', softDelete:true, order:'nome', ascending:true,
       fields:[
         ['nome','Nome','text','wide'], ['cpf','CPF','text'], ['cnh','CNH','text'], ['categoria','Categoria','text'],
         ['validade','Validade CNH','date'], ['funcao','Função','text'], ['departamento','Departamento','text'],
@@ -935,13 +935,13 @@
       stats: rows => [['Motoristas',rows.length,'cadastrados'], ['Ativos', rows.filter(r=>String(r.status||'ativo')==='ativo').length, 'em operação'], ['Inativos', rows.filter(r=>String(r.status)==='inativo').length, 'fora da operação'], ['CNH preenchida', rows.filter(r=>r.cnh).length, 'registros'], ['Pontos em 45 dias', rows.reduce((total, motorista) => total + pointsLastDaysForDriver(motorista, 45), 0), 'dos motoristas exibidos']]
     },
     {
-      key:'veiculos', table:'veiculos', icon:'🚚', title:'Veículos', subtitle:'Lista da frota', softDelete:true, order:'placa', ascending:true,
+      key:'veiculos', table:'veiculos', icon:icone('truck'), title:'Veículos', subtitle:'Lista da frota', softDelete:true, order:'placa', ascending:true,
       fields:[['placa','Placa','text'], ['modelo','Modelo','text'], ['ano','Ano','number'], ['renavam','RENAVAM','text'], ['motorista','Motorista','text'], ['status','Status','select:ativo,manutencao,inativo'], ['motivo','Motivo parado/manutenção','textarea','wide'], ['obs','Observação','textarea','wide']],
       columns:[['placa','Placa',r=>plate(r.placa)], ['modelo','Modelo'], ['ano','Ano'], ['renavam','RENAVAM'], ['motorista','Motorista'], ['status','Status',r=>tag(STATUS[r.status]||r.status, statusClass(r.status))], ['motivo','Motivo',r=>`<div class="desc">${esc(r.motivo||r.obs||'')}</div>`]],
       stats: rows => [['Veículos',rows.length,'cadastrados'], ['Ativos',rows.filter(r=>String(r.status||'ativo')==='ativo').length,'operando'], ['Manutenção',rows.filter(r=>clean(r.status).includes('manut')).length,'parados'], ['Com motorista',rows.filter(r=>r.motorista).length,'vinculados']]
     },
     {
-      key:'chamados', table:'chamados', icon:'🔔', title:'Chamados', subtitle:'Problemas informados pelos motoristas via QR Code', dateField:'created_at', softDelete:false, order:'created_at', ascending:false,
+      key:'chamados', table:'chamados', icon:icone('bell'), title:'Chamados', subtitle:'Problemas informados pelos motoristas via QR Code', dateField:'created_at', softDelete:false, order:'created_at', ascending:false,
       fields:[
         ['placa','Placa','text'], ['modelo','Modelo','text'], ['motorista_nome','Motorista','text'],
         ['categoria','Categoria','select:mecanica,pneus,freios,eletrica,lataria,documento,outro'],
@@ -962,7 +962,7 @@
       stats: rows => chamadosStats(rows)
     },
     {
-      key:'checklists', table:'checklists', icon:'🎥', title:'Checklists', subtitle:'Vídeos de inspeção enviados pelo celular', dateField:'criado_em', softDelete:false, order:'criado_em', ascending:false,
+      key:'checklists', table:'checklists', icon:icone('video'), title:'Checklists', subtitle:'Vídeos de inspeção enviados pelo celular', dateField:'criado_em', softDelete:false, order:'criado_em', ascending:false,
       fields:[],
       columns:[
         ['hora_inicio','Data/Hora', r=>fmtDateTime(r.hora_inicio||r.criado_em)], ['placa','Placa', r=>plate(r.placa)],
@@ -970,44 +970,44 @@
       ],
       stats: rows => [['Checklists', rows.length, 'registrados']]
     },
-    {key:'historico360', icon:'🧭', title:'Central 360°', subtitle:'Prontuário completo do veículo: situação atual, saúde, modelo 3D, indicadores, timeline e histórico de todos os módulos'},
+    {key:'historico360', icon:icone('scan-search'), title:'Central 360°', subtitle:'Prontuário completo do veículo: situação atual, saúde, modelo 3D, indicadores, timeline e histórico de todos os módulos'},
     {
-      key:'tacografos', table:'tacografos', icon:'⏱️', title:'Tacógrafos', subtitle:'Controle de aferição e validade', dateField:'data_validade', monthFilter:true, softDelete:true, order:'data_validade', ascending:true,
+      key:'tacografos', table:'tacografos', icon:icone('gauge'), title:'Tacógrafos', subtitle:'Controle de aferição e validade', dateField:'data_validade', monthFilter:true, softDelete:true, order:'data_validade', ascending:true,
       fields:[['placa','Placa','text'], ['data_emissao','Data emissão/aferição','date'], ['data_validade','Validade','date'], ['status','Status','select:ativo,pendente,vencido,inativo'], ['obs','Observação','textarea','wide']],
       columns:[['placa','Placa',r=>plate(r.placa)], ['data_emissao','Emissão',r=>fmtDate(r.data_emissao||r.data)], ['data_validade','Validade',r=>fmtDate(r.data_validade||r.validade)], ['status','Status',r=>tag(STATUS[r.status||r.situacao]||r.status||r.situacao, statusClass(r.status||r.situacao))], ['obs','Obs',r=>`<div class="desc">${esc(r.obs||'')}</div>`]],
       stats: rows => [['Registros', rows.length,'cadastrados'], ['Ativos', rows.filter(r=>clean(r.status||r.situacao).includes('ativo')).length,'válidos'], ['Vencidos', rows.filter(r=>isExpired(r.data_validade||r.validade)).length,'atenção'], ['Sem validade', rows.filter(r=>!(r.data_validade||r.validade)).length,'conferir']]
     },
     {
-      key:'oleo', table:'trocas_oleo', fallbackTables:['oleo'], icon:'🛢️', title:'Troca de Óleo', subtitle:'Controle de validade, quilometragem e próxima troca', dateField:'data_ultima_troca', monthFilter:true, softDelete:true, order:'data_ultima_troca', ascending:false,
+      key:'oleo', table:'trocas_oleo', fallbackTables:['oleo'], icon:icone('droplet'), title:'Troca de Óleo', subtitle:'Controle de validade, quilometragem e próxima troca', dateField:'data_ultima_troca', monthFilter:true, softDelete:true, order:'data_ultima_troca', ascending:false,
       fields:[['tipo','Tipo','select:Motor,Câmbio,Diferencial,Completa,Outro'], ['placa','Placa','text'], ['modelo','Modelo','text'], ['data_ultima_troca','Data última troca','date'], ['km_ultima_vistoria','KM última vistoria','number'], ['km_proxima_troca','KM próxima troca','number'], ['km_faltando','KM faltando','number'], ['obs','Observação','textarea','wide']],
       columns:[['placa','Placa',r=>plate(r.placa)], ['tipo','Tipo',r=>tag(r.tipo||'Motor','blue')], ['modelo','Modelo'], ['data_ultima_troca','Última troca',r=>fmtDate(r.data_ultima_troca||r.data)], ['km_ultima_vistoria','KM atual',r=>esc(r.km_ultima_vistoria||r.km||'')], ['km_proxima_troca','Próxima KM',r=>esc(r.km_proxima_troca||r.proxkm||r.proxKm||'')], ['situacao','Situação',r=>{ const st=oilSituation(r); return tag(st.label, st.cls); }], ['obs','Obs',r=>`<div class="desc">${esc(r.obs||'')}</div>`]],
       stats: rows => [['Trocas',rows.length,'cadastradas'], ['Ativas', rows.filter(r=>oilSituationValue(r)==='ativo').length,'em dia'], ['Verificar', rows.filter(r=>oilSituationValue(r)==='verificar').length,'último mês antes do vencimento'], ['Vencidas', rows.filter(r=>oilSituationValue(r)==='vencido').length,'fora do prazo']]
     },
     {
-      key:'manutencoes', table:'manutencoes', icon:'🔧', title:'Manutenções', subtitle:'Histórico de serviços e custos', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
+      key:'manutencoes', table:'manutencoes', icon:icone('wrench'), title:'Manutenções', subtitle:'Histórico de serviços e custos', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
       fields:[['data','Data','date'], ['placa','Placa','text'], ['servico','Serviço','text'], ['tipo','Tipo/peça','text'], ['origem','Origem','text'], ['valor','Valor','number'], ['validade','Validade peça','date'], ['status','Status','select:concluido,pendente,em andamento'], ['descricao','Descrição','textarea','wide']],
       columns:[['data','Data',r=>fmtDate(r.data)], ['placa','Placa',r=>plate(r.placa)], ['servico','Serviço',r=>esc(r.servico||r.tipo||'')], ['tipo','Tipo'], ['descricao','Descrição',r=>`<div class="desc">${esc(r.descricao||r.obs||'')}</div>`], ['origem','Origem'], ['valor','Valor',r=>`<span class="money">${brlKey('manutencoes', r)}</span>`], ['status','Status',r=>tag(STATUS[r.status]||r.status, statusClass(r.status))]],
       stats: rows => [['Manutenções',rows.length,'registros'], ['Pendentes',pendingRows('manutencoes', rows).length,'em aberto'], ['Valor pendente',brl(sumMoney('manutencoes', pendingRows('manutencoes', rows))),'em aberto'], ['Veículos',new Set(rows.map(r=>r.placa).filter(Boolean)).size,'com serviço']]
     },
     {
-      key:'formularios', icon:'📝', title:'Formulários de Defeito', subtitle:'PDFs e registros importados do projeto antigo', staticCount:0, dateField:'data', monthFilter:true,
+      key:'formularios', icon:icone('file-pen'), title:'Formulários de Defeito', subtitle:'PDFs e registros importados do projeto antigo', staticCount:0, dateField:'data', monthFilter:true,
       columns:[['data','Data',r=>fmtDate(r.data)], ['placa','Placa',r=>plate(r.placa)], ['motorista','Motorista'], ['defeito','Defeito',r=>`<div class="desc">${esc(r.defeito||r.descricao||'')}</div>`], ['gravidade','Gravidade',r=>tag(r.gravidade||'média', gravidadeClass(r.gravidade||'média'))], ['status','Status',r=>tag(STATUS[r.status]||r.status||'pendente', statusClass(r.status||'pendente'))], ['anexo','PDF',r=>r.anexo ? `<a class="inline-link" href="${esc(r.anexo)}" target="_blank">Página ${esc(r.pagina||'')}</a>` : '-']],
       stats: rows => [['Registros OCR',rows.length,'importados'], ['Pendentes',rows.filter(r=>!finalStatus('formularios', r)).length,'em aberto'], ['PDFs',formulariosPdfs().length,'arquivos mensais'], ['Meses',new Set(rows.map(r=>r.mes||ym(r.data)).filter(Boolean)).size,'com registros']]
     },
     {
-      key:'producao', table:'producao_dia', mergeTables:['producao_dia','producao'], fallbackTables:['producao'], icon:'📁', title:'Produção do Dia', subtitle:'Pastas mensais e serviços do dia', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
+      key:'producao', table:'producao_dia', mergeTables:['producao_dia','producao'], fallbackTables:['producao'], icon:icone('folder'), title:'Produção do Dia', subtitle:'Pastas mensais e serviços do dia', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
       fields:[['dia_semana','Dia da produção','weekday','wide'], ['data','Data','date'], ['mes','Pasta/Mês AAAA-MM','text'], ['placa','Placa','text'], ['servico','Serviço','textarea','wide'], ['responsaveis','Responsável','responsavel-picker','wide'], ['obs','Observação','textarea','wide']],
       columns:[['mes','Pasta',r=>esc(rowMonth('producao',r)||'')], ['data','Data',r=>fmtDate(r.data)], ['placa','Placa',r=>plate(r.placa)], ['servico','Serviço',r=>`<div class="desc">${esc(r.servico||'')}</div>`], ['responsaveis','Responsáveis',r=>esc(r.responsaveis||r.responsavel||'')], ['obs','Obs',r=>`<div class="desc">${esc(r.obs||'')}</div>`]],
       stats: rows => [['Lançamentos',rows.length,'registros'], ['Pastas',new Set(rows.map(r=>r.mes||ym(r.data)).filter(Boolean)).size,'meses/dias'], ['Veículos',new Set(rows.map(r=>r.placa).filter(Boolean)).size,'envolvidos'], ['Hoje',rows.filter(r=>String(r.data)===new Date().toISOString().slice(0,10)).length,'lançamentos']]
     },
     {
-      key:'brat', table:'brats', icon:'🚨', title:'BRAT', subtitle:'Ocorrências com arquivos preservados no Supabase', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
+      key:'brat', table:'brats', icon:icone('siren'), title:'BRAT', subtitle:'Ocorrências com arquivos preservados no Supabase', dateField:'data', monthFilter:true, softDelete:true, order:'data', ascending:false,
       fields:[['titulo','Nome da ocorrência','text','wide'], ['data','Data','date'], ['placa','Placa','text'], ['motorista','Motorista','text'], ['numero_brat','Número BRAT','text'], ['tipo','Tipo','text'], ['status','Status','select:aberto,em_analise,pendente,aguardando_docs,concluido'], ['local','Local','text','wide'], ['descricao','Descrição do ocorrido','textarea','wide'], ['obs','Observações','textarea','wide']],
       columns:[['titulo','Ocorrência',r=>esc(bratRecordTitle(r))], ['data','Data',r=>fmtDate(r.data)], ['placa','Placa',r=>plate(r.placa)], ['motorista','Motorista'], ['status','Status',r=>tag(STATUS[r.status]||r.status,statusClass(r.status))], ['descricao','Descrição',r=>`<div class="desc">${esc(r.descricao||r.obs||'')}</div>`], ['anexos','Arquivos',r=>`${toNum(r.qtd_arquivos)} arquivo(s)`]],
       stats: rows => [['Ocorrências',rows.length,'registradas'], ['Em acompanhamento',rows.filter(r=>!finalStatus('brat',r)).length,'abertas'], ['Concluídas',rows.filter(r=>finalStatus('brat',r)).length,'finalizadas'], ['Arquivos',rows.reduce((n,r)=>n+toNum(r.qtd_arquivos),0),'salvos no Supabase']]
     },
     {
-      key:'sinistros', table:'sinistros_avarias', icon:'🚧', title:'Sinistros e Avarias', subtitle:'Registro de ocorrências, danos, responsáveis, valores, fotos e vídeos', dateField:'data', monthFilter:true, monthFilterSelect:true, softDelete:true, order:'data', ascending:false,
+      key:'sinistros', table:'sinistros_avarias', icon:icone('car-front'), title:'Sinistros e Avarias', subtitle:'Registro de ocorrências, danos, responsáveis, valores, fotos e vídeos', dateField:'data', monthFilter:true, monthFilterSelect:true, softDelete:true, order:'data', ascending:false,
       fields:[
         ['data','Data da ocorrência','date'], ['placa','Placa','text'], ['motorista','Motorista','text'],
         ['tipo','Tipo','select:Sinistro,Avaria'], ['status','Status','select:pendente,em_analise,orcamento,em_reparo,acionado_seguro,concluido'],
@@ -1021,7 +1021,7 @@
         ['tipo','Tipo',r=>tag(r.tipo||'Avaria','blue')], ['avaria','Avaria/Sinistro',r=>`<div class="desc">${esc(r.avaria||r.descricao||r.obs||'')}</div>`],
         ['responsabilidade','Responsabilidade',r=>tag(r.responsabilidade||'Em análise', clean(r.responsabilidade).includes('motorista')?'amber':clean(r.responsabilidade).includes('terceiro')?'blue':'gray')],
         ['valor','Valor',r=>`<span class="money">${brlKey('sinistros',r)}</span>`], ['status','Status',r=>tag(STATUS[r.status]||r.status||'Pendente',statusClass(r.status||'pendente'))],
-        ['arquivos','Fotos/Vídeos',r=>{ const c=sinistroCounts(r); return c.total ? `${c.fotos?`🖼️${c.fotos} `:''}${c.videos?`🎥${c.videos} `:''}${c.pdfs?`📄${c.pdfs} `:''}${c.outros?`📎${c.outros}`:''}`.trim() || `${c.total} arquivo(s)` : '-'; }]
+        ['arquivos','Fotos/Vídeos',r=>{ const c=sinistroCounts(r); return c.total ? [c.fotos?`${c.fotos} foto${c.fotos===1?"":"s"}`:"", c.videos?`${c.videos} vídeo${c.videos===1?"":"s"}`:"", c.pdfs?`${c.pdfs} PDF${c.pdfs===1?"":"s"}`:"", c.outros?`${c.outros} outro${c.outros===1?"":"s"}`:""].filter(Boolean).join(", ") || `${c.total} arquivo(s)` : "-"; }]
       ],
       stats: rows => [
         ['Ocorrências',rows.length,'registros'],
@@ -1032,14 +1032,15 @@
         ['Arquivos',rows.reduce((n,r)=>n+sinistroCounts(r).total,0),'fotos, vídeos e anexos salvos']
       ]
     },
+    {key:'combustivel', icon:icone('droplet'), title:'Combustível', subtitle:'Abastecimentos, preços por posto e consumo da frota'},
     {
-      key:'eficiencia', icon:'⛽', title:'Eficiência Operacional', subtitle:'Consumo médio de combustível (KM/L) por competência mensal'
+      key:'eficiencia', icon:icone('fuel'), title:'Eficiência Operacional', subtitle:'Consumo médio de combustível (KM/L) por competência mensal'
     },
-    {key:'relatorios', icon:'📄', title:'Relatórios', subtitle:'Exportações mensais em CSV e PDF'},
-    {key:'financeiro', icon:'💰', title:'Financeiro', subtitle:'Resumo financeiro consolidado'},
-    {key:'lixeira', table:'lixeira_operacional', icon:'🗑️', title:'Lixeira', subtitle:'Registros excluídos e opção de restauração'},
-    {key:'auditoria', icon:'🕵️', title:'Auditoria', subtitle:'Histórico automático de criação, edição e exclusão em todo o sistema'},
-    {key:'usuarios', icon:'👥', title:'Usuários', subtitle:'Cadastro de pessoas e permissões de acesso (administrador ou visitante)'}
+    {key:'relatorios', icon:icone('file-text'), title:'Relatórios', subtitle:'Exportações mensais em CSV e PDF'},
+    {key:'financeiro', icon:icone('wallet'), title:'Financeiro', subtitle:'Resumo financeiro consolidado'},
+    {key:'lixeira', table:'lixeira_operacional', icon:icone('trash-2'), title:'Lixeira', subtitle:'Registros excluídos e opção de restauração'},
+    {key:'auditoria', icon:icone('history'), title:'Auditoria', subtitle:'Histórico automático de criação, edição e exclusão em todo o sistema'},
+    {key:'usuarios', icon:icone('user-cog'), title:'Usuários', subtitle:'Cadastro de pessoas e permissões de acesso (administrador ou visitante)'}
   ];
 
   const byKey = Object.fromEntries(MODULES.map(m => [m.key, m]));
@@ -1208,11 +1209,11 @@
 
   const NAV_GROUPS = [
     {title:'Geral', keys:['dashboard','veiculos','historico360']},
+    {title:'Combustível', keys:['combustivel','eficiencia']},
+    {title:'Manutenção', keys:['manutencoes','oleo','tacografos']},
     {title:'Pessoas', keys:['motoristas','pontos']},
     {title:'Operação', keys:['chamados','checklists','producao','sinistros','brat','formularios']},
-    {title:'Manutenção', keys:['manutencoes','oleo','tacografos']},
     {title:'Administrativo', keys:['multas','financeiro']},
-    {title:'Desempenho', keys:['eficiencia']},
     {title:'Relatórios', keys:['relatorios']},
     {title:'Sistema', keys:['lixeira','auditoria','usuarios']},
   ];
@@ -1257,6 +1258,7 @@
     if(key === 'dashboard') return renderDashboard();
     if(key === 'financeiro') return renderFinanceiro();
     if(key === 'eficiencia') return (window.EficienciaFrota && typeof window.EficienciaFrota.render === 'function') ? window.EficienciaFrota.render() : renderModule(key);
+    if(key === 'combustivel') return window.CombustivelFrota ? window.CombustivelFrota.render() : renderModule(key);
     if(key === 'relatorios') return renderRelatorios();
     if(key === 'lixeira') return renderLixeira();
     if(key === 'auditoria') return renderAuditoria();
@@ -1357,12 +1359,12 @@
       const last = rows.map(r=>String(r.data||'').slice(0,10)).filter(Boolean).sort().reverse()[0] || '';
       return `<article class="classic-folder ${selected===m?'active':''}" data-month="${esc(m)}">
         <button type="button" class="classic-folder-main js-folder-select" data-month="${esc(m)}">
-          <span class="classic-folder-icon">📁</span>
+          <span class="classic-folder-icon">${icone('folder')}</span>
           <strong>${esc(m ? monthLabel(m) : 'Todos os meses')} <span class="folder-count">${rows.length}</span></strong>
           <small>${rows.length} registro${rows.length===1?'':'s'} • ${veiculos} veículo${veiculos===1?'':'s'}</small>
           <small class="folder-highlight">${key === 'manutencoes' ? `Total: ${esc(brl(total))}` : `Último: ${esc(last ? fmtDate(last) : '-')}`}</small>
         </button>
-        ${m && monthTableFor(key) ? `<div class="classic-folder-tools"><button class="icon-btn js-folder-edit" data-month="${esc(m)}" type="button" title="Editar pasta">✎</button><button class="icon-btn danger js-folder-delete" data-month="${esc(m)}" type="button" title="Ocultar pasta">×</button></div>` : ''}
+        ${m && monthTableFor(key) ? `<div class="classic-folder-tools"><button class="icon-btn js-folder-edit" data-month="${esc(m)}" type="button" title="Editar pasta">${icone('pencil')}</button><button class="icon-btn danger js-folder-delete" data-month="${esc(m)}" type="button" title="Ocultar pasta">${icone('x')}</button></div>` : ''}
       </article>`;
     }).join('')}</div>`;
   }
@@ -1481,7 +1483,7 @@
         ])}
         ${folderCardsHtml(key)}
         ${dayFoldersHtml(selected, key)}
-        <div class="module-tools clean-tools"><input class="search" id="manSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, tipo, origem, validade ou descrição..." /></div>
+        <div class="module-tools clean-tools"><input class="search" id="manSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, tipo, origem, validade ou descrição…" /></div>
         <section class="clean-panel">
           <div class="clean-head"><h3>${esc(manutencaoTitle(selected, day))}</h3><small>${rows.length} registro${rows.length===1?'':'s'}</small></div>
           <div class="clean-card-list">${rows.length ? rows.map(r => manutencaoCardHtml(r, readOnly)).join('') : '<div class="clean-empty">Nenhuma manutenção encontrada com esse filtro.</div>'}</div>
@@ -1512,7 +1514,7 @@
     return `<section class="clean-panel man-defects-panel">
       <div class="clean-head"><h3>Formulários de Defeito — dentro de Manutenções</h3><small>${rows.length} registro${rows.length===1?'':'s'} OCR • ${pdfs.length} PDF${pdfs.length===1?'':'s'}</small></div>
       <div class="defect-archive-grid man-defect-pdfs">
-        ${pdfs.map(a=>`<a class="defect-file-card" href="${esc(a.arquivo)}" target="_blank"><b>📄 ${esc(a.nome)}</b><small>${esc(monthLabel(a.mes))} • ${esc(a.paginas)} página(s)</small><span>Abrir PDF</span></a>`).join('')}
+        ${pdfs.map(a=>`<a class="defect-file-card" href="${esc(a.arquivo)}" target="_blank"><b>${icone('file-text')} ${esc(a.nome)}</b><small>${esc(monthLabel(a.mes))} • ${esc(a.paginas)} página(s)</small><span>Abrir PDF</span></a>`).join('')}
       </div>
       <div class="clean-card-list man-defect-list">
         ${preview.length ? preview.map(r=>`<article class="clean-record-card man-record-card man-defect-card">
@@ -1536,13 +1538,14 @@
 
   function manutencaoCardHtml(r, readOnly){
     const valid = validadeInfo(r.validade || r.validade_peca || r.validadePeca);
-    const serv = r.tipo || r.tipo_peca || r.servico || 'Serviço de manutenção';
+    const serv = r.servico || r.tipo || r.tipo_peca || 'Serviço de manutenção';
+    const tipoServ = r.servico && r.tipo && r.tipo !== r.servico ? r.tipo : '';
     const desc = normalizeCardText(r.descricao || r.obs || '');
     const origem = r.origem || r.origem_aba || '-';
     return `<article class="clean-record-card man-record-card" data-id="${esc(r.id)}">
       <div class="clean-record-main">
         <div class="clean-title-row"><span class="plate">${esc(r.placa || r.carro || '-')}</span>${tag(STATUS[r.status] || r.status || 'Concluído', statusClass(r.status || 'concluido'))}</div>
-        <div class="clean-service">${esc(serv)}</div>
+        <div class="clean-service">${esc(serv)}${tipoServ ? ` <small class="man-tipo">${esc(tipoServ)}</small>` : ''}</div>
         <div class="clean-info-grid">
           <div class="clean-info"><span>Data</span><b>${esc(fmtDate(r.data))}</b></div>
           <div class="clean-info"><span>Origem</span><b title="${esc(origem)}">${esc(origem)}</b></div>
@@ -1552,7 +1555,7 @@
         <div class="clean-desc ${desc ? '' : 'empty-desc'}">${desc ? esc(desc) : 'Sem descrição cadastrada.'}</div>
       </div>
       <aside class="clean-card-side">
-        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
         <div class="clean-note-box"><span class="tag ${valid.cls}">${esc(valid.text)}</span><small>${esc(valid.sub)}</small></div>
       </aside>
     </article>`;
@@ -1582,7 +1585,7 @@
         ])}
         ${folderCardsHtml(key)}
         ${dayFoldersHtml(selected)}
-        <div class="module-tools clean-tools"><input class="search" id="prodSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, serviço, responsável, observação ou anexo..." /></div>
+        <div class="module-tools clean-tools"><input class="search" id="prodSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, serviço, responsável, observação ou anexo…" /></div>
         <section class="clean-panel">
           <div class="clean-head"><h3>${esc(producaoTitle(selected, day))}</h3><small>${rows.length} registro${rows.length===1?'':'s'}</small></div>
           <div class="clean-card-list">${rows.length ? rows.map(r => producaoCardHtml(r, readOnly)).join('') : '<div class="clean-empty">Nenhuma produção encontrada com esse filtro.</div>'}</div>
@@ -1612,7 +1615,7 @@
       const dayRows = rows.filter(r=>String(r.data||'').slice(0,10)===d);
       const veic = new Set(dayRows.map(r=>r.placa||r.carro).filter(Boolean)).size;
       const total = key === 'manutencoes' ? sumMoney('manutencoes', dayRows) : 0;
-      return `<button type="button" class="day-folder js-day-folder ${state.filters[key]?.day===d?'active':''}" data-day="${esc(d)}"><span>📅</span><strong>${esc(fmtDate(d))}<em>${dayRows.length}</em></strong><small>${dayRows.length} ${label}${dayRows.length===1?'':'s'} • ${veic} veículo${veic===1?'':'s'}${key === 'manutencoes' ? ' • ' + esc(brl(total)) : ''}</small></button>`;
+      return `<button type="button" class="day-folder js-day-folder ${state.filters[key]?.day===d?'active':''}" data-day="${esc(d)}"><span>${icone('calendar-days')}</span><strong>${esc(fmtDate(d))}<em>${dayRows.length}</em></strong><small>${dayRows.length} ${label}${dayRows.length===1?'':'s'} • ${veic} veículo${veic===1?'':'s'}${key === 'manutencoes' ? ' • ' + esc(brl(total)) : ''}</small></button>`;
     }).join('')}</div></section>`;
   }
   function producaoCardHtml(r, readOnly){
@@ -1634,7 +1637,7 @@
         <div class="clean-desc ${obs ? '' : 'empty-desc'}">${obs ? esc(obs) : 'Sem observação cadastrada.'}</div>
       </div>
       <aside class="clean-card-side">
-        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
         <div class="clean-note-box"><span class="tag ${anexo?'green':'gray'}">${esc(anexo ? 'Com anexo' : 'Sem anexo')}</span><small>${esc(r.data ? 'Lançado em ' + fmtDate(r.data) : 'Sem data informada')}</small></div>
       </aside>
     </article>`;
@@ -1662,7 +1665,7 @@
           ['Selecionado', selected ? monthLabel(selected) : 'Todos', 'pasta atual']
         ])}
         ${folderCardsHtml(key)}
-        <div class="module-tools clean-tools"><input class="search" id="tacSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, situação, validade ou observação..." /></div>
+        <div class="module-tools clean-tools"><input class="search" id="tacSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, situação, validade ou observação…" /></div>
         <section class="clean-panel">
           <div class="clean-head"><h3>${esc(selected ? `Tacógrafos — ${monthLabel(selected)}` : 'Tacógrafos — Todos os meses')}</h3><small>${rows.length} registro${rows.length===1?'':'s'}</small></div>
           <div class="clean-card-list">${rows.length ? rows.map(r => tacografoCardHtml(r, readOnly)).join('') : '<div class="clean-empty">Nenhum tacógrafo encontrado com esse filtro.</div>'}</div>
@@ -1691,7 +1694,7 @@
         <div class="clean-desc ${(normalizeCardText(r.obs||'') ? '' : 'empty-desc')}">${normalizeCardText(r.obs||'') ? esc(normalizeCardText(r.obs||'')) : 'Sem observação cadastrada.'}</div>
       </div>
       <aside class="clean-card-side">
-        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
         <div class="clean-note-box"><span class="tag ${valid.cls}">${esc(valid.text)}</span><small>${esc(valid.sub)}</small></div>
       </aside>
     </article>`;
@@ -1721,7 +1724,7 @@
           ['Vencidas', vencidas, 'fora do prazo']
         ])}
         ${folderCardsHtml(key)}
-        <div class="module-tools clean-tools"><input class="search" id="oleoSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, modelo, tipo, KM ou observação..." /><select class="select" id="oleoPriorityFilter"><option value="">Todos</option><option value="ativo" ${statusFilter==='ativo'?'selected':''}>Ativo (${ativas})</option><option value="verificar" ${statusFilter==='verificar'?'selected':''}>Verificar (${verificar})</option><option value="vencido" ${statusFilter==='vencido'?'selected':''}>Vencido (${vencidas})</option></select></div>
+        <div class="module-tools clean-tools"><input class="search" id="oleoSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, modelo, tipo, KM ou observação…" /><select class="select" id="oleoPriorityFilter"><option value="">Todos</option><option value="ativo" ${statusFilter==='ativo'?'selected':''}>Ativo (${ativas})</option><option value="verificar" ${statusFilter==='verificar'?'selected':''}>Verificar (${verificar})</option><option value="vencido" ${statusFilter==='vencido'?'selected':''}>Vencido (${vencidas})</option></select></div>
         <section class="clean-panel">
           <div class="clean-head"><h3>${esc(selected ? `Troca de Óleo — ${monthLabel(selected)}` : 'Troca de Óleo — Todos os meses')}</h3><small>${rows.length} registro${rows.length===1?'':'s'}</small></div>
           <div class="clean-card-list">${rows.length ? rows.map(r => oleoCardHtml(r, readOnly)).join('') : '<div class="clean-empty">Nenhuma troca de óleo encontrada com esse filtro.</div>'}</div>
@@ -1761,7 +1764,7 @@
         <div class="clean-desc ${(normalizeCardText(r.obs||'') ? '' : 'empty-desc')}">${normalizeCardText(r.obs||'') ? esc(normalizeCardText(r.obs||'')) : 'Sem observação cadastrada.'}</div>
       </div>
       <aside class="clean-card-side">
-        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+        <div class="row-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
         <div class="clean-note-box"><span class="tag ${situation.cls}">${esc(situation.label)}</span><small>${esc(deadline.sub || (dataTroca ? 'Base: ' + fmtDate(dataTroca) : 'Sem data informada'))}</small></div>
       </aside>
     </article>`;
@@ -1776,7 +1779,7 @@
     $('#pageRoot').innerHTML = `
       ${statsHtml(byKey[key].stats(rows))}
       <div class="module-tools clean-tools">
-        <input class="search" id="motSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por nome, CPF, CNH, função ou departamento..." />
+        <input class="search" id="motSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por nome, CPF, CNH, função ou departamento…" />
         <span class="seed-note">Dados antigos usados como apoio quando o Supabase está incompleto</span>
       </div>
       <div class="driver-card-grid">${rows.length ? rows.map(r=>motoristaCardHtml(r, readOnly)).join('') : '<div class="clean-empty">Nenhum motorista encontrado.</div>'}</div>`;
@@ -1802,7 +1805,7 @@
         <div class="person-detail"><span>Primeiro dia</span><b>${esc(fmtDate(r.primeiro_dia))}</b></div>
         <div class="person-detail"><span>Status</span><b>${esc(STATUS[r.status] || r.status || 'Ativo')}</b></div>
       </div>
-      <div class="person-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+      <div class="person-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
     </article>`;
   }
 
@@ -1823,7 +1826,7 @@
     $('#pageRoot').innerHTML = `
       ${statsHtml(stats)}
       <div class="module-tools clean-tools">
-        <input class="search" id="veiSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, RENAVAM, modelo, motorista, status ou motivo..." />
+        <input class="search" id="veiSearch" value="${esc(state.filters[key].search||'')}" autocomplete="off" placeholder="Buscar por placa, RENAVAM, modelo, motorista, status ou motivo…" />
         ${statusValues.length ? `<select class="select" id="veiStatusFilter"><option value="">Todos os status</option>${statusValues.map(v=>`<option value="${esc(v)}" ${state.filters[key].status===v?'selected':''}>${esc(STATUS[v]||v)}</option>`).join('')}</select>` : ''}
       </div>
       <div class="vehicle-table-board">
@@ -1873,7 +1876,7 @@
       <td>${esc(r.motorista || '-')}</td>
       <td>${tag(STATUS[st] || st || 'Ativo', isVeiculoParado(r) ? 'red' : 'green')}${window.EficienciaFrota?.vehicleBadgeHtml?.(placaVal) || ''}</td>
       <td><div class="desc vehicle-desc">${esc(motivo || '-')}</div></td>
-      <td><div class="row-actions"><button class="icon-btn js-h360" data-plate="${esc(placaVal)}" type="button" title="Abrir Central 360°">360°</button><button class="icon-btn js-qr-veiculo" data-id="${esc(r.id)}" type="button" title="QR Code de Chamados">🔳</button><button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div></td>
+      <td><div class="row-actions"><button class="icon-btn js-h360" data-plate="${esc(placaVal)}" type="button" title="Abrir Central 360°">360°</button><button class="icon-btn js-qr-veiculo" data-id="${esc(r.id)}" type="button" title="QR Code de Chamados">${icone('qr-code')}</button><button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div></td>
     </tr>`;
   }
 
@@ -1881,7 +1884,7 @@
     const st = r.status || 'ativo';
     const mot = r.motivo || r.obs || '';
     return `<article class="vehicle-card" data-id="${esc(r.id)}">
-      <div class="vehicle-avatar">🚚</div>
+      <div class="vehicle-avatar">${icone('truck')}</div>
       <div><h3>${plate(r.placa || r.carro || '')} ${esc(r.modelo || '')}</h3><span class="vehicle-role">${esc(STATUS[st] || st || 'Ativo')}</span><span class="vehicle-dept">${esc(r.motorista || 'Sem vínculo')}</span></div>
       <div class="vehicle-details">
         <div class="vehicle-detail"><span>Placa</span><b>${esc(r.placa || r.carro || '-')}</b></div>
@@ -1891,7 +1894,7 @@
         <div class="vehicle-detail"><span>Motorista</span><b>${esc(r.motorista || '-')}</b></div>
         <div class="vehicle-detail"><span>Motivo</span><b title="${esc(mot)}">${esc(mot || '-')}</b></div>
       </div>
-      <div class="vehicle-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div>
+      <div class="vehicle-actions"><button class="icon-btn js-clean-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-clean-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div>
     </article>`;
   }
 
@@ -1915,7 +1918,7 @@
     return 'documento';
   }
   function bratFileIcon(kind){
-    return {foto:'🖼️',video:'🎥',pdf:'📄',audio:'🎧',documento:'📎'}[kind] || '📎';
+    return {foto:icone('image'),video:icone('video'),pdf:icone('file-text'),audio:icone('headphones'),documento:icone('paperclip')}[kind] || icone('paperclip');
   }
   function safeBratFileName(value){
     const raw = String(value || 'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -2086,7 +2089,7 @@
     const description=normalizeCardText(row.descricao || row.obs || '') || 'Descrição não informada.';
     return `<article class="brat-card" data-id="${esc(row.id)}">
       <div class="brat-card-head">
-        <div class="brat-card-title"><span class="brat-card-icon">🚨</span><div><h3>${esc(bratRecordTitle(row))}</h3><small>${esc(fmtDate(row.data))}${row.local ? ` • ${esc(row.local)}` : ''}</small></div></div>
+        <div class="brat-card-title"><span class="brat-card-icon">${icone('siren')}</span><div><h3>${esc(bratRecordTitle(row))}</h3><small>${esc(fmtDate(row.data))}${row.local ? ` • ${esc(row.local)}` : ''}</small></div></div>
         ${tag(bratStatusLabel(row.status),statusClass(row.status))}
       </div>
       <div class="brat-card-identification">
@@ -2095,12 +2098,12 @@
       </div>
       <p class="brat-card-description">${esc(description)}</p>
       <div class="brat-file-summary" aria-label="Resumo dos arquivos">
-        <span><b>${counts.total}</b> arquivos</span><span>🖼️ ${counts.fotos}</span><span>🎥 ${counts.videos}</span><span>📄 ${counts.pdfs}</span>${counts.outros?`<span>📎 ${counts.outros}</span>`:''}
+        <span><b>${counts.total}</b> arquivos</span><span>${icone('image')} ${counts.fotos}</span><span>${icone('video')} ${counts.videos}</span><span>${icone('file-text')} ${counts.pdfs}</span>${counts.outros?`<span>${icone('paperclip')} ${counts.outros}</span>`:''}
       </div>
       <div class="brat-card-actions">
         <button class="btn compact js-brat-files" data-id="${esc(row.id)}" type="button">Ver arquivos</button>
         <button class="btn compact js-brat-download" data-id="${esc(row.id)}" type="button" ${counts.total?'':'disabled'}>Baixar pasta</button>
-        ${readOnly?'':`<button class="icon-btn js-brat-edit" data-id="${esc(row.id)}" type="button" title="Editar ocorrência">✎</button><button class="icon-btn danger js-brat-delete admin-only" data-id="${esc(row.id)}" type="button" title="Excluir ocorrência">×</button>`}
+        ${readOnly?'':`<button class="icon-btn js-brat-edit" data-id="${esc(row.id)}" type="button" title="Editar ocorrência">${icone('pencil')}</button><button class="icon-btn danger js-brat-delete admin-only" data-id="${esc(row.id)}" type="button" title="Excluir ocorrência">${icone('trash-2')}</button>`}
       </div>
     </article>`;
   }
@@ -2126,7 +2129,7 @@
     $('#pageRoot').innerHTML=`
       ${statsHtml([['Ocorrências',all.length,'registradas'],['Em acompanhamento',all.filter(r=>!finalStatus('brat',r)).length,'abertas'],['Arquivos salvos',totalFiles,'disponíveis em outros PCs'],['Com anexos',all.filter(r=>bratCounts(r).total>0).length,'pastas digitais']])}
       <section class="brat-intro"><div><span class="report-eyebrow">Arquivo digital de ocorrências</span><h3>BRAT, fotos, vídeos e documentos no mesmo lugar</h3><p>Registre manualmente o ocorrido e envie os arquivos para o Supabase. Depois, qualquer computador autorizado pode consultar ou baixar a pasta completa.</p></div><div class="brat-cloud-badge"><b>Supabase</b><span>salvamento centralizado</span></div></section>
-      <div class="module-tools brat-tools"><input class="search" id="bratSearch" value="${esc(f.search || '')}" placeholder="Buscar por nome, motorista, placa, número ou arquivo..."/><select class="select" id="bratMonth"><option value="">Todos os meses</option>${months.map(m=>`<option value="${esc(m)}" ${f.month===m?'selected':''}>${esc(monthLabel(m))}</option>`).join('')}</select><select class="select" id="bratStatus"><option value="">Todos os status</option>${statuses.map(v=>`<option value="${esc(v)}" ${f.status===v?'selected':''}>${esc(bratStatusLabel(v))}</option>`).join('')}</select></div>
+      <div class="module-tools brat-tools"><input class="search" id="bratSearch" value="${esc(f.search || '')}" placeholder="Buscar por nome, motorista, placa, número ou arquivo…"/><select class="select" id="bratMonth"><option value="">Todos os meses</option>${months.map(m=>`<option value="${esc(m)}" ${f.month===m?'selected':''}>${esc(monthLabel(m))}</option>`).join('')}</select><select class="select" id="bratStatus"><option value="">Todos os status</option>${statuses.map(v=>`<option value="${esc(v)}" ${f.status===v?'selected':''}>${esc(bratStatusLabel(v))}</option>`).join('')}</select></div>
       ${rows.length?`<div class="brat-grid">${rows.map(r=>bratCardHtml(r,readOnly)).join('')}</div>`:`<div class="empty brat-empty"><strong>Nenhuma ocorrência encontrada.</strong><span>Use “Registrar ocorrência” para criar uma pasta digital de BRAT.</span></div>`}
     `;
     $('#refreshBratBtn')?.addEventListener('click',async()=>{ await loadModule('brat',{silent:true}); await loadBratFiles(); renderNav(); toast('BRAT atualizado.'); });
@@ -2165,9 +2168,9 @@
       <label class="field"><span>Placa</span><input name="placa" value="${esc(row.placa)}" placeholder="ABC1D23"/></label>
       <label class="field"><span>Motorista</span><input name="motorista" id="bratDriverInput" value="${esc(row.motorista)}" placeholder="Nome do motorista"/></label>
       <label class="field"><span>Número do BRAT</span><input name="numero_brat" value="${esc(row.numero_brat)}"/></label>
-      <label class="field"><span>Tipo</span><input name="tipo" value="${esc(row.tipo)}" placeholder="BRAT, acidente, colisão..."/></label>
+      <label class="field"><span>Tipo</span><input name="tipo" value="${esc(row.tipo)}" placeholder="BRAT, acidente, colisão…"/></label>
       <label class="field wide"><span>Local</span><input name="local" value="${esc(row.local)}" placeholder="Local da ocorrência"/></label>
-      <label class="field wide"><span>Descrição do ocorrido</span><textarea name="descricao" rows="5" placeholder="Descreva a ocorrência, danos, envolvidos e providências tomadas...">${esc(row.descricao)}</textarea></label>
+      <label class="field wide"><span>Descrição do ocorrido</span><textarea name="descricao" rows="5" placeholder="Descreva a ocorrência, danos, envolvidos e providências tomadas…">${esc(row.descricao)}</textarea></label>
       <label class="field wide"><span>Observações complementares</span><textarea name="obs" rows="3">${esc(row.obs)}</textarea></label>
       <div class="field wide brat-upload-field"><span>Adicionar arquivos</span><div class="brat-upload-options"><label class="brat-upload-button"><b>Selecionar arquivos</b><small>Fotos, vídeos, PDFs, áudios e documentos</small><input id="bratFilesInput" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"/></label><label class="brat-upload-button"><b>Selecionar uma pasta</b><small>Envia todos os arquivos contidos nela</small><input id="bratFolderInput" type="file" multiple/></label></div><div id="bratPendingFiles" class="brat-pending-files"><span>Nenhum arquivo novo selecionado.</span></div><div id="bratUploadFeedback" class="brat-upload-feedback" hidden></div><small class="brat-storage-note">Os arquivos serão enviados ao Supabase e continuarão disponíveis mesmo que sejam apagados deste computador.</small></div>
       <div class="field wide" id="bratExistingFilesSection" ${id?'':'hidden'}><span>Arquivos já salvos</span><div id="bratExistingFilesContent">${id?bratExistingFilesHtml(row):''}</div></div>
@@ -2227,7 +2230,7 @@
     const files=selectedBratFiles();
     if(!files.length){ box.innerHTML='<span>Nenhum arquivo novo selecionado.</span>'; return; }
     const total=files.reduce((n,f)=>n+Number(f.size || 0),0);
-    box.innerHTML=`<div class="brat-pending-head"><strong>${files.length} arquivo(s) na fila • ${formatBratBytes(total)}</strong><small>Você pode selecionar arquivos várias vezes; os novos serão adicionados à lista.</small></div><div class="brat-pending-list">${files.map(f=>{const key=bratPendingFileKey(f);return `<div class="brat-pending-item"><span title="${esc(f.webkitRelativePath || f.name)}">${bratFileIcon(bratFileKind(f.name,f.type))} ${esc(f.webkitRelativePath || f.name)}</span><button type="button" class="icon-btn danger js-brat-pending-remove" data-key="${esc(key)}" title="Remover da fila">×</button></div>`;}).join('')}</div>`;
+    box.innerHTML=`<div class="brat-pending-head"><strong>${files.length} arquivo(s) na fila • ${formatBratBytes(total)}</strong><small>Você pode selecionar arquivos várias vezes; os novos serão adicionados à lista.</small></div><div class="brat-pending-list">${files.map(f=>{const key=bratPendingFileKey(f);return `<div class="brat-pending-item"><span title="${esc(f.webkitRelativePath || f.name)}">${bratFileIcon(bratFileKind(f.name,f.type))} ${esc(f.webkitRelativePath || f.name)}</span><button type="button" class="icon-btn danger js-brat-pending-remove" data-key="${esc(key)}" title="Remover da fila">${icone('x')}</button></div>`;}).join('')}</div>`;
     $$('.js-brat-pending-remove',box).forEach(btn=>btn.addEventListener('click',()=>removeBratPendingFile(btn.dataset.key)));
   }
   function bratErrorText(error){
@@ -2472,7 +2475,7 @@
   function bratFileRowHtml(file,readOnly){
     const folder=file.pasta_relativa?`<small>${esc(file.pasta_relativa)}</small>`:'';
     const downloadable=!!(file.storage_path || file.url);
-    return `<div class="brat-file-row" data-file-id="${esc(file.id)}"><span class="brat-file-icon">${bratFileIcon(file.categoria)}</span><div class="brat-file-copy"><b title="${esc(file.nome_original)}">${esc(file.nome_original)}</b>${folder}<small>${esc(formatBratBytes(file.tamanho))} • ${esc(file.categoria)}</small></div><div class="brat-file-actions"><button class="btn compact js-brat-preview" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Abrir</button><button class="btn compact js-brat-file-download" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Baixar</button>${readOnly || !file.id? '':`<button class="icon-btn danger js-brat-file-delete admin-only" data-file-id="${esc(file.id)}" type="button" title="Excluir arquivo">×</button>`}</div></div>`;
+    return `<div class="brat-file-row" data-file-id="${esc(file.id)}"><span class="brat-file-icon">${bratFileIcon(file.categoria)}</span><div class="brat-file-copy"><b title="${esc(file.nome_original)}">${esc(file.nome_original)}</b>${folder}<small>${esc(formatBratBytes(file.tamanho))} • ${esc(file.categoria)}</small></div><div class="brat-file-actions"><button class="btn compact js-brat-preview" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Abrir</button><button class="btn compact js-brat-file-download" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Baixar</button>${readOnly || !file.id? '':`<button class="icon-btn danger js-brat-file-delete admin-only" data-file-id="${esc(file.id)}" type="button" title="Excluir arquivo">${icone('trash-2')}</button>`}</div></div>`;
   }
   function findBratFile(fileId){ return (state.bratFiles || []).map(normalizeBratFile).find(f=>String(f.id)===String(fileId)); }
   function openBratFilesModal(id){
@@ -2719,7 +2722,7 @@
   }
   function sinistroFileRowHtml(file, readOnly){
     const downloadable = !!file.storage_path;
-    return `<div class="brat-file-row" data-file-id="${esc(file.id)}"><span class="brat-file-icon">${bratFileIcon(file.categoria)}</span><div class="brat-file-copy"><b title="${esc(file.nome_original)}">${esc(file.nome_original)}</b><small>${esc(formatBratBytes(file.tamanho))} • ${esc(file.categoria)}</small></div><div class="brat-file-actions"><button class="btn compact js-sinistro-preview" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Abrir</button><button class="btn compact js-sinistro-file-download" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Baixar</button>${readOnly?'':`<button class="icon-btn danger js-sinistro-file-delete admin-only" data-file-id="${esc(file.id)}" type="button" title="Excluir arquivo">×</button>`}</div></div>`;
+    return `<div class="brat-file-row" data-file-id="${esc(file.id)}"><span class="brat-file-icon">${bratFileIcon(file.categoria)}</span><div class="brat-file-copy"><b title="${esc(file.nome_original)}">${esc(file.nome_original)}</b><small>${esc(formatBratBytes(file.tamanho))} • ${esc(file.categoria)}</small></div><div class="brat-file-actions"><button class="btn compact js-sinistro-preview" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Abrir</button><button class="btn compact js-sinistro-file-download" data-file-id="${esc(file.id)}" type="button" ${downloadable?'':'disabled'}>Baixar</button>${readOnly?'':`<button class="icon-btn danger js-sinistro-file-delete admin-only" data-file-id="${esc(file.id)}" type="button" title="Excluir arquivo">${icone('trash-2')}</button>`}</div></div>`;
   }
   function findSinistroFile(fileId){ return (state.sinistroFiles || []).find(f => String(f.id) === String(fileId)); }
   async function previewSinistroFile(file){
@@ -2843,7 +2846,7 @@
           <span class="plate">${esc(r.placa || '-')}</span>
           <span class="multa-card-driver">${esc(r.motorista || 'Motorista não vinculado')}</span>
           <span class="multa-card-auto">${esc(sinistroRecordTitle(r))}</span>
-          <div class="multa-card-badges">${tag(r.tipo||'Avaria','blue')}${tag(r.responsabilidade||'Em análise', sinistroRespClass(r.responsabilidade))}${counts.total?tag(`📎 ${counts.total}`,'gray'):''}</div>
+          <div class="multa-card-badges">${tag(r.tipo||'Avaria','blue')}${tag(r.responsabilidade||'Em análise', sinistroRespClass(r.responsabilidade))}${counts.total?tag(`${counts.total}`,'gray'):''}</div>
         </div>
         <div class="multa-card-row2">${esc(normalizeCardText(r.avaria||r.descricao||r.obs||'') || 'Sem descrição cadastrada.')}</div>
         <div class="multa-card-row3">
@@ -2875,7 +2878,7 @@
     $('#pageRoot').innerHTML = `
       ${statsHtml(stats)}
       <div class="module-tools">
-        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em sinistros e avarias..." />
+        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em sinistros e avarias…" />
         <span class="results-counter">${rows.length} ocorrência${rows.length===1?'':'s'} exibida${rows.length===1?'':'s'}</span>
         ${cfg.monthFilterSelect ? `<select class="select" id="monthFilter"><option value="">Todos os meses</option>${monthValues.map(m=>`<option value="${esc(m)}" ${state.filters[key].month===m?'selected':''}>${esc(monthLabel(m))} (${countByMonth(key,m)})</option>`).join('')}</select>` : ''}
         ${statusValues.length ? `<select class="select" id="statusFilter"><option value="">Todos os status</option>${statusValues.map(v=>`<option value="${esc(v)}" ${state.filters[key].status===v?'selected':''}>${esc(STATUS[v]||v)}</option>`).join('')}</select>` : ''}
@@ -2938,7 +2941,7 @@
           <div><b>${files.length} arquivo(s)</b><span>Tudo o que foi enviado para esta ocorrência.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn compact js-sinistro-modal-zip" type="button" ${files.length?'':'disabled'}>Baixar pasta completa</button>
-            ${readOnly?'':`<label class="btn primary compact" style="cursor:pointer">📎 Adicionar<input type="file" id="sinistroFileInput" accept="image/*,video/*,application/pdf" multiple hidden /></label>`}
+            ${readOnly?'':`<label class="btn primary compact" style="cursor:pointer">${icone('paperclip')} Adicionar<input type="file" id="sinistroFileInput" accept="image/*,video/*,application/pdf" multiple hidden /></label>`}
           </div>
         </div>
         ${files.length ? `<div class="brat-file-list">${files.map(f=>sinistroFileRowHtml(f,readOnly)).join('')}</div>` : '<div class="empty">Nenhum arquivo foi enviado para esta ocorrência.</div>'}
@@ -3100,7 +3103,7 @@
             const novo = payload.new || {};
             playChamadoAlertSound();
             blinkChamadosNav();
-            toast(`🚨 Novo chamado — ${novo.placa || 'veículo'}: ${novo.categoria ? (CHAMADO_CATEGORIAS[novo.categoria]||novo.categoria) : 'problema informado'}`);
+            toast(`Novo chamado — ${novo.placa || 'veículo'}: ${novo.categoria ? (CHAMADO_CATEGORIAS[novo.categoria]||novo.categoria) : 'problema informado'}`);
           }
         }catch(e){console.warn('Falha na atualização em tempo real de Chamados:',e);}
       },400);
@@ -3328,7 +3331,7 @@
       toast(e.message || 'Não foi possível importar a Notificação de Autuação.');
     }finally{
       state.importAutuacaoBusy = false;
-      if(btn){ btn.disabled = false; btn.textContent = originalText || '📄 Importar Notificação de Autuação'; }
+      if(btn){ btn.disabled = false; btn.textContent = originalText || 'Importar Notificação de Autuação'; }
     }
   }
 
@@ -3340,7 +3343,7 @@
       <button class="btn" id="refreshBtn" type="button">Atualizar dados</button>
       <button class="btn" id="exportCsvBtn" type="button">Exportar CSV</button>
       <button class="btn" id="exportPdfBtn" type="button">Exportar PDF</button>
-      ${readOnly?'':`<button class="btn" id="importAutuacaoBtn" type="button">📄 Importar Notificação de Autuação</button>
+      ${readOnly?'':`<button class="btn" id="importAutuacaoBtn" type="button">${icone('file-text')} Importar Notificação de Autuação</button>
       <input type="file" id="importAutuacaoFile" accept="application/pdf,.pdf" hidden />`}
       ${readOnly?'':`<button class="btn primary admin-only" id="newRecordBtn" type="button">+ Novo registro</button>`}
     `);
@@ -3375,7 +3378,7 @@
       ${statsHtml(stats)}
       ${multasQuickFiltersHtml(key)}
       <div class="module-tools">
-        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em multas..." />
+        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em multas…" />
         <span class="results-counter">${rows.length} multa${rows.length===1?'':'s'} exibida${rows.length===1?'':'s'}</span>
         ${cfg.monthFilterSelect ? `<select class="select" id="multasMonth"><option value="">Todos os meses</option>${monthValues.map(m=>`<option value="${esc(m)}" ${state.filters[key].month===m?'selected':''}>${esc(monthLabel(m))} (${countByMonth(key,m)})</option>`).join('')}</select>` : ''}
         ${statusValues.length ? `<select class="select" id="statusFilter"><option value="">Todos os status</option>${statusValues.map(v=>`<option value="${esc(v)}" ${state.filters[key].status===v?'selected':''}>${esc(STATUS[v]||v)}</option>`).join('')}</select>` : ''}
@@ -3455,7 +3458,7 @@
     $('#pageRoot').innerHTML = `
       ${statsHtml(stats)}
       <div class="module-tools">
-        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em ${esc(cfg.title.toLowerCase())}..." />
+        <input class="search" id="moduleSearch" value="${esc(state.filters[key].search||'')}" placeholder="Buscar em ${esc(cfg.title.toLowerCase())}…" />
         ${cfg.monthFilterSelect ? `<select class="select" id="${monthFilterId}"><option value="">Todos os meses</option>${monthValues.map(m=>`<option value="${esc(m)}" ${state.filters[key].month===m?'selected':''}>${esc(monthLabel(m))} (${countByMonth(key,m)})</option>`).join('')}</select>` : ''}
         ${statusValues.length ? `<select class="select" id="statusFilter"><option value="">Todos os status</option>${statusValues.map(v=>`<option value="${esc(v)}" ${state.filters[key].status===v?'selected':''}>${esc(STATUS[v]||v)}</option>`).join('')}</select>` : ''}
         ${gravValues.length ? `<select class="select" id="gravFilter"><option value="">Todas as gravidades</option>${gravValues.map(v=>`<option value="${esc(v)}" ${state.filters[key].gravidade===v?'selected':''}>${esc(v)}</option>`).join('')}</select>` : ''}
@@ -3498,9 +3501,9 @@
     const cfg = byKey[key];
     if(!rows.length) return `<div class="empty">Nenhum registro encontrado.</div>`;
     const readOnly = isReadOnly();
-    const docBtn = r => key === 'multas' ? `<button class="icon-btn js-gerar-doc" data-id="${esc(r.id)}" type="button" title="Gerar Documentos (Comunicação de Multa + E-mail)">📄</button>` : '';
-    const qrBtn = r => key === 'veiculos' ? `<button class="icon-btn js-qr-veiculo" data-id="${esc(r.id)}" type="button" title="QR Code de Chamados">🔳</button>` : '';
-    return `<div class="table-card module-table-card ${esc(key)}-table-card"><div class="table-wrap"><table class="data-table module-data-table ${esc(key)}-data-table"><thead><tr>${cfg.columns.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th class="actions-col">Ações</th></tr></thead><tbody>${rows.map(r=>`<tr>${cfg.columns.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td class="actions-col"><div class="row-actions">${docBtn(r)}${qrBtn(r)}<button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">✎</button>${readOnly?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">×</button>`}</div></td></tr>`).join('')}</tbody></table></div></div>`;
+    const docBtn = r => key === 'multas' ? `<button class="icon-btn js-gerar-doc" data-id="${esc(r.id)}" type="button" title="Gerar Documentos (Comunicação de Multa + E-mail)">${icone('file-text')}</button>` : '';
+    const qrBtn = r => key === 'veiculos' ? `<button class="icon-btn js-qr-veiculo" data-id="${esc(r.id)}" type="button" title="QR Code de Chamados">${icone('qr-code')}</button>` : '';
+    return `<div class="table-card module-table-card ${esc(key)}-table-card"><div class="table-wrap"><table class="data-table module-data-table ${esc(key)}-data-table"><thead><tr>${cfg.columns.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th class="actions-col">Ações</th></tr></thead><tbody>${rows.map(r=>`<tr>${cfg.columns.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td class="actions-col"><div class="row-actions">${docBtn(r)}${qrBtn(r)}<button class="icon-btn js-edit" data-id="${esc(r.id)}" type="button" title="Editar">${icone('pencil')}</button>${readOnly?'':`<button class="icon-btn danger js-delete admin-only" data-id="${esc(r.id)}" type="button" title="Excluir">${icone('trash-2')}</button>`}</div></td></tr>`).join('')}</tbody></table></div></div>`;
   }
   function cell(row, col){
     if(typeof col[2] === 'function') return col[2](row);
@@ -3818,8 +3821,8 @@
       ${plate(v.placa)}
       <small style="color:var(--muted);text-align:center;max-width:340px">Cole este QR Code no veículo. Ao escanear, o motorista é direcionado direto para a abertura de um chamado, sem login.</small>
       <div class="qr-modal-actions">
-        <button class="btn" id="h360QrDownloadBtn" type="button">⬇️ Baixar QR Code (PNG)</button>
-        <button class="btn primary" id="h360QrPrintBtn" type="button">🖨️ Imprimir etiqueta</button>
+        <button class="btn" id="h360QrDownloadBtn" type="button">${icone('download')} Baixar QR Code (PNG)</button>
+        <button class="btn primary" id="h360QrPrintBtn" type="button">${icone('printer')} Imprimir etiqueta</button>
       </div>
     </div>`;
   }
@@ -3846,7 +3849,7 @@
   ];
   const STATUS_3D_MAP = {
     ativo:{label:'Disponível', color:0x22c55e},
-    manutencao:{label:'Em manutenção', color:0xffb400},
+    manutencao:{label:'Em manutenção', color:0xd98a00},
     inativo:{label:'Parado', color:0xef4444},
   };
   let H360_THREE = null;
@@ -3867,7 +3870,7 @@
       <div class="h360-3d-loading" id="h3603dLoading"><span class="h360-3d-ring"></span>Carregando modelo 3D</div>
       ${H360_3D_HOTSPOTS.map(h=>`<button class="h360-3d-hotspot" id="h3603d-${h.key}" data-tab="${h.tab}" type="button"><span class="dot"></span><span class="chip">${esc(h.label)}</span></button>`).join('')}
       <div class="h360-3d-controls">
-        <button id="h3603dRotate" class="on" type="button" title="Girar automaticamente">↻</button>
+        <button id="h3603dRotate" class="on" type="button" title="Girar automaticamente">${icone('rotate-cw')}</button>
         <button id="h3603dReset" type="button" title="Redefinir enquadramento">⤢</button>
       </div>
     </section>`;
@@ -3908,13 +3911,13 @@
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.9;
 
-    scene.add(new THREE.HemisphereLight(0x8a8a86, 0x0a0a09, 0.55));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c4cd, 1.5));
     const key = new THREE.DirectionalLight(0xfff3d6, 1.15);
     key.position.set(5,8,4); key.castShadow = true;
     scene.add(key);
     scene.add(new THREE.DirectionalLight(0x3b6ea5, 0.35));
 
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(9,64), new THREE.MeshStandardMaterial({color:0x101110, roughness:1}));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(9,64), new THREE.MeshStandardMaterial({color:0xdfe5ea, roughness:1}));
     ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
     scene.add(ground);
 
@@ -3925,13 +3928,13 @@
     scene.add(glow);
 
     const truck = new THREE.Group(); scene.add(truck);
-    const graphite = new THREE.MeshStandardMaterial({color:0x2b2b28, roughness:.55, metalness:.35});
-    const graphiteDk = new THREE.MeshStandardMaterial({color:0x1c1c1a, roughness:.6, metalness:.3});
+    const graphite = new THREE.MeshStandardMaterial({color:0xf2f5f7, roughness:.55, metalness:.35});
+    const graphiteDk = new THREE.MeshStandardMaterial({color:0x4a5866, roughness:.6, metalness:.3});
     const metal = new THREE.MeshStandardMaterial({color:0x8b8b86, roughness:.35, metalness:.75});
     const glass = new THREE.MeshStandardMaterial({color:0x11151a, roughness:.15, metalness:.2});
     const rubber = new THREE.MeshStandardMaterial({color:0x0d0d0d, roughness:.9});
     const rim = new THREE.MeshStandardMaterial({color:0xcfcac0, roughness:.4, metalness:.7});
-    const accent = new THREE.MeshStandardMaterial({color:0xffb400, roughness:.4, metalness:.4, emissive:0xffb400, emissiveIntensity:.12});
+    const accent = new THREE.MeshStandardMaterial({color:0x1f4fa3, roughness:.4, metalness:.4, emissive:0x1f4fa3, emissiveIntensity:.12});
 
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6,.22,1.55), graphiteDk);
     chassis.position.set(.1,.62,0); truck.add(chassis);
@@ -4038,7 +4041,7 @@
     const tabs = [['visao','Visão geral'], ['timeline','Linha do tempo'], ['multas','Multas'], ['manutencoes','Manutenções'], ['oleo','Troca de Óleo'], ['tacografos','Tacógrafo'], ['documentacao','Documentação'], ['ocorrencias','Ocorrências'], ['custos','Custos'], ['motoristas','Motoristas'], ['qrcode','QR Code']];
     $('#pageRoot').innerHTML = `<section class="h360-shell">
       <div class="h360-hero"><div><span class="report-eyebrow">Prontuário do veículo</span><h3>Central 360°</h3><p>Busque uma placa para reunir automaticamente tudo que já existe no sistema: multas, manutenções, sinistros/avarias, óleo, tacógrafo, BRAT, produção, motoristas e custos — num só lugar.</p></div><div class="h360-hero-badge"><b>${esc(options.length)}</b><span>placas encontradas</span></div></div>
-      <div class="h360-search"><input class="search" id="h360Search" value="${esc(h.search || '')}" placeholder="Digite a placa, modelo ou motorista..." autocomplete="off" list="h360PlateList"/><datalist id="h360PlateList">${options.map(o=>`<option value="${esc(o.placa)}">${esc([o.modelo,o.motorista].filter(Boolean).join(' • '))}</option>`).join('')}</datalist><button class="btn primary" id="h360OpenBtn" type="button">Abrir Central 360°</button>${selected ? `<button class="btn" id="h360ClearBtn" type="button">Limpar</button>` : ''}</div>
+      <div class="h360-search"><input class="search" id="h360Search" value="${esc(h.search || '')}" placeholder="Digite a placa, modelo ou motorista…" autocomplete="off" list="h360PlateList"/><datalist id="h360PlateList">${options.map(o=>`<option value="${esc(o.placa)}">${esc([o.modelo,o.motorista].filter(Boolean).join(' • '))}</option>`).join('')}</datalist><button class="btn primary" id="h360OpenBtn" type="button">Abrir Central 360°</button>${selected ? `<button class="btn" id="h360ClearBtn" type="button">Limpar</button>` : ''}</div>
       ${ds ? h360SelectedHtml(ds, tabs) : h360StartHtml(filteredOptions)}
     </section>`;
     $('#refreshBtn')?.addEventListener('click', () => loadAll({keepPage:true, manual:true}));
@@ -4078,8 +4081,8 @@
     if(!Ctor){ toast('Biblioteca PDF não carregada.'); return; }
     const doc = new Ctor({orientation:'portrait', unit:'mm', format:'a4'});
     const pageW = 210, pageH = 297;
-    const GOLD = [245,190,0];
-    const INK = [26,26,26];
+    const GOLD = [31,79,163];
+    const INK = [28,39,51];
     const GREEN = [34,153,84];
     const events = h360Events(ds);
     const generated = new Date().toLocaleString('pt-BR');
@@ -4237,24 +4240,24 @@
     /* ---------------- Central de Atenção ---------------- */
     const chamadosAbertos = chamadosAbertosRows();
     const attention = [
-      {icon:'🚨', title:'Chamados em aberto', count:chamadosAbertos.length, sub: chamadosAbertos.length ? `${chamadosAbertos.slice(0,3).map(c=>c.placa||'-').join(', ')}` : 'nenhum chamado pendente', cls:'red', onClick:()=>showPage('chamados')},
-      {icon:'🔴', title:'Multas pendentes', count:multasPend.length, sub: multasPend.length ? `${brl(sumMoney('multas', multasPend))} em aberto` : 'nenhuma pendente', cls:'red', onClick:()=>goPageFiltered('multas', {status:'pendente'})},
-      {icon:'⏱️', title:'Tacógrafos vencendo', count:tacAlert.length, sub:'aferições nos próximos 30 dias', cls:'amber', onClick:()=>showPage('tacografos')},
-      {icon:'🔧', title:'Veículos em manutenção', count:emManutencao.length, sub: emManutencao.length ? emManutencao.slice(0,3).map(v=>v.placa||'-').join(', ') : 'nenhum parado', cls:'blue', onClick:()=>goPageFiltered('veiculos', {status:'manutencao'})},
-      {icon:'🛢', title:'Trocas de óleo pendentes', count:oleoAlert.length, sub:'verificar ou vencidas', cls:'amber', onClick:()=>showPage('oleo')},
-      {icon:'🚨', title:'Ocorrências abertas', count:ocorrenciasAbertas, sub:`${sinistrosAbertos.length} sinistro/avaria • ${bratAbertos.length} BRAT`, cls:'red', onClick:()=>showPage('sinistros')},
+      {icon:icone('siren'), title:'Chamados em aberto', count:chamadosAbertos.length, sub: chamadosAbertos.length ? `${chamadosAbertos.slice(0,3).map(c=>c.placa||'-').join(', ')}` : 'nenhum chamado pendente', cls:'red', onClick:()=>showPage('chamados')},
+      {icon:icone('receipt-text'), title:'Multas pendentes', count:multasPend.length, sub: multasPend.length ? `${brl(sumMoney('multas', multasPend))} em aberto` : 'nenhuma pendente', cls:'red', onClick:()=>goPageFiltered('multas', {status:'pendente'})},
+      {icon:icone('gauge'), title:'Tacógrafos vencendo', count:tacAlert.length, sub:'aferições nos próximos 30 dias', cls:'amber', onClick:()=>showPage('tacografos')},
+      {icon:icone('wrench'), title:'Veículos em manutenção', count:emManutencao.length, sub: emManutencao.length ? emManutencao.slice(0,3).map(v=>v.placa||'-').join(', ') : 'nenhum parado', cls:'blue', onClick:()=>goPageFiltered('veiculos', {status:'manutencao'})},
+      {icon:icone('droplet'), title:'Trocas de óleo pendentes', count:oleoAlert.length, sub:'verificar ou vencidas', cls:'amber', onClick:()=>showPage('oleo')},
+      {icon:icone('siren'), title:'Ocorrências abertas', count:ocorrenciasAbertas, sub:`${sinistrosAbertos.length} sinistro/avaria • ${bratAbertos.length} BRAT`, cls:'red', onClick:()=>showPage('sinistros')},
     ];
 
     /* ---------------- Indicadores principais ---------------- */
     const indicadores = [
-      {icon:'🚛', label:'Total de veículos', value:veic.length, sub:'cadastrados'},
-      {icon:'🟢', label:'Disponíveis', value:disponiveis, sub: disponibilidadePct!=null ? `${disponibilidadePct}% da frota` : ''},
-      {icon:'🔧', label:'Em manutenção', value:emManutencao.length, sub:'parados na oficina'},
-      {icon:'🚫', label:'Indisponíveis', value:inativos.length, sub:'fora de operação'},
-      {icon:'⚠️', label:'Pendências', value:totalPendencias, sub:'itens de atenção'},
-      {icon:'💰', label:'Custos do mês', value:brl(custosMes), sub:monthLabel(thisMonth)},
-      {icon:'⛽', label:'Consumo médio', value:'—', sub:'não rastreado por veículo ainda', nt:true},
-      {icon:'📊', label:'Produção do dia', value:producaoHoje, sub:'apontamentos hoje'},
+      {icon:icone('truck'), label:'Total de veículos', value:veic.length, sub:'cadastrados'},
+      {icon:icone('circle-check'), label:'Disponíveis', value:disponiveis, sub: disponibilidadePct!=null ? `${disponibilidadePct}% da frota` : ''},
+      {icon:icone('wrench'), label:'Em manutenção', value:emManutencao.length, sub:'parados na oficina'},
+      {icon:icone('ban'), label:'Indisponíveis', value:inativos.length, sub:'fora de operação'},
+      {icon:icone('triangle-alert'), label:'Pendências', value:totalPendencias, sub:'itens de atenção'},
+      {icon:icone('wallet'), label:'Custos do mês', value:brl(custosMes), sub:monthLabel(thisMonth)},
+      {icon:icone('fuel'), label:'Consumo médio', value:window.CombustivelFrota?.numeros()?.kml || '—', sub:'últimos 30 dias, medido nos abastecimentos'},
+      {icon:icone('layout-dashboard'), label:'Produção do dia', value:producaoHoje, sub:'apontamentos hoje'},
     ];
 
     /* ---------------- Resumo executivo ---------------- */
@@ -4262,7 +4265,7 @@
       ['Veículos disponíveis', disponiveis],
       ['Veículos parados', emManutencao.length + inativos.length],
       ['Custos do mês', brl(custosMes)],
-      ['Consumo médio', 'Não rastreado ainda'],
+      ['Consumo médio', window.CombustivelFrota?.numeros()?.kml || '—'],
       ['Multas pendentes', multasPend.length],
       ['Documentos vencendo', tacAlert.length],
       ['Trocas de óleo pendentes', oleoAlert.length],
@@ -4271,12 +4274,12 @@
 
     /* ---------------- Ações rápidas ---------------- */
     const quickActions = [
-      {icon:'＋', label:'Nova Multa', key:'multas'},
-      {icon:'🔧', label:'Nova Manutenção', key:'manutencoes'},
-      {icon:'🚛', label:'Novo Veículo', key:'veiculos'},
-      {icon:'📋', label:'Nova Produção', key:'producao'},
-      {icon:'🛢', label:'Nova Troca de Óleo', key:'oleo'},
-      {icon:'📄', label:'Novo Tacógrafo', key:'tacografos'},
+      {icon:icone('plus'), label:'Nova Multa', key:'multas'},
+      {icon:icone('wrench'), label:'Nova Manutenção', key:'manutencoes'},
+      {icon:icone('truck'), label:'Novo Veículo', key:'veiculos'},
+      {icon:icone('clipboard-list'), label:'Nova Produção', key:'producao'},
+      {icon:icone('droplet'), label:'Nova Troca de Óleo', key:'oleo'},
+      {icon:icone('file-text'), label:'Novo Tacógrafo', key:'tacografos'},
     ];
 
     /* ---------------- Veículos que exigem atenção ---------------- */
@@ -4297,11 +4300,11 @@
 
     /* ---------------- Atividade recente ---------------- */
     const activity = [];
-    man.forEach(r => activity.push({date:r.data||r.created_at, icon:'🔧', title:'Manutenção', detail:`${r.placa?r.placa+' • ':''}${r.servico||r.tipo||'Serviço registrado'}`, who:r.responsavel||''}));
-    multas.forEach(r => activity.push({date:r.data||r.created_at, icon:'⚠️', title:'Multa cadastrada', detail:`${r.placa?r.placa+' • ':''}${r.auto||'sem número de auto'}`, who:r.motorista||''}));
-    oleo.forEach(r => activity.push({date:r.data_ultima_troca||r.data, icon:'🛢', title:'Troca de óleo', detail:r.placa||'-', who:''}));
-    producao.forEach(r => activity.push({date:r.data, icon:'📋', title:'Produção registrada', detail:`${r.placa?r.placa+' • ':''}${r.servico||'apontamento do dia'}`, who:r.responsaveis||r.responsavel||''}));
-    tac.forEach(r => activity.push({date:r.data_emissao||r.data, icon:'📄', title:'Documento atualizado', detail:`${r.placa||'tacógrafo'} — aferição`, who:''}));
+    man.forEach(r => activity.push({date:r.data||r.created_at, icon:icone('wrench'), title:'Manutenção', detail:`${r.placa?r.placa+' • ':''}${r.servico||r.tipo||'Serviço registrado'}`, who:r.responsavel||''}));
+    multas.forEach(r => activity.push({date:r.data||r.created_at, icon:icone('triangle-alert'), title:'Multa cadastrada', detail:`${r.placa?r.placa+' • ':''}${r.auto||'sem número de auto'}`, who:r.motorista||''}));
+    oleo.forEach(r => activity.push({date:r.data_ultima_troca||r.data, icon:icone('droplet'), title:'Troca de óleo', detail:r.placa||'-', who:''}));
+    producao.forEach(r => activity.push({date:r.data, icon:icone('clipboard-list'), title:'Produção registrada', detail:`${r.placa?r.placa+' • ':''}${r.servico||'apontamento do dia'}`, who:r.responsaveis||r.responsavel||''}));
+    tac.forEach(r => activity.push({date:r.data_emissao||r.data, icon:icone('file-text'), title:'Documento atualizado', detail:`${r.placa||'tacógrafo'} — aferição`, who:''}));
     const recentActivity = activity.filter(r=>/^\d{4}-\d{2}-\d{2}/.test(String(r.date||''))).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);
 
     /* ---------------- Gráficos ---------------- */
@@ -4330,7 +4333,7 @@
             <div class="dash-header-actions">
               <div class="dash-notif-wrap">
                 <button class="dash-icon-btn" id="dashNotifBtn" type="button" title="Notificações">
-                  🔔${totalPendencias ? `<span class="dash-icon-badge">${totalPendencias>99?'99+':totalPendencias}</span>` : ''}
+                  ${icone('bell')}${totalPendencias ? `<span class="dash-icon-badge">${totalPendencias>99?'99+':totalPendencias}</span>` : ''}
                 </button>
                 <div class="dash-dropdown" id="dashNotifMenu">
                   <div class="dash-dropdown-head">Central de Atenção</div>
@@ -4348,7 +4351,7 @@
           </div>
           <div class="priority-list">
             ${veiculosParados.map(v=>`<div class="priority-item">
-              <span class="priority-icon">🔧</span>
+              <span class="priority-icon">${icone('wrench')}</span>
               <div><b>${esc(v.placa || '-')}</b>${esc(v.modelo || v.motorista || '-')}<small>${esc((v.motivo || v.obs || v.observacao || 'sem motivo informado').toUpperCase())}</small></div>
               <button class="btn compact js-dash-vehicle" data-plate="${esc(v.placa)}" type="button">Ver veículo</button>
             </div>`).join('')}
@@ -4356,18 +4359,18 @@
         </section>` : ''}
 
         <section class="dash-attention" id="dashAttention">
-          <div class="dash-section-head"><h3>🔎 Central de Atenção</h3><p>O que exige ação imediata — clique para abrir o módulo já filtrado.</p></div>
+          <div class="dash-section-head"><h3> Central de Atenção</h3><p>O que exige ação imediata — clique para abrir o módulo já filtrado.</p></div>
           <div class="dash-attention-grid">
             ${attention.map((it,i)=>`<button class="dash-attn-card ${it.cls}${it.count===0?' zero':''}" data-idx="${i}" type="button">
               <span class="dash-attn-icon">${it.icon}</span>
               <div class="dash-attn-body"><b class="dash-attn-count">${esc(it.count)}</b><span class="dash-attn-title">${esc(it.title)}</span><small class="dash-attn-sub">${esc(it.sub)}</small></div>
             </button>`).join('')}
             <div class="dash-attn-card nt" title="Ainda não digitalizado no sistema">
-              <span class="dash-attn-icon">📄</span>
+              <span class="dash-attn-icon">${icone('file-text')}</span>
               <div class="dash-attn-body"><b class="dash-attn-count">—</b><span class="dash-attn-title">Documentação (CRLV/seguro)</span><small class="dash-attn-sub">ainda não rastreada — módulo independente do Tacógrafo</small></div>
             </div>
             <div class="dash-attn-card nt" title="Ainda não digitalizado no sistema">
-              <span class="dash-attn-icon">📋</span>
+              <span class="dash-attn-icon">${icone('clipboard-list')}</span>
               <div class="dash-attn-body"><b class="dash-attn-count">—</b><span class="dash-attn-title">Checklists pendentes</span><small class="dash-attn-sub">sem checklist digital ainda</small></div>
             </div>
           </div>
@@ -4418,7 +4421,7 @@
         </section>
 
         <section class="search-panel">
-          <input class="search" id="dashboardSearch" value="${esc(q)}" placeholder="Pesquisa global: placa, motorista, CPF, CNH ou auto..." />
+          <input class="search" id="dashboardSearch" value="${esc(q)}" placeholder="Pesquisa global: placa, motorista, CPF, CNH ou auto…" />
         </section>
         ${q ? dashboardSearchHtml(globalRows) : ''}
       </div>
@@ -4496,7 +4499,7 @@
     setActions(`<button class="btn" id="refreshBtn" type="button">Atualizar dados</button>`);
     $('#pageRoot').innerHTML = `
       <section class="module-maintenance">
-        <div class="maintenance-icon">🛠️</div>
+        <div class="maintenance-icon">${icone('construction')}</div>
         <div>
           <span class="maintenance-eyebrow">Módulo em manutenção</span>
           <h3>Formulários de Defeito</h3>
@@ -4738,7 +4741,7 @@
       (!isReadOnly() && rows.length ? `<button class="btn danger" id="purgeAllTrashBtn" type="button" title="Apaga de forma permanente todos os itens da lixeira e seus arquivos">Excluir tudo (${rows.length})</button>` : ''));
     $('#pageRoot').innerHTML = `
       ${statsHtml([['Na lixeira', rows.length, 'registros'], ['Módulos', new Set(rows.map(r=>r.modulo)).size, 'com exclusões'], ['Hoje', rows.filter(r=>String(r.deleted_at||r.created_at||'').slice(0,10)===new Date().toISOString().slice(0,10)).length, 'exclusões'], ['Restauráveis', rows.filter(r=>r.dados).length, 'com payload']])}
-      ${rows.length ? `<div class="table-card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Módulo</th><th>Título</th><th>Tabela</th><th>Ações</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDate(String(r.deleted_at||r.created_at||'').slice(0,10))}</td><td>${esc(byKey[r.modulo]?.title || r.modulo)}</td><td>${esc(r.titulo || titleFromTrash(r))}</td><td>${esc(r.tabela_origem||'')}</td><td><div class="row-actions"><button class="icon-btn js-restore" data-id="${esc(r.id)}" type="button">Restaurar</button>${isReadOnly() ? '' : `<button class="icon-btn danger js-purge" data-id="${esc(r.id)}" type="button" title="Excluir definitivamente (apaga também os arquivos)">🗑</button>`}</div></td></tr>`).join('')}</tbody></table></div></div>` : `<div class="empty">A lixeira está vazia.</div>`}
+      ${rows.length ? `<div class="table-card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Data</th><th>Módulo</th><th>Título</th><th>Tabela</th><th>Ações</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDate(String(r.deleted_at||r.created_at||'').slice(0,10))}</td><td>${esc(byKey[r.modulo]?.title || r.modulo)}</td><td>${esc(r.titulo || titleFromTrash(r))}</td><td>${esc(r.tabela_origem||'')}</td><td><div class="row-actions"><button class="icon-btn js-restore" data-id="${esc(r.id)}" type="button">Restaurar</button>${isReadOnly() ? '' : `<button class="icon-btn danger js-purge" data-id="${esc(r.id)}" type="button" title="Excluir definitivamente (apaga também os arquivos)">${icone('trash-2')}</button>`}</div></td></tr>`).join('')}</tbody></table></div></div>` : `<div class="empty">A lixeira está vazia.</div>`}
     `;
     $('#refreshTrashBtn')?.addEventListener('click', loadTrash);
     $('#purgeOldTrashBtn')?.addEventListener('click', () => purgeTrash(antigos.map(r => String(r.id))));
@@ -4866,14 +4869,14 @@
     $('#pageRoot').innerHTML = `
       <div class="table-card pres-card" id="presencaPanel"></div>
       <div class="aud-toolbar">
-        <input class="search aud-q" id="auditQ" type="search" placeholder="Buscar por usuário, placa, registro ou campo..." value="${esc(f.q||'')}" />
+        <input class="search aud-q" id="auditQ" type="search" placeholder="Buscar por usuário, placa, registro ou campo…" value="${esc(f.q||'')}" />
         <select class="select" id="auditModulo"><option value="">Todos os módulos</option></select>
         <label class="aud-date"><span>De</span><input class="search" id="auditDe" type="date" value="${esc(f.de||'')}" /></label>
         <label class="aud-date"><span>Até</span><input class="search" id="auditAte" type="date" value="${esc(f.ate||'')}" /></label>
         <button class="btn ghost" id="auditClear" type="button">Limpar filtros</button>
       </div>
       <div class="aud-seg" id="auditSeg" role="tablist" aria-label="Filtrar por ação"></div>
-      <div class="table-card aud-card"><div id="auditoriaList"><div class="aud-state">Carregando auditoria...</div></div></div>`;
+      <div class="table-card aud-card"><div id="auditoriaList"><div class="aud-state">Carregando auditoria…</div></div></div>`;
     $('#refreshAuditBtn')?.addEventListener('click', () => { loadAndRenderAuditoria(); loadPresencaUsuarios(); });
     state.presencaFiltro = state.presencaFiltro || '';
     renderPresenca();
@@ -4939,7 +4942,7 @@
   }
   async function loadAndRenderAuditoria(){
     const list = $('#auditoriaList');
-    if(list) list.innerHTML = '<div class="aud-state">Carregando auditoria...</div>';
+    if(list) list.innerHTML = '<div class="aud-state">Carregando auditoria…</div>';
     const {rows, error} = await fetchAuditoria();
     state.auditoriaRows = rows;
     state.auditoriaError = error;
@@ -5155,11 +5158,11 @@
     const f = state.usuariosFilter;
     $('#pageRoot').innerHTML = `
       <div class="aud-toolbar">
-        <input class="search aud-q" id="usrQ" type="search" placeholder="Buscar por nome ou usuário..." value="${esc(f.q||'')}" />
+        <input class="search aud-q" id="usrQ" type="search" placeholder="Buscar por nome ou usuário…" value="${esc(f.q||'')}" />
         <select class="select" id="usrPerfil"><option value="">Todos os perfis</option><option value="admin" ${f.perfil==='admin'?'selected':''}>Administradores</option><option value="visitante" ${f.perfil==='visitante'?'selected':''}>Visitantes</option></select>
         <select class="select" id="usrStatus"><option value="">Todos os status</option><option value="ativo" ${f.status==='ativo'?'selected':''}>Ativos</option><option value="inativo" ${f.status==='inativo'?'selected':''}>Inativos</option></select>
       </div>
-      <div class="table-card aud-card"><div id="usuariosList"><div class="aud-state">Carregando usuários...</div></div></div>`;
+      <div class="table-card aud-card"><div id="usuariosList"><div class="aud-state">Carregando usuários…</div></div></div>`;
     $('#newUserBtn')?.addEventListener('click', () => openUserModal());
     $('#refreshUsersBtn')?.addEventListener('click', () => loadAndRenderUsuarios());
     const onFilter = () => {
@@ -5171,7 +5174,7 @@
   }
   async function loadAndRenderUsuarios(){
     const list = $('#usuariosList');
-    if(list) list.innerHTML = '<div class="aud-state">Carregando usuários...</div>';
+    if(list) list.innerHTML = '<div class="aud-state">Carregando usuários…</div>';
     const db = connect();
     if(!db){ state.usuariosError = 'Sem conexão com o Supabase.'; state.usuariosRows = []; renderUsuariosList(); return; }
     const {data, error} = await db.rpc('fn_admin_listar_usuarios');
@@ -5345,7 +5348,7 @@
     const [name,label,typeRaw,wide] = f;
     const value = row[name] ?? altValue(name,row) ?? '';
     const checked = value===true || value==='true' || value===1 || value==='1' || String(value).toLowerCase()==='sim';
-    if(name === 'prioridade' && typeRaw === 'checkbox') return `<label class="field wide priority-modal-field"><span>Prioridade da multa</span><input class="priority-modal-check" type="checkbox" name="${esc(name)}" ${checked ? 'checked':''}/><span class="priority-modal-button"><span class="priority-off">☆ Marcar como prioridade</span><span class="priority-on">★ Multa marcada como prioridade</span></span><small>Multas prioritárias aparecem primeiro na coluna de multas da tela inicial.</small></label>`;
+    if(name === 'prioridade' && typeRaw === 'checkbox') return `<label class="field wide priority-modal-field"><span>Prioridade da multa</span><input class="priority-modal-check" type="checkbox" name="${esc(name)}" ${checked ? 'checked':''}/><span class="priority-modal-button"><span class="priority-off">${icone('star')} Marcar como prioridade</span><span class="priority-on">${icone('star')} Multa marcada como prioridade</span></span><small>Multas prioritárias aparecem primeiro na coluna de multas da tela inicial.</small></label>`;
     if(typeRaw === 'multa-select'){
       const currentValue = String(value || '');
       return `<div class="field wide points-fine-field">
@@ -5358,7 +5361,7 @@
         </div>
         <div class="points-fine-browser" id="pointsFineBrowser" hidden>
           <div class="points-fine-searchbar">
-            <input id="pointsFineSearch" type="search" placeholder="Buscar por auto, placa, motorista ou motivo..." autocomplete="off" />
+            <input id="pointsFineSearch" type="search" placeholder="Buscar por auto, placa, motorista ou motivo…" autocomplete="off" />
             <span id="pointsFineCount"></span>
           </div>
           <div class="points-fine-cards" id="pointsFineCards"></div>
@@ -5561,7 +5564,7 @@
     const priority = multaPrioridadeAtiva(multa);
     return `<button class="points-fine-card ${isSelected ? 'selected' : ''}" type="button" data-fine-id="${esc(multa.id)}">
       <span class="points-fine-card-top">
-        <strong>${priority ? '★ ' : ''}Auto ${esc(defaults.auto || `ID ${multa.id}`)}</strong>
+        <strong>${priority ? icone('star') + ' ' : ''}Auto ${esc(defaults.auto || `ID ${multa.id}`)}</strong>
         <time>${esc(fmtDate(defaults.data) || '-')}</time>
       </span>
       <span class="points-fine-card-meta"><b>${esc(defaults.placa || 'Sem placa')}</b><span>${esc(pointsFineDriver(multa))}</span></span>
@@ -5606,14 +5609,14 @@
     if(!box) return;
     if(!multa){
       box.classList.remove('linked');
-      box.innerHTML = `<div class="points-fine-summary-main"><span class="points-fine-summary-icon">✎</span><span><strong>Lançamento manual</strong><small>Nenhuma multa vinculada. Os campos podem ser preenchidos normalmente.</small></span></div>`;
+      box.innerHTML = `<div class="points-fine-summary-main"><span class="points-fine-summary-icon">${icone('pencil')}</span><span><strong>Lançamento manual</strong><small>Nenhuma multa vinculada. Os campos podem ser preenchidos normalmente.</small></span></div>`;
       if(openButton) openButton.textContent = 'Selecionar multa';
       return;
     }
     const defaults = multaPointDefaults(multa);
     box.classList.add('linked');
     box.innerHTML = `<div class="points-fine-summary-main">
-      <span class="points-fine-summary-icon">✓</span>
+      <span class="points-fine-summary-icon">${icone('check')}</span>
       <span class="points-fine-summary-copy"><strong>Auto ${esc(defaults.auto || `ID ${multa.id}`)} · ${esc(defaults.placa || 'Sem placa')}</strong><small>${esc(pointsFineReason(multa))}</small><em>${esc(pointsFineDriver(multa))}${defaults.data ? ` · ${esc(fmtDate(defaults.data))}` : ''}</em></span>
     </div><div class="points-fine-summary-tags">${defaults.gravidade ? tag(defaults.gravidade, gravidadeClass(defaults.gravidade)) : ''}${defaults.pontos ? `<span class="tag amber">${esc(defaults.pontos)} pontos</span>` : ''}</div>`;
     if(openButton) openButton.textContent = 'Trocar multa';
@@ -5810,7 +5813,7 @@
     if(tipo === 'dobrado40'){
       const dobrado = roundMoney(original * 2);
       const comDesconto = roundMoney(dobrado * 0.6);
-      return `(${brl(original)} × 2) - 40% = ${brl(comDesconto)}`;
+      return `(${brl(original)} ${icone('x')} 2) - 40% = ${brl(comDesconto)}`;
     }
     return brl(original);
   }
@@ -6751,8 +6754,8 @@
     if(!Ctor){ toast('Biblioteca PDF não carregada.'); return; }
     const doc = new Ctor({orientation:'portrait', unit:'mm', format:'a4'});
     const pageW = 210, pageH = 297;
-    const GOLD = [245,190,0];
-    const INK = [26,26,26];
+    const GOLD = [31,79,163];
+    const INK = [28,39,51];
     const GREEN = [34,153,84];
     const generated = new Date().toLocaleString('pt-BR');
     const sorted = rows.slice().sort((a,b) => String(a.mes||'').localeCompare(String(b.mes||'')));
@@ -6890,10 +6893,10 @@
     if(!Ctor){ toast('Biblioteca PDF não carregada.'); return; }
     const doc = new Ctor({orientation:'portrait', unit:'mm', format:'a4'});
     const pageW = 210, pageH = 297;
-    const GOLD = [245,190,0];
-    const INK = [26,26,26];
+    const GOLD = [31,79,163];
+    const INK = [28,39,51];
     const GREEN = [34,153,84];
-    const NAVY = [21,42,74];
+    const NAVY = [31,79,163];
     const RED = [216,57,51];
     const AMBER = [214,158,26];
     const PALETTE = [GOLD, NAVY, GREEN, RED, [124,58,237], [176,176,170]];
@@ -7747,12 +7750,12 @@
     const criticos = multasPend.length + tacSemana.length + oleoAtrasado.length;
     const linhas = [];
     linhas.push(`${greetingWord()}${state.user && state.user.nome ? ', '+state.user.nome : ''}. Aqui está o resumo de hoje:`);
-    if(criticos>0) linhas.push(`⚠️ ${criticos} ponto${criticos===1?'':'s'} pede${criticos===1?'':'m'} atenção primeiro.`);
-    linhas.push(`🔴 ${multasPend.length} multa${multasPend.length===1?'':'s'} pendente${multasPend.length===1?'':'s'}${multasPend.length?` — ${brl(sumMoney('multas', multasPend))} em aberto`:''}.`);
-    linhas.push(`⏱️ ${tacSemana.length} tacógrafo${tacSemana.length===1?'':'s'} vencendo nos próximos 7 dias.`);
-    linhas.push(`🔧 ${emAndamento.length} manutenç${emAndamento.length===1?'ão':'ões'} em andamento.`);
-    linhas.push(oleoAtrasado.length ? `🛢 ${oleoAtrasado.length} troca${oleoAtrasado.length===1?'':'s'} de óleo vencida${oleoAtrasado.length===1?'':'s'}.` : '🛢 Nenhuma troca de óleo atrasada.');
-    linhas.push('⛽ Consumo médio da frota: não rastreado por veículo no sistema ainda.');
+    if(criticos>0) linhas.push(`${criticos} ponto${criticos===1?'':'s'} pede${criticos===1?'':'m'} atenção primeiro.`);
+    linhas.push(`${multasPend.length} multa${multasPend.length===1?'':'s'} pendente${multasPend.length===1?'':'s'}${multasPend.length?` — ${brl(sumMoney('multas', multasPend))} em aberto`:''}.`);
+    linhas.push(`${tacSemana.length} tacógrafo${tacSemana.length===1?'':'s'} vencendo nos próximos 7 dias.`);
+    linhas.push(`${emAndamento.length} manutenç${emAndamento.length===1?'ão':'ões'} em andamento.`);
+    linhas.push(oleoAtrasado.length ? `${oleoAtrasado.length} troca${oleoAtrasado.length===1?'':'s'} de óleo vencida${oleoAtrasado.length===1?'':'s'}.` : 'Nenhuma troca de óleo atrasada.');
+    linhas.push('Consumo médio da frota: ' + (window.CombustivelFrota?.numeros()?.kml || 'sem dados') + '.');
     return {text: linhas.join('\n')};
   }
   function assistantPlateSummary(plateValue){
@@ -7771,7 +7774,7 @@
     linhas.push(`• Tacógrafo: ${nextTac ? dateAlertText(nextTac.data_validade||nextTac.validade) : 'sem registro'}.`);
     linhas.push('• Documentação (CRLV/seguro): não digitalizada no sistema ainda — módulo independente do Tacógrafo.');
     linhas.push(`• Produção: ${ds.producao.length} apontamento${ds.producao.length===1?'':'s'} registrados.`);
-    linhas.push(`• Consumo: não rastreado por veículo no sistema ainda.`);
+    linhas.push(`• Consumo: veja a aba Consumo por veículo, em Combustível.`);
     if(ds.pendencias.length) linhas.push(`• Pendências em aberto: ${ds.pendencias.length}.`);
     return {text: linhas.join('\n'), plate: ds.plate};
   }
@@ -7803,9 +7806,9 @@
       return {text:`Não encontrei a placa ${plateGuess} no cadastro. Confira se digitou corretamente.`};
     }
 
-    // combustível / consumo — não rastreado
+    // combustível / consumo
     if(q.includes('combustivel') || q.includes('consumo') || (q.includes('abasteci'))){
-      return {text:'O sistema ainda não rastreia consumo ou abastecimento por veículo hoje, então não posso calcular esse número com segurança. Quando esse módulo existir, respondo com dados reais.'};
+      return {text: window.CombustivelFrota?.numeros()?.texto || 'Os abastecimentos ainda estão carregando. Pergunte de novo em instantes.'};
     }
 
     // custo por km — não rastreado (sem hodômetro contínuo)

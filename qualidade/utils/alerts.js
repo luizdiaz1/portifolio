@@ -20,7 +20,7 @@ const AlertsEngine = {
       if (nc.criticidade === 'Crítica' && nc.status !== 'Concluída') {
         alertas.push({
           tipo: 'critica',
-          icone: '⚠',
+          icone: 'triangle-alert',
           titulo: `NC ${String(nc.numero).padStart(2, '0')} crítica em aberto`,
           detalhe: `${nc.area_local || contexto} — ${nc.descricao?.slice(0, 80) || 'sem descrição'}`,
           nc_id: nc.id,
@@ -31,7 +31,7 @@ const AlertsEngine = {
       if (nc.status === 'Atrasada') {
         alertas.push({
           tipo: 'atrasada',
-          icone: '⏰',
+          icone: 'clock',
           titulo: `NC ${String(nc.numero).padStart(2, '0')} atrasada`,
           detalhe: `Prazo era ${Utils.formatarData(nc.prazo)} • ${contexto}`,
           nc_id: nc.id,
@@ -42,7 +42,7 @@ const AlertsEngine = {
         if (dias !== null && dias >= 0 && dias <= this.DIAS_PRAZO_PROXIMO) {
           alertas.push({
             tipo: 'prazo-proximo',
-            icone: '⏳',
+            icone: 'hourglass',
             titulo: `Prazo próximo — NC ${String(nc.numero).padStart(2, '0')}`,
             detalhe: `Vence em ${dias === 0 ? 'hoje' : dias + ' dia(s)'} • ${contexto}`,
             nc_id: nc.id,
@@ -56,7 +56,7 @@ const AlertsEngine = {
         if (!retorno) {
           alertas.push({
             tipo: 'retorno-pendente',
-            icone: '↩',
+            icone: 'undo-2',
             titulo: `Retorno pendente — NC ${String(nc.numero).padStart(2, '0')}`,
             detalhe: `Ação concluída, aguardando registro de retorno • ${contexto}`,
             nc_id: nc.id,
@@ -65,7 +65,7 @@ const AlertsEngine = {
         } else if (retorno.eficacia === 'Pendente de verificação') {
           alertas.push({
             tipo: 'eficacia-pendente',
-            icone: '❔',
+            icone: 'circle-help',
             titulo: `Eficácia não verificada — NC ${String(nc.numero).padStart(2, '0')}`,
             detalhe: `Retorno registrado, eficácia ainda não avaliada • ${contexto}`,
             nc_id: nc.id,

@@ -16,7 +16,7 @@ export function renderizarListagem(containerId) {
         <div class="filter-bar">
             <div class="form-group">
                 <label>Código do Serviço</label>
-                <input type="text" id="filtro_codigo" placeholder="Ex: SRV-2026...">
+                <input type="text" id="filtro_codigo" placeholder="Ex: SRV-2026…">
             </div>
             <div class="form-group">
                 <label>Status</label>
@@ -43,7 +43,7 @@ export function renderizarListagem(containerId) {
                         <th>Ação</th>
                     </tr>
                 </thead>
-                <tbody id="tbody_servicos"><tr><td colspan="7">Buscando dados...</td></tr></tbody>
+                <tbody id="tbody_servicos"><tr><td colspan="7">Buscando dados…</td></tr></tbody>
             </table>
         </div>
     `;
@@ -54,7 +54,7 @@ export function renderizarListagem(containerId) {
 
 async function carregarDadosTabela() {
     const tbody = document.getElementById('tbody_servicos');
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Carregando...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Carregando…</td></tr>';
 
     const codigo = document.getElementById('filtro_codigo').value.trim();
     const status = document.getElementById('filtro_status').value;

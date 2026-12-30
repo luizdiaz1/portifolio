@@ -59,10 +59,10 @@
         <td>${esc(r.responsavel||'-')}</td><td>${dur(r.duracao_segundos)}</td>
         <td><span class="tag green">Concluído</span></td>
         <td><div class="row-actions">
-          <button class="icon-btn js-ck-open" data-id="${esc(r.id)}" type="button" title="Assistir vídeo">▶</button>
+          <button class="icon-btn js-ck-open" data-id="${esc(r.id)}" type="button" title="Assistir vídeo">${icone('play')}</button>
           <button class="icon-btn js-ck-dl" data-id="${esc(r.id)}" type="button" title="Baixar vídeo" aria-label="Baixar vídeo">${ICON_DL}</button>
-          <button class="icon-btn js-ck-edit" data-id="${esc(r.id)}" type="button" title="Editar data/responsável">✎</button>
-          <button class="icon-btn danger js-ck-del" data-id="${esc(r.id)}" type="button" title="Excluir checklist">🗑</button>
+          <button class="icon-btn js-ck-edit" data-id="${esc(r.id)}" type="button" title="Editar data/responsável">${icone('pencil')}</button>
+          <button class="icon-btn danger js-ck-del" data-id="${esc(r.id)}" type="button" title="Excluir checklist">${icone('trash-2')}</button>
         </div></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
@@ -93,7 +93,7 @@
     }
     root.innerHTML = `<div id="ckStats"></div>
       <div class="module-tools">
-        <input class="search" id="ckQ" placeholder="Buscar placa..." value="${esc(F.q)}" />
+        <input class="search" id="ckQ" placeholder="Buscar placa…" value="${esc(F.q)}" />
         <select class="select" id="ckResp"><option value="">Todos os responsáveis</option>${RESP.map(n => `<option ${F.resp===n?'selected':''}>${n}</option>`).join('')}</select>
         <select class="select" id="ckStatus"><option value="">Todos os status</option><option value="concluido" ${F.status==='concluido'?'selected':''}>Concluído</option></select>
         <input class="select" type="date" id="ckDe" value="${esc(F.de)}" title="De" />
@@ -119,7 +119,7 @@
     m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="width:min(820px,100%)">
       <div class="modal-head"><div class="modal-head-title"><h3>Checklist — ${esc(r.placa)}</h3>
         <div class="modal-head-meta">${fData(r)} • ${fHora(r)}</div></div>
-        <button class="icon-btn" id="ckClose" type="button" aria-label="Fechar">×</button></div>
+        <button class="icon-btn" id="ckClose" type="button" aria-label="Fechar">${icone('x')}</button></div>
       <div class="modal-body">
         <div id="ckVideo" class="empty" style="min-height:220px;display:grid;place-items:center">Carregando vídeo…</div>
         <div class="grid stats-grid" style="margin-top:14px">
@@ -167,7 +167,7 @@
     m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="width:min(420px,100%)">
       <div class="modal-head"><div class="modal-head-title"><h3>Editar checklist</h3>
         <div class="modal-head-meta">${esc(r.placa)}</div></div>
-        <button class="icon-btn" id="ckEditClose" type="button" aria-label="Fechar">×</button></div>
+        <button class="icon-btn" id="ckEditClose" type="button" aria-label="Fechar">${icone('x')}</button></div>
       <div class="modal-body">
         <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:12px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -511,7 +511,7 @@
     m.id = 'ckLoteModal'; m.className = 'modal-bg open';
     m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" style="width:min(560px,100%)">
       <div class="modal-head"><div class="modal-head-title"><h3>${esc(titulo)}</h3></div>
-        <button class="icon-btn" id="ckLoteX" type="button" aria-label="Fechar" style="display:none">×</button></div>
+        <button class="icon-btn" id="ckLoteX" type="button" aria-label="Fechar" style="display:none">${icone('x')}</button></div>
       <div class="modal-body"><div style="grid-column:1/-1;display:flex;flex-direction:column;gap:12px">
         <div id="ckLoteStatus"></div><div id="ckLoteFoot" style="display:flex;gap:10px;flex-wrap:wrap"></div>
       </div></div></div>`;

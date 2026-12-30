@@ -10,10 +10,9 @@
 <meta name="description" content="Luiz Dias — internal systems development and process automation with React, TypeScript, Node.js and PostgreSQL.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wght@600;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../assets/site.css">
-<meta name="theme-color" content="#d9e6de" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f0911" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#080e29">
 </head>
 <body>
 <a class="skip" href="#inicio">Skip to content</a>
@@ -21,6 +20,7 @@
   <div class="wrap">
     <a class="name" href="#inicio">Luiz Dias</a>
     <nav aria-label="Sections">
+      <a href="#frota">Fleet</a>
       <a href="#portal">Portal DIME</a>
       <a href="#problemas">What I solve</a>
       <a href="#projetos">Projects</a>
@@ -37,26 +37,107 @@
 </header>
 
 <main id="inicio">
-  <section class="hero wrap">
-    <div>
+  <section class="hero">
+    <canvas class="road" aria-hidden="true"></canvas>
+    <div class="wrap">
       <div class="me"><img src="../img/luiz.webp" alt="" width="640" height="640"><p><b>Luiz Dias</b><span>Process automation and internal tools, Rio de Janeiro</span></p></div>
       <h1>I turn manual processes into organized digital workflows.</h1>
       <p class="lede">I've been an apprentice at DIME Distribuidora, a distribution company in Rio de Janeiro, since January 2026. In the fleet department every control lived in a separate spreadsheet, so I started building systems to fix that. Now I'm bringing those systems into the company's corporate portal, on both the frontend and the backend, with React, TypeScript, Node.js and PostgreSQL. I study Systems Analysis and Development at UNISUAM (5th semester) and build ORION in my own time.</p>
       <div class="row">
-        <a class="btn main" href="#projetos">See projects</a>
+        <a class="btn main" href="#frota">See the fleet system</a>
         <a class="btn" href="../cv/Resume_Luiz_Dias.pdf" target="_blank" rel="noopener">Open resume (PDF)</a>
         <span class="links"><a href="https://www.linkedin.com/in/luiz-dias-76ab892b9" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/luizdiaz1" target="_blank" rel="noopener">GitHub</a></span>
       </div>
     </div>
+  </section>
+
+  <section class="section wrap fleet" id="frota">
+    <div class="fleet-head">
+      <div><h2>Fleet management: from the fuel pump to the repair shop</h2><p class="intro">This is my main project. It started as a replacement for spreadsheets and now covers what the fleet spends, drives and repairs.</p></div>
+      <div class="stack"><p><span class="tag ok">In use, now in the portal too</span></p>
+        <div class="row"><a class="btn main" href="../frota/" target="_blank" rel="noopener">Open demo</a><a class="btn" href="https://github.com/luizdiaz1/gestao-de-frota" target="_blank" rel="noopener">Code</a></div>
+        <p class="muted">Demo login: <code>any username and password</code>. Fictional company and data, interface in Portuguese.</p></div>
+    </div>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Enlarge screenshot"><img src="../img/frota-5.webp" alt="Fuel purchases, with the latest ones marked as new" width="1440" height="900" loading="lazy"></button>
+        </div>
+        <div class="stack"><h3>Fuel purchases straight from the provider</h3><p>Every fuel purchase enters the system through an integration, with no typing. It updates automatically during the day, and a button fetches the latest ones on demand.</p>
+          <ul class="bul"><li>Date, plate, station, liters, price and odometer for each purchase.</li><li>Duplicate or canceled records stay out of the calculations.</li><li>Web service (SOAP) integration with the fuel provider. The demo simulates it.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Enlarge screenshot"><img src="../img/frota-6.webp" alt="Spending, average price, efficiency and alerts" width="1440" height="900" loading="lazy"></button>
+          <div class="views">
+            <button type="button" aria-pressed="true" data-src="../img/frota-6.webp">Spending, average price, efficiency and alerts</button>
+            <button type="button" aria-pressed="false" data-src="../img/frota-7.webp">Price comparison between stations</button>
+            <button type="button" aria-pressed="false" data-src="../img/frota-8.webp">Efficiency and cost per km for each vehicle</button>
+          </div>
+        </div>
+        <div class="stack"><h3>Fuel control</h3><p>The system shows how much the fleet spends, where it pays more and which vehicle is off its usual fuel efficiency.</p>
+          <ul class="bul"><li>Efficiency in km/L, measured from full tank to full tank.</li><li>Alerts for price increases and unusual fuel use.</li><li>Station comparison and possible savings in each city.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Enlarge screenshot"><img src="../img/frota-9.webp" alt="Maintenance with costs, pending items and expiry dates" width="1440" height="900" loading="lazy"></button>
+        </div>
+        <div class="stack"><h3>Maintenance management</h3><p>Every service is tied to a license plate, with supplier, cost and expiry date. You can see what is pending and how much was spent each month.</p>
+          <ul class="bul"><li>Pending items and open amounts at the top of the screen.</li><li>Warnings for oil changes and tachographs close to their due date.</li><li>A ticket opened by the driver is followed through repair until it is closed.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-head"><h3>Also in the system</h3></div>
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Enlarge screenshot"><img src="../img/frota-1.webp" alt="Dashboard with what needs attention today" width="1440" height="900" loading="lazy"></button>
+          <div class="views">
+            <button type="button" aria-pressed="true" data-src="../img/frota-1.webp">Dashboard with what needs attention today</button>
+            <button type="button" aria-pressed="false" data-src="../img/frota-3.webp">A vehicle's full history on one screen</button>
+            <button type="button" aria-pressed="false" data-src="../img/frota-4.webp">Tickets received by the system</button>
+            <button type="button" aria-pressed="false" data-src="../img/frota-2.webp">Monthly fuel efficiency against the target</button>
+          </div>
+        </div>
+      <div class="stack">
+        <div><h4>Problem</h4><p>The department's controls lived in separate spreadsheets. Merging data was manual, deadlines depended on someone checking, and each item's history was scattered.</p></div>
+        <div><h4>Results</h4><p>All the department's information in one place, a record of who changed each entry and monthly reports generated by the system itself.</p></div>
+        <details>
+          <summary>Features and details</summary>
+          <div class="stack">
+            <div><h4>Solution and features</h4><ul class="bul">
+              <li>One platform with a module per process.</li>
+              <li>Automatic expiry alerts and calculated status.</li>
+              <li>Each item's full history on one screen.</li>
+              <li>Monthly fuel efficiency indicator (km/L) compared with the target.</li>
+              <li>PDF and Excel reports, recycle bin with restore and a change log.</li>
+              <li>Old records migrated from spreadsheets and PDFs.</li>
+            </ul></div>
+            <div><h4>Goal</h4><p>Centralize a whole department's controls and stop depending on spreadsheets.</p></div>
+            <div><h4>My contribution</h4><p>Requirements, workflow design, development, maintenance and improvements.</p></div>
+            <div><h4>Technologies</h4><p>JavaScript, Supabase, PostgreSQL, Vercel, jsPDF, Chart.js</p></div>
+            <p class="muted">Period: 2026 – present</p>
+          </div>
+        </details>
+      </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section wrap" aria-label="Summary">
+    <p class="facts">I have built five internal systems for fleet, sales, quality and third-party transport. Three of them are now modules of the corporate portal. One of my automations read 334 invoices.</p>
+  </section>
+
+  <section class="section wrap organize">
+    <div><h2>From spreadsheet to system</h2><p class="intro">This is how most of my projects start. Use the button to go back and forth.</p></div>
     <div class="demo" id="demo" hidden>
       <div class="demo-bar"><strong></strong><button type="button" class="btn"></button></div>
       <div><table><thead><tr><th scope="col"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
       <p class="demo-note" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="section wrap" aria-label="Summary">
-    <p class="facts">I have built five internal systems for fleet, sales, quality and third-party transport. Three of them are now modules of the corporate portal. One of my automations read 334 invoices.</p>
   </section>
 
   <section class="section wrap" id="portal">
@@ -132,44 +213,6 @@
     <h2>Solutions built for real problems</h2>
     <p class="intro">These are the first versions, in JavaScript and Supabase, that the portal modules came from. The demos use a fictional company and sample data, and their interfaces are in Portuguese.</p>
     <p class="intro">The demos run in your browser with a simulated database: create and edit as much as you like, and the “Restaurar dados” (restore data) button resets everything.</p>
-    <article class="project" id="frota">
-      <div class="p-head"><h3>Fleet Management System</h3><span class="tag ok">In use, now in the portal too</span></div>
-      <div class="p-grid">
-      <div data-gallery>
-        <button type="button" class="zoom" aria-label="Enlarge screenshot"><img src="../img/frota-1.webp" alt="Dashboard with what needs attention today" width="1440" height="900" loading="lazy"></button>
-        <div class="views">
-          <button type="button" aria-pressed="true" data-src="../img/frota-1.webp">Dashboard with what needs attention today</button>
-          <button type="button" aria-pressed="false" data-src="../img/frota-2.webp">Fuel efficiency (km/L) against the target</button>
-          <button type="button" aria-pressed="false" data-src="../img/frota-3.webp">An item's full history on one screen</button>
-          <button type="button" aria-pressed="false" data-src="../img/frota-4.webp">Tickets received by the system</button>
-        </div>
-      </div>
-      <div class="stack">
-        <div><h4>Problem</h4><p>The department's controls lived in separate spreadsheets. Merging data was manual, deadlines depended on someone checking, and each item's history was scattered.</p></div>
-        <div><h4>Results</h4><p>All the department's information in one place, a record of who changed each entry and monthly reports generated by the system itself.</p></div>
-        <div class="row"><a class="btn main" href="../frota/" target="_blank" rel="noopener">Open demo</a><a class="btn" href="https://github.com/luizdiaz1/gestao-de-frota" target="_blank" rel="noopener">Code</a></div>
-        <p class="muted">Demo login: <code>any username and password</code></p>
-        <details>
-          <summary>Features and details</summary>
-          <div class="stack">
-            <div><h4>Solution and features</h4><ul class="bul">
-              <li>One platform with a module per process.</li>
-              <li>Automatic expiry alerts and calculated status.</li>
-              <li>Each item's full history on one screen.</li>
-              <li>Fuel efficiency indicator (km/L) from the monthly fueling report.</li>
-              <li>PDF and Excel reports, recycle bin with restore and a change log.</li>
-              <li>Old records migrated from spreadsheets and PDFs.</li>
-            </ul></div>
-            <div><h4>Goal</h4><p>Centralize a whole department's controls and stop depending on spreadsheets.</p></div>
-            <div><h4>My contribution</h4><p>Requirements, workflow design, development, maintenance and improvements.</p></div>
-            <div><h4>Technologies</h4><p>JavaScript, Supabase, PostgreSQL, Vercel, jsPDF, Chart.js</p></div>
-            <p class="muted">Period: 2026 – present</p>
-          </div>
-        </details>
-      </div>
-      </div>
-    </article>
-
     <article class="project" id="passeio">
       <div class="p-head"><h3>Company Car Control</h3><span class="tag ok">Live, portal version in development</span></div>
       <div class="p-grid">
@@ -428,6 +471,7 @@
   </section>
 
   <section class="band last" id="contato">
+    <canvas class="road" aria-hidden="true"></canvas>
     <div class="wrap">
     <h2>Let's talk</h2>
     <div class="mail"><a id="email" href="mailto:guilhermeluiz671@gmail.com">guilhermeluiz671@gmail.com</a><button type="button" class="btn" id="copy" data-done="Email copied" aria-live="polite">Copy email</button></div>

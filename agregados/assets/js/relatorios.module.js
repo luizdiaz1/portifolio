@@ -106,10 +106,6 @@ export function renderizarRelatorios(containerId) {
                     <p>Acompanhe o desempenho dos agregados e motoristas em períodos específicos.</p>
                 </div>
             </div>
-            <div class="report-brand-mark" aria-label="Exemplo Agregados">
-                <span class="report-brand-symbol">//</span>
-                <span><strong>EXEMPLO</strong><small>AGREGADOS</small></span>
-            </div>
         </div>
 
         <div class="content-panel monthly-report-filter">
@@ -360,18 +356,18 @@ async function gerarRelatorio() {
         <div class="monthly-report" id="relatorio-mensal">
             <div class="print-report-header">
                 <div class="print-brand">
-                    <span class="print-brand-symbol">//</span>
-                    <div><strong>EXEMPLO</strong><small>AGREGADOS</small></div>
+                    <span class="print-brand-symbol">${window.icone('truck')}</span>
+                    <div><strong>Distribuidora Exemplo</strong><small>Controle de agregados</small></div>
                 </div>
                 <div class="print-report-meta">
-                    <span>RELATÓRIO DE DESEMPENHO</span>
+                    <span>Relatório de desempenho</span>
                     <strong>${esc(periodoTitulo)}</strong>
                     <small>${esc(motoristaNome)}</small>
                 </div>
             </div>
             <div class="report-heading">
                 <div>
-                    <span class="eyebrow">RELATÓRIO DO PERÍODO</span>
+                    <span class="eyebrow">Relatório do período</span>
                     <h3>Performance — ${esc(periodoTitulo)} · ${esc(motoristaNome)}</h3>
                     <p>Serviços finalizados no período de ${dataFormatada(inicio)} a ${dataFormatada(fim)}.</p>
                 </div>
@@ -395,7 +391,7 @@ async function gerarRelatorio() {
                 ${primeiraQuinzena.lista.length ? `
                     <div class="content-panel report-payment-card first">
                         <div class="report-payment-card-header">
-                            <div><span class="eyebrow">01 A 15</span><strong>1ª quinzena</strong><small>Pagamento normal; a bonificação desta quinzena é paga na 2ª.</small></div>
+                            <div><span class="eyebrow">1 a 15</span><strong>1ª quinzena</strong><small>Pagamento normal; a bonificação desta quinzena é paga na 2ª.</small></div>
                             <span class="report-payment-tag">2,5%</span>
                         </div>
                         <div class="report-payment-lines">
@@ -408,7 +404,7 @@ async function gerarRelatorio() {
                 ${segundaQuinzena.lista.length || segundaQuinzena.bonusPrimeira > 0 ? `
                     <div class="content-panel report-payment-card second">
                         <div class="report-payment-card-header">
-                            <div><span class="eyebrow">16 A FIM DO MÊS</span><strong>2ª quinzena</strong><small>Pagamento com bonificação operacional apurada.</small></div>
+                            <div><span class="eyebrow">16 ao fim do mês</span><strong>2ª quinzena</strong><small>Pagamento com bonificação operacional apurada.</small></div>
                             <span class="report-payment-tag">+0,6%</span>
                         </div>
                         <div class="report-payment-lines">

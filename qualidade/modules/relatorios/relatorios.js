@@ -185,7 +185,7 @@ const RelatoriosModule = {
 
     container.innerHTML = `
       <div class="report-toolbar rpt-toolbar no-print">
-        <button class="btn btn-secondary" id="r-voltar">← Relatórios</button>
+        <button class="btn btn-secondary" id="r-voltar">Relatórios</button>
         <div class="rpt-toolbar-acoes">
           <div class="rpt-densidade" role="group" aria-label="Fotos por página">
             <span>Fotos por página</span>
@@ -211,7 +211,7 @@ const RelatoriosModule = {
             <div><dt>Data</dt><dd>${esc(m.data)}</dd></div>
             <div><dt>Status</dt><dd>${esc(m.status) || '—'}</dd></div>
           </dl>
-          <div class="rpt-abelha"><img src="assets/images/selo-qualidade.png" alt="Selo da Qualidade"></div>
+          <div class="rpt-selo"><img src="assets/images/selo-qualidade.png" alt="Selo da Qualidade"></div>
         </header>
         <div class="rpt-faixa" aria-hidden="true"></div>
 

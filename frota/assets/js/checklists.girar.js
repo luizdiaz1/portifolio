@@ -21,15 +21,15 @@
     const s = document.createElement('style'); s.id = 'ckPlayerCss';
     s.textContent = `
       #ckModal .modal-body > *{grid-column:1/-1}
-      .ck-stage{position:relative;width:100%;height:min(62vh,560px);background:#000;border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none}
+      .ck-stage{position:relative;width:100%;height:min(62vh,560px);background:#000;border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none}
       .ck-stage:fullscreen{height:100%;border-radius:0}
       .ck-stage:-webkit-full-screen{height:100%;border-radius:0}
       .ck-stage video{position:absolute;left:50%;top:50%;background:#000;object-fit:contain;transform-origin:center center;cursor:pointer}
       .ck-bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;padding:26px 10px 10px;background:linear-gradient(#0000,#000d)}
-      .ck-bar button{border:1px solid rgba(255,255,255,.25);background:rgba(20,20,18,.8);color:#fff;border-radius:8px;padding:7px 11px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
-      .ck-bar button:hover{border-color:rgba(255,180,0,.75)}
-      .ck-bar .ck-rot{background:#ffb400;border-color:#ffb400;color:#111}
-      .ck-seek{flex:1;min-width:60px;accent-color:#ffb400;cursor:pointer}
+      .ck-bar button{border:1px solid rgba(255,255,255,.25);background:rgba(20,20,18,.8);color:#fff;border-radius:4px;padding:7px 11px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+      .ck-bar button:hover{border-color:#fff}
+      .ck-bar button{display:inline-flex;align-items:center;gap:6px}
+      .ck-seek{flex:1;min-width:60px;accent-color:#6f9be0;cursor:pointer}
       .ck-time{font-variant-numeric:tabular-nums;font-size:13px;color:#fff;white-space:nowrap}`;
     document.head.appendChild(s);
   }
@@ -38,12 +38,12 @@
     return `<div class="ck-stage" id="ckStage">
       <video playsinline preload="metadata" src="${esc(url)}"></video>
       <div class="ck-bar">
-        <button type="button" class="ck-play" title="Reproduzir / pausar">▶</button>
+        <button type="button" class="ck-play" title="Reproduzir / pausar">${icone('play')}</button>
         <input class="ck-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição do vídeo">
         <span class="ck-time">00:00 / 00:00</span>
         <button type="button" class="ck-speed" title="Velocidade">1×</button>
-        <button type="button" class="ck-rot" title="Girar o vídeo 90° (tecla R)">⟳ Girar</button>
-        <button type="button" class="ck-fs" title="Tela cheia">⛶</button>
+        <button type="button" class="ck-rot" title="Girar o vídeo 90° (tecla R)">${icone('rotate-cw')} Girar</button>
+        <button type="button" class="ck-fs" title="Tela cheia">${icone('maximize')}</button>
       </div></div>`;
   }
 
@@ -85,9 +85,9 @@
 
     bPlay.addEventListener('click', toggle);
     v.addEventListener('click', toggle);
-    v.addEventListener('play',  () => { bPlay.textContent = '⏸'; });
-    v.addEventListener('pause', () => { bPlay.textContent = '▶'; });
-    v.addEventListener('ended', () => { bPlay.textContent = '▶'; });
+    v.addEventListener('play',  () => { bPlay.innerHTML = icone('pause'); });
+    v.addEventListener('pause', () => { bPlay.innerHTML = icone('play'); });
+    v.addEventListener('ended', () => { bPlay.innerHTML = icone('play'); });
     v.addEventListener('timeupdate', paintTime);
     v.addEventListener('loadedmetadata', () => { paintTime(); layout(); });
     seek.addEventListener('input', () => { seeking = true; const t = total(); if(t) v.currentTime = seek.value / 1000 * t; paintTime(); });

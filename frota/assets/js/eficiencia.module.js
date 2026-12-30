@@ -978,7 +978,7 @@
       var ultimo = registros[registros.length - 1];
       if (!ultimo.km_l) return '';
       var cls = kmlClass(ultimo.km_l, cachedMeta);
-      return ' <span class="tag ' + cls + '" title="Eficiência (KM/L) em ' + esc(monthLabel(ultimo.mes)) + ' — meta ' + fmtNum(cachedMeta, 2) + '">⛽ ' + fmtNum(ultimo.km_l, 1) + ' KM/L</span>';
+      return ' <span class="tag ' + cls + '" title="Eficiência (KM/L) em ' + esc(monthLabel(ultimo.mes)) + ' — meta ' + fmtNum(cachedMeta, 2) + '">' + icone('fuel') + ' ' + fmtNum(ultimo.km_l, 1) + ' KM/L</span>';
     } catch (e) { return ''; }
   }
   function driverBadgeHtml(nome) {
@@ -1044,13 +1044,13 @@
     var color = kml === null ? 'var(--muted2)' : (cls === 'green' ? 'var(--green)' : cls === 'amber' ? 'var(--yellow)' : 'var(--red)');
     var lblEnd = pt(0), lblStart = pt(180);
     return '' +
-      '<svg class="efi-gauge" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Medidor de eficiência da frota">' +
+      '<svg class="efi-gauge" viewBox="0 -8 220 158" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Medidor de eficiência da frota">' +
       '  <path d="' + trackPath + '" fill="none" stroke="var(--line2)" stroke-width="15" stroke-linecap="round" />' +
       (valuePath ? '  <path d="' + valuePath + '" fill="none" stroke="' + color + '" stroke-width="15" stroke-linecap="round" />' : '') +
       '  <line x1="' + metaP1[0] + '" y1="' + metaP1[1] + '" x2="' + metaP2[0] + '" y2="' + metaP2[1] + '" stroke="var(--text)" stroke-width="3" stroke-linecap="round" opacity="0.55" />' +
       '  <text x="' + lblStart[0] + '" y="128" text-anchor="middle" class="efi-gauge-scale">0</text>' +
       '  <text x="' + lblEnd[0] + '" y="128" text-anchor="middle" class="efi-gauge-scale">' + fmtNum(scaleMax, 0) + '</text>' +
-      '  <text x="110" y="20" text-anchor="middle" class="efi-gauge-scale">meta ' + fmtNum(meta, 1) + '</text>' +
+      '  <text x="110" y="8" text-anchor="middle" class="efi-gauge-scale">meta ' + fmtNum(meta, 1) + '</text>' +
       '  <text x="110" y="98" text-anchor="middle" class="efi-gauge-value" fill="' + color + '">' + (kml === null ? '—' : fmtNum(kml, 2)) + '</text>' +
       '  <text x="110" y="122" text-anchor="middle" class="efi-gauge-unit">KM/L</text>' +
       '</svg>';
@@ -1062,14 +1062,14 @@
       : '';
     return '' +
       '<div class="efi-aviso-confiabilidade">' +
-      '  <strong>⚠ Este número é uma média aproximada, não exata.</strong>' +
+      '  <strong>' + icone('triangle-alert') + ' Este número é uma média aproximada, não exata.</strong>' +
       '  <p>O sistema CTF (fonte oficial dos dados) tem falhas conhecidas de leitura de odômetro em alguns veículos todo mês, o que torna impossível calcular uma média 100% exata. O sistema corrige automaticamente os erros que consegue identificar com segurança (recalculando a partir dos abastecimentos individuais quando o resumo do próprio relatório vem inconsistente), mas uma margem de imprecisão residual é inevitável enquanto essas falhas do CTF não forem resolvidas na fonte.' + extra + '</p>' +
       '</div>';
   }
   function heroHtml(hero) {
     var acima = hero.kml !== null && hero.kml >= cachedMeta;
-    var comparacaoTag = hero.kml === null ? tag('Sem dados suficientes', 'gray') : tag(acima ? '✅ Acima da meta' : '⚠ Abaixo da meta', acima ? 'green' : 'red');
-    var metaEditBtn = isAdmin() ? '<button class="icon-btn" id="efiEditMeta" type="button" title="Alterar meta de KM/L">✎ Meta</button>' : '';
+    var comparacaoTag = hero.kml === null ? tag('Sem dados suficientes', 'gray') : tag(acima ? 'Acima da meta' : 'Abaixo da meta', acima ? 'green' : 'red');
+    var metaEditBtn = isAdmin() ? '<button class="icon-btn" id="efiEditMeta" type="button" title="Alterar meta de KM/L">' + icone('pencil') + ' Meta</button>' : '';
     var abaixoCount = veiculosFiltrados().filter(function (v) { return v.km_l && v.km_l < cachedMeta; }).length;
     return '' +
       '<article class="card efi-hero">' +
@@ -1082,7 +1082,7 @@
       '    <div class="efi-hero-side">' +
       '      <div class="efi-hero-actions">' + metaEditBtn + '</div>' +
       '      <div id="efiMetaEditBox" class="efi-meta-edit" hidden>' +
-      '        <label>Nova meta de consumo (KM/L)<input type="number" step="0.01" min="0.1" id="efiMetaInput" value="' + fmtNum(cachedMeta, 2) + '" /></label>' +
+      '        <label>Nova meta de consumo (KM/L)<input type="number" step="0.01" min="0.1" id="efiMetaInput" value="' + Number(cachedMeta).toFixed(2) + '" /></label>' +
       '        <div class="row-actions"><button class="btn primary compact" id="efiSalvarMeta" type="button">Salvar meta</button><button class="btn compact" id="efiCancelarMeta" type="button">Cancelar</button></div>' +
       '        <small class="muted">Ao alterar, todos os indicadores do módulo passam a usar a nova meta automaticamente.</small>' +
       '      </div>' +
@@ -1100,7 +1100,7 @@
   function importBarHtml() {
     var erroHtml = lastImportError ? '<div class="efi-import-feedback error"><b>Não foi possível importar.</b><br/>' + esc(lastImportError) + '</div>' : '';
     return '<div class="module-tools clean-tools efi-import-bar">' +
-      '<label class="btn primary efi-import-btn" for="efiFileInput">' + (importBusy ? 'Processando...' : '📥 Importar Relatório Mensal') + '</label>' +
+      '<label class="btn primary efi-import-btn" for="efiFileInput">' + (importBusy ? 'Processando...' : '' + icone('upload') + ' Importar Relatório Mensal') + '</label>' +
       '<input type="file" id="efiFileInput" accept=".xlsx,.xls,.csv" hidden ' + (importBusy ? 'disabled' : '') + ' />' +
       '<button class="btn" id="efiRefreshBtn" type="button">Atualizar dados</button>' +
       '<span class="muted efi-import-hint">Uma importação por mês — o sistema identifica o período e todos os veículos automaticamente.</span>' +
@@ -1116,9 +1116,9 @@
       }).join('');
     var selModelo = '<select class="select" id="efiFiltroModelo"><option value="">Todos os modelos</option>' +
       modelos.map(function (m) { return '<option value="' + esc(m) + '" ' + (filtroModelo === m ? 'selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>';
-    var inputPlaca = '<input class="search" id="efiFiltroPlaca" placeholder="Buscar placa..." value="' + esc(filtroPlaca) + '" />';
+    var inputPlaca = '<input class="search" id="efiFiltroPlaca" placeholder="Buscar placa…" value="' + esc(filtroPlaca) + '" />';
     var reverterBtn = (selectedMonth && isAdmin())
-      ? '<button class="btn danger compact" id="efiReverterImportacao" type="button" style="margin-left:auto">🗑 Reverter Importação de ' + esc(monthLabel(selectedMonth)) + '</button>'
+      ? '<button class="btn danger compact" id="efiReverterImportacao" type="button" style="margin-left:auto">' + icone('trash-2') + ' Reverter Importação de ' + esc(monthLabel(selectedMonth)) + '</button>'
       : '';
     return '<div class="folders" id="efiFolders">' + folders + '</div>' +
       '<div class="module-tools clean-tools" style="margin-top:10px">' + selModelo + inputPlaca + reverterBtn + '</div>';
@@ -1166,7 +1166,7 @@
       return '' +
         '<article class="efi-vcard">' +
         '  <div class="efi-vcard-head">' +
-        '    <button type="button" class="efi-open-detalhe" data-placa="' + esc(x.v.placa) + '">🚛 <span class="plate">' + esc(x.v.placa) + '</span></button>' +
+        '    <button type="button" class="efi-open-detalhe" data-placa="' + esc(x.v.placa) + '">' + icone('truck') + ' <span class="plate">' + esc(x.v.placa) + '</span></button>' +
         '    <span class="muted">Modelo ' + esc(x.v.modelo_grupo || '-') + '</span>' +
         '  </div>' +
         '  <div class="efi-driver-list">' +
@@ -1229,7 +1229,7 @@
         '<div class="clean-desc">' + p.motivos.map(function (m) { return esc(m.texto); }).join(' &nbsp;·&nbsp; ') + '</div>' +
         '</div></article>';
     }).join('');
-    return '<section class="clean-panel"><div class="clean-head"><h3>⚠️ Pontos de Atenção</h3><small>' + pontos.length + ' caso(s)</small></div><div class="clean-card-list">' + cards + '</div></section><div style="height:14px"></div>';
+    return '<section class="clean-panel"><div class="clean-head"><h3>' + icone('triangle-alert') + ' Pontos de Atenção</h3><small>' + pontos.length + ' caso(s)</small></div><div class="clean-card-list">' + cards + '</div></section><div style="height:14px"></div>';
   }
   function cardsAgrupadosHtml(lista) {
     if (!lista.length) return '<div class="clean-empty">Nenhum veículo neste período/filtro.</div>';
@@ -1260,7 +1260,7 @@
         return '' +
           '<article class="efi-vcard">' +
           '  <div class="efi-vcard-head">' +
-          '    <button type="button" class="efi-open-detalhe" data-placa="' + esc(v.placa) + '">🚛 <span class="plate">' + esc(v.placa) + '</span></button>' +
+          '    <button type="button" class="efi-open-detalhe" data-placa="' + esc(v.placa) + '">' + icone('truck') + ' <span class="plate">' + esc(v.placa) + '</span></button>' +
           '    <div class="efi-vcard-avisos">' + avisos + '</div>' +
           '  </div>' +
           '  <div class="efi-vcard-kml">' +
@@ -1303,11 +1303,11 @@
         if (v.modelo_divergente) linhas.push(tag('Modelo divergente do cadastro', 'amber'));
         var detalheModelo = v.modelo_divergente ? '<div class="clean-desc">Relatório: "' + esc(v.modelo) + '" · Cadastro: "' + esc(v.modeloCadastro) + '"</div>' : '';
         return '<article class="clean-record-card"><div class="clean-record-main">' +
-          '<div class="clean-title-row">⚠ <span class="plate">' + esc(v.placa) + '</span> ' + linhas.join(' ') + '</div>' +
+          '<div class="clean-title-row">' + icone('triangle-alert') + ' <span class="plate">' + esc(v.placa) + '</span> ' + linhas.join(' ') + '</div>' +
           detalheModelo +
           '</div></article>';
       }).join('');
-      problemasHtml = '<section class="clean-panel"><div class="clean-head"><h3>⚠ Pontos que precisam de revisão</h3><small>' + comProblema.length + ' de ' + s.veiculos.length + ' veículo(s)</small></div>' +
+      problemasHtml = '<section class="clean-panel"><div class="clean-head"><h3>' + icone('triangle-alert') + ' Pontos que precisam de revisão</h3><small>' + comProblema.length + ' de ' + s.veiculos.length + ' veículo(s)</small></div>' +
         '<div class="clean-card-list">' + cardsProblema + '</div></section><div style="height:14px"></div>';
     }
     var tabela = s.veiculos.slice().sort(function (a, b) { return a.placa.localeCompare(b.placa); }).map(function (v) {
@@ -1336,8 +1336,8 @@
       '<div style="max-height:420px;overflow:auto">' + tabela + '</div></section>' +
       '<div class="module-tools clean-tools" style="margin-top:14px">' +
       (s.jaExiste
-        ? '<button class="btn primary" id="efiConfirmarAdicionar" type="button" ' + (importBusy ? 'disabled' : '') + '>' + (importBusy ? 'Salvando...' : '➕ Adicionar a ' + esc(monthLabel(s.mes))) + '</button>' +
-          '<button class="btn danger" id="efiConfirmarSubstituir" type="button" ' + (importBusy ? 'disabled' : '') + '>🗑 Substituir ' + esc(monthLabel(s.mes)) + ' inteiro</button>'
+        ? '<button class="btn primary" id="efiConfirmarAdicionar" type="button" ' + (importBusy ? 'disabled' : '') + '>' + (importBusy ? 'Salvando...' : '' + icone('plus') + ' Adicionar a ' + esc(monthLabel(s.mes))) + '</button>' +
+          '<button class="btn danger" id="efiConfirmarSubstituir" type="button" ' + (importBusy ? 'disabled' : '') + '>' + icone('trash-2') + ' Substituir ' + esc(monthLabel(s.mes)) + ' inteiro</button>'
         : '<button class="btn primary" id="efiConfirmarAdicionar" type="button" ' + (importBusy ? 'disabled' : '') + '>' + (importBusy ? 'Salvando...' : 'Confirmar Importação') + '</button>') +
       '<button class="btn" id="efiCancelarImportacao" type="button" ' + (importBusy ? 'disabled' : '') + '>Cancelar</button>' +
       '</div>';
@@ -1391,7 +1391,7 @@
     var html = '' +
       '<div class="efi-overlay-backdrop" id="efiDetalheOverlay">' +
       '  <div class="efi-overlay-panel">' +
-      '    <div class="efi-overlay-head"><h3>' + esc(atual.placa) + ' · ' + esc(atual.modelo || '-') + '</h3><button class="icon-btn" id="efiFecharDetalhe" type="button">✕</button></div>' +
+      '    <div class="efi-overlay-head"><h3>' + esc(atual.placa) + ' · ' + esc(atual.modelo || '-') + '</h3><button class="icon-btn" id="efiFecharDetalhe" type="button">' + icone('x') + '</button></div>' +
       '    <div class="clean-info-grid">' +
       '      <div class="clean-info"><span>Período</span><b>' + esc(monthLabel(atual.mes)) + '</b></div>' +
       '      <div class="clean-info"><span>Motoristas no período</span><b>' + motoristasDoVeiculo.length + '</b></div>' +
@@ -1425,7 +1425,7 @@
   function drawCharts(lista, ranking) {
     destroyCharts();
     if (typeof window.Chart === 'undefined') return;
-    var GRID = 'rgba(255,255,255,.08)', TXT = '#b5afa3', YELLOW = '#ffb400', GREEN = '#32d074', RED = '#d83933';
+    var GRID = '#e3e8ed', TXT = '#5a6876', YELLOW = '#1f4fa3', GREEN = '#1c7c4c', RED = '#b3261e';
     var scalesTxt = { x: { ticks: { color: TXT }, grid: { color: GRID } }, y: { ticks: { color: TXT }, grid: { color: GRID } } };
 
     var elEvolucao = document.getElementById('efiChartEvolucao');

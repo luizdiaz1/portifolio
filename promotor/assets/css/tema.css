@@ -1,0 +1,178 @@
+/* Veículos de Passeio: identidade visual e estrutura da interface.
+   Carregado por último. A barra superior verde lembra as placas de orientação
+   das rodovias; o resto da tela fica neutro para os dados aparecerem. */
+html body[data-theme]{
+  --font-display:"Hanken Grotesk","Segoe UI",sans-serif;--font-body:"Hanken Grotesk","Segoe UI",sans-serif;--font-mono:"Hanken Grotesk","Segoe UI",sans-serif;
+  --faixa:#0a5a40;--faixa-2:#0d6d4e;
+  font-size:15px;line-height:1.45
+}
+html body[data-theme="light"]{
+  --bg:#f3f5f4;--panel:#fff;--panel-2:#f5f7f6;--card:#fff;--card-soft:#f5f7f6;
+  --surface:#fff;--surface-2:#f5f7f6;--surface-3:#e9eeec;
+  --line:#dce3e0;--line-strong:#c3cdc9;
+  --text:#17231f;--muted:#5a6a64;--muted-2:#3c4b46;
+  --yellow:#0b6b4b;--yellow-2:#085239;--yellow-soft:#e2f0ea;--sobre-acao:#fff;
+  --c-green:#19704a;--c-blue:#22609c;--c-orange:#925400;--c-red:#b02a22;--c-slate:#53625d;
+  --g-bg:#dff1e7;--b-bg:#e0ebf6;--o-bg:#fcebcd;--r-bg:#fae3e0;--s-bg:#e8edeb;
+  --shadow:none;--topbar-bg:#fff;--input-bg:#fff;--hover:#f1f5f3;--welcome-bg:none
+}
+html body[data-theme="dark"]{
+  --bg:#121a18;--panel:#1a2421;--panel-2:#202c28;--card:#1a2421;--card-soft:#202c28;
+  --surface:#1a2421;--surface-2:#202c28;--surface-3:#2a3733;
+  --line:#2c3a35;--line-strong:#40514b;
+  --text:#e9efec;--muted:#9fb0a9;--muted-2:#c8d3ce;
+  --yellow:#5cc79c;--yellow-2:#7ad5b0;--yellow-soft:#1f3a30;--sobre-acao:#0c1f18;
+  --shadow:none;--topbar-bg:#1a2421;--input-bg:#141d1a;--welcome-bg:none;--faixa:#0b3f2e;--faixa-2:#115440
+}
+html body[data-theme] .btn.primary,html body[data-theme] .btn.primary:hover{color:var(--sobre-acao)}
+
+/* Barra superior ----------------------------------------------------- */
+html body[data-theme] .app-shell{padding:0 0 72px}
+html body[data-theme] .topbar{width:100%;margin:0;padding:0 24px;min-height:60px;background:var(--faixa);border:0;color:#fff;position:sticky;top:0;z-index:40}
+html body[data-theme] .top-actions{background:none;border:0;box-shadow:none;padding:0}
+.leaflet-container{isolation:isolate}
+html body[data-theme] .logo{width:34px;height:34px;border:1.5px solid rgba(255,255,255,.75);border-radius:5px;color:#fff;background:none}
+html body[data-theme] .logo .ico{width:22px;height:22px;stroke-width:2}
+html body[data-theme] .brand{gap:12px}
+html body[data-theme] .brand-text{padding:0;border:0}
+html body[data-theme] .topbar .brand h1{color:#fff;font-size:17px;letter-spacing:0}
+html body[data-theme] .topbar .brand p{color:#cfe3da;font-size:13px}
+html body[data-theme] .topbar .icon-btn{color:#fff;border:0;border-radius:4px;background:none}
+html body[data-theme] .topbar .top-icon:hover,html body[data-theme] .topbar .btn:hover{background:var(--faixa-2);color:#fff}
+html body[data-theme] .topbar .btn{background:none;border:1px solid rgba(255,255,255,.45);color:#fff}
+.topbar .user-chip{border-color:rgba(255,255,255,.28);padding-left:16px}
+.topbar .user-meta b{color:#fff;font-size:14px}.topbar .user-meta small{color:#cfe3da;font-size:12.5px}
+.topbar .avatar{background:#fff;color:var(--faixa);border:0;border-radius:5px;width:34px;height:34px}
+.bell-count,.nav-count{border-radius:4px;background:#b02a22;font-size:12px}
+
+/* Menu lateral ------------------------------------------------------- */
+html body[data-theme] .layout{grid-template-columns:228px minmax(0,1fr);gap:0;max-width:none}
+html body[data-theme] .app-shell.sidebar-collapsed .layout{grid-template-columns:60px minmax(0,1fr)}
+html body[data-theme] .main{padding:22px 28px 0;max-width:1560px}
+@media(min-width:981px){
+  html body[data-theme] .sidebar{top:60px;height:calc(100vh - 60px);max-height:none;padding:8px 10px 60px;border:0;border-right:1px solid var(--line);border-radius:0}
+}
+html body[data-theme] .sidebar-head{border:0;padding:2px 0;margin:0 0 4px}
+html body[data-theme] .sidebar-toggle{background:none;border:0;border-radius:4px}
+html body[data-theme] .sidebar-title{letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:500}
+.nav-group + .nav-group{border:0;padding-top:4px}
+.nav-group-title{letter-spacing:0;text-transform:none;font-size:13px;font-weight:500}
+html body[data-theme] .nav-btn{min-height:36px;padding:6px 12px;border-radius:4px;font-size:14.5px}
+html body[data-theme] .nav-btn.active,html body[data-theme="light"] .nav-btn.active{background:var(--yellow-soft);color:var(--yellow);font-weight:600}
+html body[data-theme] .nav-btn.active:before{content:none}
+
+/* Títulos e superfícies ---------------------------------------------- */
+html body[data-theme] .hero{padding:0 0 16px;margin:0}
+html body[data-theme] .hero h2,.welcome.compact h2{font-size:23px;letter-spacing:0}
+html body[data-theme] .hero p{font-size:14.5px;margin-top:3px}
+html body[data-theme] .panel{border-radius:6px;padding:16px 18px;margin-bottom:16px}
+html body[data-theme] .panel-title h3{font-size:16.5px;letter-spacing:0}
+html body[data-theme] .panel-title p{font-size:13.5px}
+.welcome,.welcome.compact{border:0;background:none;padding:0;margin-bottom:16px;overflow:visible}
+.welcome-car{display:none}
+.wm-item{padding:0 18px}.wm-item:last-child{padding-right:0}
+.wm-item b{font-size:14.5px}.wm-item small{font-size:13px}
+
+/* Indicadores: uma faixa única dividida em colunas, sem cartões soltos */
+html body[data-theme] .grid-cards{gap:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden;margin-bottom:16px}
+html body[data-theme] .grid-cards.report-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+html body[data-theme] .kpi,html body[data-theme] .metric{border:0;border-radius:0;background:none;box-shadow:1px 0 0 var(--line),0 1px 0 var(--line);padding:14px 18px;margin:0}
+.kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}
+.kpi-link:hover{transform:none;background:var(--hover)}
+.kpi-ico,.tone-green .kpi-ico,.tone-blue .kpi-ico,.tone-orange .kpi-ico,.tone-red .kpi-ico,.tone-yellow .kpi-ico{width:22px;height:22px;border-radius:0;background:none}
+.kpi-ico .ico{width:22px;height:22px}
+.kpi-body small,html body[data-theme] .metric small{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none}
+.kpi .kpi-body strong,.kpi[class*="tone-"] .kpi-body strong{font-size:26px;letter-spacing:0;color:var(--text);font-variant-numeric:tabular-nums}
+html body[data-theme] .metric strong{font-size:25px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.kpi-body em,html body[data-theme] .metric .hint{font-size:13.5px}
+.kpi-chip{position:static;grid-column:2;justify-self:start;border-radius:3px;font-size:12.5px;font-weight:500}
+.qa-label{letter-spacing:0;text-transform:none;font-size:14px;font-weight:500}
+.perf,.mini-stats>div,.fines-row>div,.detail-item,.attn-item,.all-good,html body[data-theme] .timeline-item{border:0;border-radius:4px;background:var(--surface-2)}
+.perf-ico,.reg-ico,.attn-ico,.alert-ico{border-radius:4px}
+.perf-ico{width:28px;height:28px}.perf-ico .ico{width:17px;height:17px}
+.perf small,.donut-legend li,.reg-main small,.attn-text small{font-size:13.5px}
+.detail-item small{letter-spacing:0;text-transform:none;font-size:13px;font-weight:400}
+
+/* Controles ----------------------------------------------------------- */
+html body[data-theme] .btn,html body[data-theme] .icon-btn{border-radius:4px;font-size:14px;background:var(--surface)}
+html body[data-theme] .btn.primary{background:var(--yellow);border-color:var(--yellow)}
+html body[data-theme] .btn.primary:hover{background:var(--yellow-2);border-color:var(--yellow-2)}
+html body[data-theme] .icon-btn{font-size:13.5px}
+html body[data-theme] .icon-btn[data-delete-vehicle],html body[data-theme] .icon-btn[data-delete-driver],html body[data-theme] .icon-btn[data-delete-client],html body[data-theme] .icon-btn[data-delete-occurrence]{color:var(--c-red)}
+html body[data-theme] .field input,html body[data-theme] .field select,html body[data-theme] .field textarea,html body[data-theme] .searchbar input,html body[data-theme] .searchbar select,html body[data-theme] .dashboard-period,.filters-bar select,.filters-bar input[type=date]{border-radius:4px;font-size:14.5px}
+html body[data-theme] .field label{font-size:13.5px;text-transform:none;letter-spacing:0}
+.dash-search{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 11px;border:1px solid var(--line-strong);border-radius:4px;background:var(--input-bg);color:var(--muted)}
+.dash-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;color:var(--text);font:400 14.5px var(--font-body)}
+::placeholder{color:var(--muted);opacity:1}
+
+/* Tabelas e situações ------------------------------------------------- */
+html body[data-theme] .table-wrap{border-radius:6px}
+html body[data-theme] .panel .table-wrap{border-width:1px 0 0;border-radius:0;margin:0 -18px -16px;width:auto;max-width:none}
+html body[data-theme] th{font-size:13.5px;letter-spacing:0;text-transform:none;font-weight:600;padding:9px 14px;background:var(--surface-2)}
+html body[data-theme] td{font-size:14.5px;padding:9px 14px;font-variant-numeric:tabular-nums}
+html body[data-theme] .row-actions{flex-wrap:nowrap}
+/* em tabela larga, as ações ficam sempre visíveis à direita */
+@media(min-width:761px){html body[data-theme] .dtable th:last-child,html body[data-theme] .dtable td:last-child{position:sticky;right:0;background:var(--surface);box-shadow:-1px 0 0 var(--line)}html body[data-theme] .dtable th:last-child{background:var(--surface-2)}}
+html body[data-theme] .status,html body[data-theme] .pill,.you-tag{border-radius:3px;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;padding:3px 8px}
+html body[data-theme] .status:before{content:none}
+html body[data-theme] .status.warn{color:var(--c-orange);background:var(--o-bg)}
+.plate-cell strong{font-size:14.5px;letter-spacing:.02em}
+html body[data-theme] .notice{border:0;border-left:3px solid var(--yellow);border-radius:0 4px 4px 0;background:var(--yellow-soft)}
+html body[data-theme] .bar-track,html body[data-theme] .bar-track span{border-radius:2px}
+html body[data-theme] .modal{border-radius:6px;border:0}
+html body[data-theme] .toast{border:0;border-radius:4px;background:#17231f;color:#fff}
+html body[data-theme] .empty{border-radius:4px}
+
+/* Entrada -------------------------------------------------------------- */
+html body[data-theme] .login-card{border-radius:6px;border:1px solid var(--line);background:var(--surface);box-shadow:none;padding:32px}
+html body[data-theme] .login-shell{max-width:460px}
+html body[data-theme] .driver-header{text-align:left;display:grid;justify-items:start}
+html body[data-theme] .driver-header .logo,html body[data-theme] .condutor-brand .logo{background:var(--faixa);border:0;margin:0 0 16px;width:40px;height:40px}
+html body[data-theme] .driver-header h1{letter-spacing:0;font-size:23px}
+html body[data-theme] .print-title .ico{width:40px;height:40px;color:#0b6b4b}
+
+html body[data-theme] .table-wrap a,html body[data-theme] .destination-table-links a{color:var(--yellow);font-weight:500}
+html body[data-theme] .table-wrap a:hover{text-decoration:underline}
+@media(min-width:981px){html body[data-theme] .nav-burger,html body[data-theme] .nav-close{display:none}}
+@media(max-width:1300px){html body[data-theme] .row-actions{flex-wrap:wrap}}
+@media(max-width:980px){
+  html body[data-theme] .layout,html body[data-theme] .app-shell.sidebar-collapsed .layout{grid-template-columns:minmax(0,1fr)}
+  html body[data-theme] .sidebar{border-radius:0;border:0}
+}
+@media(max-width:760px){
+  #demo-badge{bottom:74px!important}
+  html body[data-theme] .app-shell{padding-bottom:130px}
+  html body[data-theme] .topbar{padding:0 12px;flex-wrap:nowrap}
+  html body[data-theme] .topbar .brand h1{font-size:15px;white-space:nowrap}
+  html body[data-theme] .top-actions{display:flex;grid-template-columns:none;width:auto;flex:none}
+  html body[data-theme] .topbar .top-driver,html body[data-theme] .topbar .top-icon[data-theme-toggle]{display:none}
+  html body[data-theme] .topbar .btn,html body[data-theme] .topbar .icon-btn{width:38px;min-width:0;flex:none}
+  html body[data-theme] .main{padding:16px 14px 0}
+  html body[data-theme] .kpi,html body[data-theme] .metric{padding:12px}
+  .kpi .kpi-body strong,.kpi[class*="tone-"] .kpi-body strong{font-size:22px}
+  .bn-item{font-size:12px}
+  .bn-item.active,html body[data-theme="light"] .bn-item.active{color:var(--yellow)}
+  html body[data-theme] .dtable td:before{letter-spacing:0;text-transform:none;font-size:13px}
+  html body[data-theme] .panel .table-wrap{margin:0 -12px -12px}
+}
+html body[data-theme] .modal-backdrop{z-index:1300;padding:16px}
+html body[data-theme] .modal{max-height:calc(100vh - 32px);overflow:auto;margin:auto}
+@media(max-width:760px){html body[data-theme] .dtable{min-width:0}}
+html body[data-theme] .route-point-card{grid-template-columns:36px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:none}
+html body[data-theme] .route-point-badge{width:32px;min-width:0;height:28px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:4px;box-shadow:none;background:#0a5a40;color:#fff;font-size:13px}
+
+/* Acabamento comum */
+h1,h2,h3{text-wrap:balance}
+button,a,select,input,[role="button"]{touch-action:manipulation}
+button:not(:disabled):active{filter:brightness(.94)}
+button:disabled{cursor:not-allowed}
+html body[data-theme] .section-kicker{display:none}
+html body[data-theme] .nav-count,html body[data-theme] .bell-count{font-size:12.5px}
+html body[data-theme] .perfil-note{border-left-width:1px}
+html body[data-theme="dark"] .status.done{color:#b9c4bf}
+html body[data-theme="dark"] .status.occurrence,html body[data-theme="dark"] .kpi-chip{color:#f2a49d}
+html body[data-theme] .sidebar-toggle{transition:background-color .15s,color .15s}
+html body[data-theme] .modal{overscroll-behavior:contain}
+html body[data-theme] .bn-item span{font-size:12.5px}
+@media(pointer:coarse){html body[data-theme] .control-action,html body[data-theme] .icon-btn,html body[data-theme] .link-btn,html body[data-theme] .dash-search input{min-height:40px}}
+@media(pointer:coarse){html body[data-theme] .control-actions .control-action{min-height:40px!important;height:auto!important}}

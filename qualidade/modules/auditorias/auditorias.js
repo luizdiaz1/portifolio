@@ -44,7 +44,7 @@ const Auditorias10SModule = {
         ${DashboardModule._kpi(atrasadas.length, 'Ações atrasadas', 'kpi-vermelho')}
       </div>
       <div class="filter-bar">
-        <div class="field search"><label>Buscar</label><input type="search" id="al-busca" placeholder="Área, auditor, prefeito..."></div>
+        <div class="field search"><label>Buscar</label><input type="search" id="al-busca" placeholder="Área, auditor, prefeito…"></div>
         <div class="field"><label>Auditoria</label>
           <select id="al-rodada"><option value="">Todas</option>${rodadas.map((r) => `<option value="${r}">${r}ª auditoria</option>`).join('')}</select>
         </div>
@@ -100,7 +100,7 @@ const Auditorias10SModule = {
         <td class="td-acoes">
           <button class="btn btn-ghost btn-sm" data-editar="${a.id}" data-w title="Abrir já em modo edição">Editar</button>
           <button class="btn btn-secondary btn-sm" data-relatorio="${a.id}" title="Abrir relatório para imprimir / salvar em PDF">Relatório</button>
-          <button class="btn btn-ghost btn-sm" data-excluir="${a.id}" data-w title="Excluir auditoria">🗑</button>
+          <button class="btn btn-ghost btn-sm" data-excluir="${a.id}" data-w title="Excluir auditoria">${icone('trash-2')}</button>
         </td>
       </tr>`;
     }).join('');
@@ -139,7 +139,7 @@ const Auditorias10SModule = {
         <div class="form-grid">
           <div class="field"><label>Data da auditoria</label><input type="date" id="na-data" value="${Utils.hoje()}"></div>
           <div class="field"><label>Área nº</label><input type="number" id="na-area" min="1" step="1" placeholder="Ex.: 2"></div>
-          <div class="field span-2"><label>Locais da área</label><input type="text" id="na-desc" placeholder="Ex.: 1º andar — Sala de Compras, Auditório, Copinha..."></div>
+          <div class="field span-2"><label>Locais da área</label><input type="text" id="na-desc" placeholder="Ex.: 1º andar — Sala de Compras, Auditório, Copinha…"></div>
           <div class="field"><label>Auditores</label><input type="text" id="na-audit" placeholder="Ex.: Fabiano e Charles"></div>
           <div class="field"><label>Prefeito e subprefeito</label><input type="text" id="na-pref" placeholder="Ex.: Marianna e Adriana"></div>
           <div class="field"><label>Auditoria nº</label>
@@ -185,7 +185,7 @@ const Auditorias10SModule = {
   _renderDetalhe(container, id, aba) {
     const aud = Auditorias10SQuery.obter(id);
     if (!aud) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Auditoria não encontrada</h3>
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('search')}</div><h3>Auditoria não encontrada</h3>
         <p>Ela pode ter sido excluída por outro usuário.</p><button class="btn btn-secondary" id="au-volta">Voltar para a lista</button></div>`;
       Utils.qs('au-volta').addEventListener('click', () => Router.navigate('auditorias-10s'));
       return;
@@ -195,7 +195,7 @@ const Auditorias10SModule = {
 
     container.innerHTML = `
       <div class="au-topo">
-        <button class="btn btn-ghost btn-sm" id="au-voltar">← Todas as auditorias</button>
+        <button class="btn btn-ghost btn-sm" id="au-voltar">Todas as auditorias</button>
         <button class="btn btn-primary btn-sm" id="au-relatorio">Relatório · imprimir / PDF</button>
       </div>
       ${Edicao.barraHtml()}
@@ -415,7 +415,7 @@ const Auditorias10SModule = {
   _renderRelatorio(container, id) {
     const m = this.modeloRelatorio(id);
     if (!m) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h3>Auditoria não encontrada</h3>
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('search')}</div><h3>Auditoria não encontrada</h3>
         <p>Ela pode ter sido excluída por outro usuário.</p><button class="btn btn-secondary" id="rel-volta">Voltar para a lista</button></div>`;
       Utils.qs('rel-volta').addEventListener('click', () => Router.navigate('auditorias-10s'));
       return;
@@ -450,7 +450,7 @@ const Auditorias10SModule = {
 
     container.innerHTML = `
       <div class="report-toolbar rpt-toolbar no-print">
-        <button class="btn btn-secondary" id="rel-voltar">← Voltar à auditoria</button>
+        <button class="btn btn-secondary" id="rel-voltar">Voltar à auditoria</button>
         <div class="rpt-toolbar-acoes">
           <button class="btn btn-secondary" id="rel-share">Compartilhar</button>
           <button class="btn btn-secondary" id="rel-imprimir">Imprimir</button>
@@ -471,7 +471,7 @@ const Auditorias10SModule = {
             <div><dt>Data</dt><dd>${esc(m.data)}</dd></div>
             <div><dt>Status</dt><dd>${esc(m.status) || '—'}</dd></div>
           </dl>
-          <div class="rpt-abelha"><img src="assets/images/selo-qualidade.png" alt="Selo da Qualidade"></div>
+          <div class="rpt-selo"><img src="assets/images/selo-qualidade.png" alt="Selo da Qualidade"></div>
         </header>
         <div class="rpt-faixa" aria-hidden="true"></div>
 
@@ -744,8 +744,8 @@ const Auditorias10SModule = {
           ${atrasada ? '<span class="tag tag-atrasada">Atrasada</span>' : ''}
         </td>
         <td class="td-acoes">
-          <button class="btn btn-ghost btn-sm" data-ver="${a.id}" title="Abrir">✎</button>
-          <button class="btn btn-ghost btn-sm" data-del="${a.id}" data-w title="Excluir ação">🗑</button>
+          <button class="btn btn-ghost btn-sm" data-ver="${a.id}" title="Abrir" aria-label="Abrir">${icone('pencil')}</button>
+          <button class="btn btn-ghost btn-sm" data-del="${a.id}" data-w title="Excluir ação">${icone('trash-2')}</button>
         </td>
       </tr>`;
     }).join('');

@@ -39,7 +39,7 @@ export async function renderizarAuditoria(containerId) {
     container.innerHTML = `
         <div class="modulo-header">
             <div>
-                <span class="eyebrow">CONTROLE</span>
+                <span class="eyebrow">Controle</span>
                 <h2>Auditoria</h2>
                 <p class="header-description">Veja quem realizou cada alteração no sistema.</p>
             </div>
@@ -71,7 +71,7 @@ export async function renderizarAuditoria(containerId) {
         <div class="content-panel table-container">
             <table>
                 <thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Registro</th><th>Detalhe</th></tr></thead>
-                <tbody id="tbody-auditoria"><tr><td colspan="6" style="text-align:center;">Carregando...</td></tr></tbody>
+                <tbody id="tbody-auditoria"><tr><td colspan="6" style="text-align:center;">Carregando…</td></tr></tbody>
             </table>
         </div>`;
 
@@ -81,7 +81,7 @@ export async function renderizarAuditoria(containerId) {
 
 async function carregarAuditoria() {
     const tbody = document.getElementById('tbody-auditoria');
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Carregando...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Carregando…</td></tr>';
 
     const operacao = document.getElementById('auditoria_operacao').value;
     const tabela = document.getElementById('auditoria_tabela').value;

@@ -52,7 +52,7 @@ const AcompanhamentoModule = {
               ${['Pendente', 'Em andamento', 'Concluída', 'Atrasada'].map((s) => `<option ${i.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </td>
-          <td><button class="btn btn-ghost btn-sm" data-abrir="${i.vistoria_id}">Abrir vistoria →</button></td>
+          <td><button class="btn btn-ghost btn-sm" data-abrir="${i.vistoria_id}">Abrir vistoria</button></td>
         </tr>`
       )
       .join('');

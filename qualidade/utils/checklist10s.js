@@ -51,7 +51,7 @@ const CHECKLIST_10S = [
       { pergunta: 'Padrões e normas do setor são conhecidos e praticados pelos colaboradores' },
       { pergunta: 'As pessoas praticam as normas de segurança?' },
       { pergunta: 'A equipe demonstra comprometimento com o programa 10 Ss (entrevistas)' },
-      { pergunta: 'Os colaboradores conhecem o programa e o mascote de qualidade da empresa?' },
+      { pergunta: 'Os colaboradores conhecem o programa de qualidade da empresa?' },
     ],
   },
   {

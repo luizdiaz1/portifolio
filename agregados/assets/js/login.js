@@ -8,8 +8,8 @@ export function renderizarLogin() {
         <div class="login-page">
             <div class="login-card">
                 <div class="login-header">
-                    <div class="login-label">ACESSO RESTRITO</div>
-                    <h1>SISTEMA DE AGREGADOS</h1>
+                    <div class="login-label">Acesso restrito</div>
+                    <h1>Agregados e CIOT</h1>
                     <p>Entre com seu usuário e senha.</p>
                     <p class="text-muted" style="font-size:12px;margin-top:6px;">Demonstração: use qualquer e-mail e senha.</p>
                 </div>

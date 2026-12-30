@@ -5,7 +5,7 @@ import { buscarHistoricoMotorista, renderizarHistoricoHTML } from './historico.m
 export async function renderizarListaAgregados(containerId) {
     const container = document.getElementById(containerId);
     
-    container.innerHTML = `<div class="modulo-header"><h2>Motoristas</h2></div><div class="content-panel">Buscando motoristas...</div>`;
+    container.innerHTML = `<div class="modulo-header"><h2>Motoristas</h2></div><div class="content-panel">Buscando motoristas…</div>`;
     
     const { data, error } = await supabase.from('agregados').select('*').order('nome');
     if (error) { container.innerHTML = `<div class="content-panel text-danger">Erro: ${error.message}</div>`; return; }
@@ -97,7 +97,7 @@ export async function renderizarCadastroAgregado(containerId, editId = null) {
                 <div class="panel-header mt-4">3. Informações Adicionais</div>
                 <div class="form-group">
                     <label>Observações Operacionais</label>
-                    <textarea id="agr_observacoes" rows="4" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 3px; font-size: 13px; font-family: inherit; resize: vertical; color: var(--text-dark);" placeholder="Descreva aqui informações adicionais sobre o agregado..."></textarea>
+                    <textarea id="agr_observacoes" rows="4" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 3px; font-size: 13px; font-family: inherit; resize: vertical; color: var(--text-dark);" placeholder="Descreva aqui informações adicionais sobre o agregado…"></textarea>
                 </div>
 
                 <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-light);">
@@ -197,7 +197,7 @@ async function salvarAgregado(e) {
 // === R (READ) e D (DELETE) - Perfil do Agregado ===
 export async function renderizarPerfilAgregado(containerId, agregadoId) {
     const container = document.getElementById(containerId);
-    container.innerHTML = `<div class="content-panel">Carregando perfil...</div>`;
+    container.innerHTML = `<div class="content-panel">Carregando perfil…</div>`;
     
     // Função global de exclusão atrelada a este motorista
     window.excluirAgregado = async function(id) {

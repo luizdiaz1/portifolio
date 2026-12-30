@@ -24,7 +24,7 @@ const VistoriasModule = {
       <div class="filter-bar">
         <div class="field search">
           <label>Buscar</label>
-          <input type="search" id="f-busca" placeholder="Área, setor, responsável...">
+          <input type="search" id="f-busca" placeholder="Área, setor, responsável…">
         </div>
         <div class="field">
           <label>Status</label>
@@ -188,12 +188,12 @@ const VistoriasModule = {
           <div class="field"><label>Realizada por</label><input type="text" id="w-por" placeholder="Nome do responsável" value="${Utils.escapeHtml(d.realizada_por)}"></div>
           <div class="field"><label>Setor / Processo</label><input type="text" id="w-setor" placeholder="Ex: Expedição" value="${Utils.escapeHtml(d.setor_processo)}"></div>
           <div class="field span-2"><label>Observação geral / principais pontos de atenção</label>
-            <textarea id="w-obs" placeholder="Visão geral da vistoria...">${Utils.escapeHtml(d.observacao)}</textarea>
+            <textarea id="w-obs" placeholder="Visão geral da vistoria…">${Utils.escapeHtml(d.observacao)}</textarea>
           </div>
         </div>
       </div>
       <div class="modal-footer" style="border:none; padding-top:20px;">
-        <button class="btn btn-primary" id="w-next1">Avançar →</button>
+        <button class="btn btn-primary" id="w-next1">Avançar</button>
       </div>
     `;
   },
@@ -205,10 +205,10 @@ const VistoriasModule = {
         <h2>Não Conformidades (${ncs.length})</h2>
         <button class="btn btn-primary btn-sm" id="w-add-nc">+ Adicionar Não Conformidade</button>
       </div>
-      ${ncs.length ? ncs.map((nc, i) => this._ncBlockWizard(nc, i)).join('') : `<div class="empty-state"><div class="empty-icon">📝</div><p>Nenhuma NC adicionada ainda. Clique em "+ Adicionar Não Conformidade".</p></div>`}
+      ${ncs.length ? ncs.map((nc, i) => this._ncBlockWizard(nc, i)).join('') : `<div class="empty-state"><div class="empty-icon">${icone('clipboard-list')}</div><p>Nenhuma NC adicionada ainda. Clique em "+ Adicionar Não Conformidade".</p></div>`}
       <div class="modal-footer" style="border:none; padding-top:10px; justify-content:space-between;">
-        <button class="btn btn-secondary" id="w-back2">← Voltar</button>
-        <button class="btn btn-primary" id="w-next2">Avançar →</button>
+        <button class="btn btn-secondary" id="w-back2">Voltar</button>
+        <button class="btn btn-primary" id="w-next2">Avançar</button>
       </div>
     `;
   },
@@ -218,7 +218,7 @@ const VistoriasModule = {
       .map(
         (f, fi) => `<div class="foto-thumb" data-ver-foto="${i}:${fi}">
           <img src="${f.previewUrl}">
-          <button class="foto-del" data-del-foto="${i}:${fi}">✕</button>
+          <button class="foto-del" data-del-foto="${i}:${fi}" aria-label="Excluir foto">${icone('x')}</button>
         </div>`
       )
       .join('');
@@ -249,7 +249,7 @@ const VistoriasModule = {
 
         <div class="field" style="margin-top:14px">
           <label>Descrição do desvio</label>
-          <textarea data-nc-field="descricao" data-nc="${i}" placeholder="Descreva exatamente o problema encontrado...">${Utils.escapeHtml(nc.descricao)}</textarea>
+          <textarea data-nc-field="descricao" data-nc="${i}" placeholder="Descreva exatamente o problema encontrado…">${Utils.escapeHtml(nc.descricao)}</textarea>
         </div>
 
         <div class="field" style="margin-top:14px">
@@ -310,7 +310,7 @@ const VistoriasModule = {
           : `<div class="empty-state"><p>Nenhuma NC cadastrada. Você pode salvar a vistoria mesmo assim e adicionar NCs depois.</p></div>`
       }
       <div class="modal-footer" style="border:none; padding-top:10px; justify-content:space-between;">
-        <button class="btn btn-secondary" id="w-back3">← Voltar</button>
+        <button class="btn btn-secondary" id="w-back3">Voltar</button>
         <button class="btn btn-primary" id="w-salvar">Criar Vistoria</button>
       </div>
     `;
@@ -535,7 +535,7 @@ const VistoriasModule = {
     const holder = Utils.qs('d-ncs-holder');
     const ncs = NCQuery.listarPorVistoria(vistoriaId);
     if (!ncs.length) {
-      holder.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><p>Nenhuma NC cadastrada. Clique em "+ Adicionar Não Conformidade".</p></div>`;
+      holder.innerHTML = `<div class="empty-state"><div class="empty-icon">${icone('clipboard-list')}</div><p>Nenhuma NC cadastrada. Clique em "+ Adicionar Não Conformidade".</p></div>`;
       return;
     }
     holder.innerHTML = ncs.map((nc) => this._ncBlockDetalhe(nc)).join('');
@@ -548,7 +548,7 @@ const VistoriasModule = {
     const retorno = RetornosQuery.ultimoPorNC(nc.id);
     const fotosThumbs = fotos
       .map((f, i) => `<div class="foto-thumb" data-ver-foto-real data-nc="${nc.id}" data-idx="${i}">
-        <img src="${f.foto_url}"><button class="foto-del" data-del-foto-real="${f.id}">✕</button>
+        <img src="${f.foto_url}"><button class="foto-del" data-del-foto-real="${f.id}" aria-label="Excluir foto">${icone('x')}</button>
       </div>`)
       .join('');
     return `

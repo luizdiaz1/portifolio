@@ -105,10 +105,10 @@ const Edicao = {
     barra.classList.toggle('editando', this.ativo);
     if (this.ativo) {
       txt.textContent = 'Modo edição — cada alteração é salva ao sair do campo.';
-      btn.textContent = '✓ Concluir edição';
+      btn.textContent = 'Concluir edição';
     } else {
       txt.textContent = 'Somente visualização — clique em Editar para fazer alterações.';
-      btn.textContent = '✎ Editar';
+      btn.textContent = 'Editar';
     }
   },
 };

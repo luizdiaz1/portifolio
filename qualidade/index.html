@@ -2,11 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>Qualidade 10S · Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualidade 10S | Demonstração</title>
 <script src="assets/js/theme.js"></script>
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/print.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/tema.css" media="screen">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%230e5e6f'/%3E%3Cpath d='m7 12.5 3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="assets/js/icones.js"></script>
+  <script src="assets/js/acessibilidade.js" defer></script>
 </head>
 <body>
 
@@ -14,10 +21,10 @@
 <div id="login-screen" class="login-screen hidden">
   <div class="login-card">
     <div class="login-brand">
-      <div class="logo-mark"><img src="assets/images/logo-exemplo-mark.png" alt="Distribuidora Exemplo"></div>
+      <div class="logo-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m6 12.5 4 4L18.5 8"/></svg></div>
       <div>
-        <strong>DISTRIBUIDORA EXEMPLO</strong>
-        <span>QUALIDADE · 10S</span>
+        <strong>Qualidade 10S</strong>
+        <span>Distribuidora Exemplo</span>
       </div>
     </div>
     <h1>Entrar</h1>
@@ -45,10 +52,10 @@
   <!-- ===================== SIDEBAR ===================== -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-      <div class="logo-mark"><img src="assets/images/logo-exemplo-mark.png" alt="Distribuidora Exemplo"></div>
+      <div class="logo-mark" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="m6 12.5 4 4L18.5 8"/></svg></div>
       <div class="brand-text">
-        <strong>DISTRIBUIDORA EXEMPLO</strong>
-        <span>QUALIDADE · 10S</span>
+        <strong>Qualidade 10S</strong>
+        <span>Distribuidora Exemplo</span>
       </div>
     </div>
     <nav class="sidebar-nav" id="sidebar-nav">
@@ -59,15 +66,14 @@
         <div class="user-nome" id="user-nome">—</div>
         <div class="user-role" id="user-role"></div>
       </div>
-      <button class="btn-sair" id="btn-sair" title="Sair do sistema">Sair</button>
+      <button class="btn-sair" id="btn-sair" title="Sair do sistema" aria-label="Sair do sistema"><svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
     </div>
-    <div class="sidebar-footer">Qualidade 10S · Demo<br>Relatórios oficiais A4</div>
   </aside>
 
   <!-- ===================== MAIN ===================== -->
   <div class="main-area">
     <header class="topbar">
-      <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div>
         <div class="topbar-title" id="topbar-title">Dashboard</div>
         <div class="topbar-sub" id="topbar-sub">Visão geral das vistorias</div>
@@ -91,7 +97,7 @@
   <div class="modal-box" id="modal-box">
     <div class="modal-header">
       <h3 id="modal-title">Título</h3>
-      <button class="modal-close" id="modal-close">✕</button>
+      <button class="modal-close" id="modal-close" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="modal-body" id="modal-body"></div>
     <div class="modal-footer" id="modal-footer"></div>
@@ -100,7 +106,7 @@
 
 <!-- ===================== LIGHTBOX DE FOTOS ===================== -->
 <div class="lightbox-overlay" id="lightbox-overlay">
-  <button class="lightbox-close" id="lightbox-close">✕</button>
+  <button class="lightbox-close" id="lightbox-close" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <button class="lightbox-nav lightbox-prev" id="lightbox-prev">‹</button>
   <img id="lightbox-img" src="" alt="Evidência fotográfica ampliada">
   <button class="lightbox-nav lightbox-next" id="lightbox-next">›</button>

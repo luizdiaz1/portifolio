@@ -8,7 +8,7 @@ export function renderizarServicos(containerId) {
     container.innerHTML = `
         <div class="modulo-header">
             <div>
-                <span class="eyebrow">OPERAÇÃO</span>
+                <span class="eyebrow">Operação</span>
                 <h2>Novo Serviço</h2>
                 <p class="header-description">Cadastre o serviço agora e deixe a conclusão para depois.</p>
             </div>
@@ -25,7 +25,7 @@ export function renderizarServicos(containerId) {
                         </div>
                         <div class="form-group">
                             <label>Motorista</label>
-                            <select id="agregado_id" required><option value="">Carregando...</option></select>
+                            <select id="agregado_id" required><option value="">Carregando…</option></select>
                         </div>
                     </div>
                     <div class="grid-col-2">
@@ -64,7 +64,7 @@ export function renderizarServicos(containerId) {
                     </div>
 
                     <div class="workflow-note">
-                        <div class="workflow-note-icon">↻</div>
+                        <div class="workflow-note-icon">${window.icone('refresh-cw')}</div>
                         <div>
                             <strong>O serviço ficará em andamento</strong>
                             <span>Entregas, reclamações e sinistros serão registrados somente quando o serviço for finalizado.</span>
@@ -237,15 +237,15 @@ function atualizarResumoBonificacao() {
     const comboEl = document.getElementById('status-combo');
     if (excellenceEl) {
         excellenceEl.className = `bonus-status ${calc.regras.excelenciaOperacional ? 'is-ok' : 'is-fail'}`;
-        excellenceEl.innerHTML = calc.regras.excelenciaOperacional ? '✓ Critérios atendidos' : '× Critérios não atendidos';
+        excellenceEl.innerHTML = calc.regras.excelenciaOperacional ? 'Critérios atendidos' : 'Critérios não atendidos';
     }
     if (safetyEl) {
         safetyEl.className = `bonus-status ${calc.regras.segurancaTotal ? 'is-ok' : 'is-fail'}`;
-        safetyEl.innerHTML = calc.regras.segurancaTotal ? '✓ Critério atendido' : '× Critério não atendido';
+        safetyEl.innerHTML = calc.regras.segurancaTotal ? 'Critério atendido' : 'Critério não atendido';
     }
     if (comboEl) {
         comboEl.className = `bonus-status ${calc.regras.comboPerformance ? 'is-ok' : 'is-fail'}`;
-        comboEl.innerHTML = calc.regras.comboPerformance ? '✓ Combo ativado' : '× Combo não ativado';
+        comboEl.innerHTML = calc.regras.comboPerformance ? 'Combo ativado' : 'Combo não ativado';
     }
 
     const excellenceMini = document.getElementById('status-excelencia-mini');
@@ -259,7 +259,7 @@ function montarPainelFinalizacao() {
         <div class="finalizacao-panel" id="painel-finalizacao">
             <div class="finalizacao-header">
                 <div>
-                    <span class="eyebrow">ENCERRAMENTO</span>
+                    <span class="eyebrow">Encerramento</span>
                     <h3>Finalizar serviço</h3>
                     <p>Registre os apontamentos do serviço. A bonificação será calculada automaticamente pela mecânica vigente.</p>
                 </div>
@@ -298,7 +298,7 @@ function montarPainelFinalizacao() {
                             </div>
                             <div class="form-group occurrence-box" id="final_reclamacao_box" style="display:none;">
                                 <label>Descrição da reclamação</label>
-                                <textarea id="final_reclamacao_descricao" rows="3" placeholder="Descreva o que aconteceu e o motivo da reclamação..."></textarea>
+                                <textarea id="final_reclamacao_descricao" rows="3" placeholder="Descreva o que aconteceu e o motivo da reclamação…"></textarea>
                             </div>
                         </div>
 
@@ -310,11 +310,11 @@ function montarPainelFinalizacao() {
                             </div>
                             <div class="form-group occurrence-box" id="final_devolucao_box" style="display:none;">
                                 <label>Motivo da devolução</label>
-                                <textarea id="final_devolucao_descricao" rows="3" placeholder="Descreva o motivo da devolução e a falha identificada..."></textarea>
+                                <textarea id="final_devolucao_descricao" rows="3" placeholder="Descreva o motivo da devolução e a falha identificada…"></textarea>
                             </div>
                         </div>
 
-                        <div class="bonus-rule-result"><span>Resultado da Excelência Operacional</span><strong id="status-excelencia" class="bonus-status is-ok">✓ Critérios atendidos</strong></div>
+                        <div class="bonus-rule-result"><span>Resultado da Excelência Operacional</span><strong id="status-excelencia" class="bonus-status is-ok">Critérios atendidos</strong></div>
                     </section>
 
                     <section class="finalizacao-card bonus-rule-card">
@@ -332,12 +332,12 @@ function montarPainelFinalizacao() {
                             </div>
                             <div class="form-group occurrence-box" id="final_sinistro_box" style="display:none;">
                                 <label>Descrição do sinistro</label>
-                                <textarea id="final_sinistro_descricao" rows="4" placeholder="Descreva o que aconteceu, local, danos, envolvidos e demais informações relevantes..."></textarea>
+                                <textarea id="final_sinistro_descricao" rows="4" placeholder="Descreva o que aconteceu, local, danos, envolvidos e demais informações relevantes…"></textarea>
                                 <small class="field-help">Uma ocorrência será criada automaticamente na tela de Ocorrências.</small>
                             </div>
                         </div>
 
-                        <div class="bonus-rule-result"><span>Resultado da Segurança Total</span><strong id="status-seguranca" class="bonus-status is-ok">✓ Critério atendido</strong></div>
+                        <div class="bonus-rule-result"><span>Resultado da Segurança Total</span><strong id="status-seguranca" class="bonus-status is-ok">Critério atendido</strong></div>
                     </section>
 
                     <section class="finalizacao-card bonus-rule-card bonus-combo-card">
@@ -350,7 +350,7 @@ function montarPainelFinalizacao() {
                             <div><span>01</span><strong>Excelência Operacional</strong><small id="status-excelencia-mini">Critérios atendidos</small></div>
                             <div><span>02</span><strong>Segurança Total</strong><small id="status-seguranca-mini">Critério atendido</small></div>
                         </div>
-                        <div class="bonus-rule-result combo-result"><span>Resultado do Combo</span><strong id="status-combo" class="bonus-status is-ok">✓ Combo ativado</strong></div>
+                        <div class="bonus-rule-result combo-result"><span>Resultado do Combo</span><strong id="status-combo" class="bonus-status is-ok">Combo ativado</strong></div>
                     </section>
 
                     <section class="finalizacao-card operational-card">
@@ -367,7 +367,7 @@ function montarPainelFinalizacao() {
                         </div>
                         <div class="form-group occurrence-box" id="final_entregas_box" style="display:none;">
                             <label>Motivo da pendência</label>
-                            <textarea id="final_entregas_descricao" rows="3" placeholder="Descreva quais entregas ficaram pendentes e o motivo..."></textarea>
+                            <textarea id="final_entregas_descricao" rows="3" placeholder="Descreva quais entregas ficaram pendentes e o motivo…"></textarea>
                         </div>
                     </section>
                 </div>
@@ -560,8 +560,8 @@ export async function renderizarDetalheServico(containerId, servicoId) {
         modal.innerHTML = `
             <div class="modal-card service-edit-modal">
                 <div class="modal-header">
-                    <div><span class="eyebrow">SERVIÇO</span><h3>Editar serviço</h3></div>
-                    <button type="button" class="modal-close" id="fechar-edicao">×</button>
+                    <div><span class="eyebrow">Serviço</span><h3>Editar serviço</h3></div>
+                    <button type="button" class="modal-close" id="fechar-edicao" aria-label="Fechar">${window.icone('x')}</button>
                 </div>
                 <form id="form-edicao-servico">
                     <div class="grid-col-2">
@@ -654,7 +654,7 @@ export async function renderizarDetalheServico(containerId, servicoId) {
             <div>
                 <div class="detail-title-row">
                     <button onclick="window.navegarPara('listagem')" class="btn-outline">Voltar</button>
-                    <div><span class="eyebrow">SERVIÇO</span><h2>${escHtml(srv.codigo_servico || 'SRV-PENDENTE')}</h2></div>
+                    <div><span class="eyebrow">Serviço</span><h2>${escHtml(srv.codigo_servico || 'SRV-PENDENTE')}</h2></div>
                     <span class="badge ${statusClass}">${escHtml(srv.status)}</span>
                 </div>
             </div>

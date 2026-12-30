@@ -1,30 +1,8 @@
-/* ==========================================================================
-   FROTA EXEMPLO 3.0 — Design Foundation
-   --------------------------------------------------------------------------
-   Purpose: establish one consistent, Linear-inspired visual language on top
-   of the existing app.css, WITHOUT touching markup or JS. Every rule here
-   targets selectors already produced by assets/js/app.js, so it upgrades
-   the running app immediately.
-
-   Principles applied (see project brief):
-   - Visual hierarchy through spacing/weight/contrast, not just bigger fonts
-   - Tight 4px spacing grid + real typographic scale
-   - Calm surfaces: fewer heavy shadows, thin 1px borders, subtle elevation
-   - One state language for hover/focus/active across every component
-   - Preserve identity: black/graphite background, yellow primary,
-     green = positive, red = danger. No new hues introduced.
-
-   Load order: app.css -> relatorios-visual.css -> design-foundation.css
-   This file is intentionally the last stylesheet so it wins the cascade
-   without needing !important anywhere.
-   ========================================================================== */
+/* Escalas de espaço, tipo, raio e elevação, e o acabamento dos componentes do app.css. */
 
 html{
-  /* Tells the browser to render native form UI (select dropdowns,
-     date pickers, scrollbars, checkboxes) using its dark palette instead
-     of defaulting to white — this is what was making filter dropdowns
-     look blank/white when opened. */
-  color-scheme:dark;
+  
+  color-scheme:light;
 }
 
 :root{
@@ -38,33 +16,31 @@ html{
   --lh-tight:1.15; --lh-normal:1.45;
 
   /* ---- Radius scale (rounder small controls, calmer large surfaces) -- */
-  --r-sm:7px; --r-md:10px; --r-lg:13px; --r-xl:16px;
+  --r-sm:3px; --r-md:5px; --r-lg:6px; --r-xl:8px;
 
   /* ---- Elevation: soft, low-contrast, no heavy drop shadows ----------- */
-  --e-1:0 1px 0 rgba(0,0,0,.4);
-  --e-2:0 4px 14px rgba(0,0,0,.22);
-  --e-3:0 14px 34px rgba(0,0,0,.30);
+  --e-1:none;
+  --e-2:0 4px 14px rgba(24,38,54,0.04);
+  --e-3:0 14px 34px rgba(24,38,54,0.054);
 
   /* ---- Motion: quick and consistent ----------------------------------- */
   --ease:cubic-bezier(.2,.7,.3,1);
   --dur-fast:120ms;
   --dur-base:180ms;
 
-  /* ---- Status colors: brand is indigo now, so "warn" gets its own amber
-     instead of reusing --yellow (kept only for backward-compatible naming
-     in app.css) ---------------------------------------------------------- */
+  /* ---- Cores de situação ---- */
   --status-ok:var(--green);
-  --status-warn:#f59e0b;
+  --status-warn:#1f4fa3;
   --status-danger:var(--red);
-  --status-info:#60a5fa;
+  --status-info:#1f4fa3;
 
   /* ---- Surface tiers (subtle graphite steps, no new hues) ------------- */
   --surface-0:var(--bg);
-  --surface-1:rgba(255,255,255,.025);
-  --surface-2:rgba(255,255,255,.045);
-  --surface-3:rgba(255,255,255,.07);
-  --border-quiet:rgba(255,255,255,.08);
-  --border-strong:rgba(255,255,255,.16);
+  --surface-1:#f7f9fa;
+  --surface-2:#f1f4f6;
+  --surface-3:#e6eaee;
+  --border-quiet:var(--line);
+  --border-strong:var(--line2);
 }
 
 /* Autofill (usuário/senha salvos, buscas recentes) força fundo claro por
@@ -78,8 +54,8 @@ html{
 .search:-webkit-autofill:hover,.field input:-webkit-autofill:hover,
 .search:-webkit-autofill:focus,.field input:-webkit-autofill:focus{
   -webkit-text-fill-color:var(--text);
-  -webkit-box-shadow:0 0 0 1000px #121211 inset;
-  box-shadow:0 0 0 1000px #121211 inset;
+  -webkit-box-shadow:0 0 0 1000px rgba(24,38,54,0.3) inset;
+  box-shadow:0 0 0 1000px rgba(24,38,54,0.3) inset;
   transition:background-color 99999s ease-in-out 0s;
 }
 
@@ -101,7 +77,7 @@ a,button,input,select,textarea,.nav-btn,.btn,.icon-btn,.folder{
 }
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
 textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
-  outline:2px solid rgba(255,180,0,.55);
+  outline:2px solid rgba(31,79,163,0.55);
   outline-offset:2px;
 }
 
@@ -129,10 +105,10 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
  * Sidebar & navigation — tighter rhythm, clearer active state
  * ---------------------------------------------------------------------- */
 .sidebar{ padding:var(--sp-6) var(--sp-4) var(--sp-3); }
-.brand-text h1{ font-weight:800; letter-spacing:.02em; }
+.brand-text h1{ font-weight:600; letter-spacing:.02em; }
 .nav-title{
-  font-size:10px;
-  letter-spacing:.16em;
+  font-size:12.5px;
+  letter-spacing:0;
   color:var(--muted2);
   font-weight:700;
   margin:var(--sp-1) var(--sp-1) 2px;
@@ -168,12 +144,12 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
 .btn:hover,.icon-btn:hover{
   transform:translateY(-1px);
   box-shadow:var(--e-2);
-  border-color:rgba(255,180,0,.5);
+  border-color:rgba(31,79,163,0.5);
 }
 .btn:active,.icon-btn:active{ transform:translateY(0); }
 .btn.primary{
   font-weight:700;
-  box-shadow:0 1px 0 rgba(0,0,0,.25), 0 6px 16px rgba(255,180,0,.18);
+  box-shadow:0 1px 0 rgba(24,38,54,0.075), 0 6px 16px rgba(31,79,163,0.108);
 }
 .btn.ghost{ box-shadow:none; }
 .btn.danger,.icon-btn.danger{ font-weight:700; }
@@ -185,14 +161,14 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
   border-radius:var(--r-md);
   font-size:var(--fs-base);
   padding:10px 13px;
-  background:#121211;
+  background:#fff;
   color:var(--text);
   border-color:var(--border-quiet);
 }
 .search:focus,.select:focus,
 .field input:focus,.field select:focus,.field textarea:focus{
   border-color:var(--yellow);
-  box-shadow:0 0 0 3px rgba(255,180,0,.14);
+  box-shadow:0 0 0 3px rgba(31,79,163,0.084);
 }
 .field{ gap:6px; font-size:var(--fs-sm); font-weight:600; color:var(--muted); }
 
@@ -202,7 +178,7 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
    explicitly or it falls back to a white popup. */
 .select option,.field select option,
 .select optgroup,.field select optgroup{
-  background:#1a1a18;
+  background:#fff;
   color:var(--text);
 }
 
@@ -221,8 +197,8 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
 }
 .stat-card:hover{ transform:translateY(-2px); box-shadow:var(--e-2); }
 .stat-card span{
-  font-size:10px;
-  letter-spacing:.14em;
+  font-size:12.5px;
+  letter-spacing:0;
   font-weight:700;
   color:var(--muted2);
 }
@@ -243,8 +219,8 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
 .table-card{ border-radius:var(--r-lg); }
 .data-table th,.data-table td{ padding:12px var(--sp-4); }
 .data-table th{
-  font-size:10.5px;
-  letter-spacing:.08em;
+  font-size:12.5px;
+  letter-spacing:0;
   font-weight:700;
   color:var(--muted2);
   background:var(--surface-2);
@@ -257,15 +233,15 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
 .tag{
   border-radius:999px;
   font-weight:700;
-  font-size:11px;
+  font-size:12.5px;
   padding:4px 10px;
   border-color:var(--border-quiet);
 }
-.tag.green{ color:#8ff0b8; }
-.tag.red{ color:#ffaea8; }
-.tag.amber{ color:#ffdc7a; }
-.tag.blue{ color:#b5c7ff; }
-.tag.orange{ color:#ffcb9a; }
+.tag.green{ color:#17683f; }
+.tag.red{ color:#a3241c; }
+.tag.amber{ color:#7d5200; }
+.tag.blue{ color:#1f4fa3; }
+.tag.orange{ color:#94480b; }
 
 /* ---------------------------------------------------------------------- *
  * Modals — calmer overlay, clearer head/body/foot rhythm
@@ -321,7 +297,7 @@ textarea:focus-visible,.nav-btn:focus-visible,.btn:focus-visible{
   border-radius:5px;
   background:var(--surface-2);
   border:1px solid var(--border-strong);
-  font-size:11px; font-weight:700;
+  font-size:12.5px; font-weight:700;
   color:var(--muted);
 }
 

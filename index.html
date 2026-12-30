@@ -10,10 +10,9 @@
 <meta name="description" content="Luiz Dias — desenvolvimento de sistemas internos e automação de processos com React, TypeScript, Node.js e PostgreSQL.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wght@600;700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
-<meta name="theme-color" content="#d9e6de" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f0911" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#080e29">
 </head>
 <body>
 <a class="skip" href="#inicio">Ir para o conteúdo</a>
@@ -21,6 +20,7 @@
   <div class="wrap">
     <a class="name" href="#inicio">Luiz Dias</a>
     <nav aria-label="Seções">
+      <a href="#frota">Frota</a>
       <a href="#portal">Portal DIME</a>
       <a href="#problemas">O que resolvo</a>
       <a href="#projetos">Projetos</a>
@@ -37,26 +37,107 @@
 </header>
 
 <main id="inicio">
-  <section class="hero wrap">
-    <div>
+  <section class="hero">
+    <canvas class="road" aria-hidden="true"></canvas>
+    <div class="wrap">
       <div class="me"><img src="img/luiz.webp" alt="" width="640" height="640"><p><b>Luiz Dias</b><span>Automação de processos e sistemas internos, Rio de Janeiro</span></p></div>
       <h1>Transformo processos manuais em fluxos digitais organizados.</h1>
       <p class="lede">Sou jovem aprendiz na DIME Distribuidora desde janeiro de 2026. Na frota, os controles ficavam espalhados em planilhas, então comecei a desenvolver sistemas para resolver isso. Hoje levo esses sistemas para o portal corporativo da empresa, no frontend e no backend, com React, TypeScript, Node.js e PostgreSQL. Curso Análise e Desenvolvimento de Sistemas na UNISUAM (5º período) e, fora do trabalho, desenvolvo o ORION.</p>
       <div class="row">
-        <a class="btn main" href="#projetos">Ver projetos</a>
+        <a class="btn main" href="#frota">Ver o sistema da frota</a>
         <a class="btn" href="cv/Curriculo_Luiz_Dias.pdf" target="_blank" rel="noopener">Abrir currículo (PDF)</a>
         <span class="links"><a href="https://www.linkedin.com/in/luiz-dias-76ab892b9" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/luizdiaz1" target="_blank" rel="noopener">GitHub</a></span>
       </div>
     </div>
+  </section>
+
+  <section class="section wrap fleet" id="frota">
+    <div class="fleet-head">
+      <div><h2>Gestão de frota: do abastecimento à oficina</h2><p class="intro">É o meu projeto principal. Começou para substituir planilhas e hoje reúne o que a frota gasta, roda e conserta.</p></div>
+      <div class="stack"><p><span class="tag ok">Em uso, agora também no portal</span></p>
+        <div class="row"><a class="btn main" href="frota/" target="_blank" rel="noopener">Abrir demo</a><a class="btn" href="https://github.com/luizdiaz1/gestao-de-frota" target="_blank" rel="noopener">Código</a></div>
+        <p class="muted">Entrar na demo: <code>qualquer usuário e senha</code>. Empresa e dados fictícios.</p></div>
+    </div>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Ampliar captura"><img src="img/frota-5.webp" alt="Lista de abastecimentos com os recém-recebidos marcados como novos" width="1440" height="900" loading="lazy"></button>
+        </div>
+        <div class="stack"><h3>Abastecimentos direto da operadora</h3><p>Cada abastecimento entra no sistema por integração, sem ninguém digitar. A atualização é automática ao longo do dia, e um botão busca os mais recentes na hora.</p>
+          <ul class="bul"><li>Data, placa, posto, litros, preço e hodômetro de cada abastecimento.</li><li>Registros repetidos ou cancelados ficam fora dos cálculos.</li><li>Integração por web service (SOAP) com a operadora. Na demo, ela é simulada.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Ampliar captura"><img src="img/frota-6.webp" alt="Gasto, preço médio, consumo e alertas" width="1440" height="900" loading="lazy"></button>
+          <div class="views">
+            <button type="button" aria-pressed="true" data-src="img/frota-6.webp">Gasto, preço médio, consumo e alertas</button>
+            <button type="button" aria-pressed="false" data-src="img/frota-7.webp">Comparativo de preço entre os postos</button>
+            <button type="button" aria-pressed="false" data-src="img/frota-8.webp">Consumo e custo por km de cada veículo</button>
+          </div>
+        </div>
+        <div class="stack"><h3>Controle de combustível</h3><p>O sistema mostra quanto a frota gasta, onde está pagando mais caro e qual veículo saiu do padrão de consumo.</p>
+          <ul class="bul"><li>Consumo em km/L medido de tanque cheio a tanque cheio.</li><li>Alertas de aumento de preço e de consumo fora do normal.</li><li>Comparação de postos e economia possível em cada cidade.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Ampliar captura"><img src="img/frota-9.webp" alt="Manutenções com valores, pendências e validade" width="1440" height="900" loading="lazy"></button>
+        </div>
+        <div class="stack"><h3>Administração das manutenções</h3><p>Todo serviço fica ligado à placa, com fornecedor, valor e validade. Dá para ver o que está pendente e quanto já foi gasto em cada mês.</p>
+          <ul class="bul"><li>Pendências e valor em aberto no topo da tela.</li><li>Avisos de troca de óleo e de tacógrafo perto do vencimento.</li><li>O chamado aberto pelo motorista segue até a oficina e o encerramento.</li></ul></div>
+      </div>
+    </article>
+    <article class="project">
+      <div class="p-head"><h3>Também no sistema</h3></div>
+      <div class="p-grid">
+        <div data-gallery>
+          <button type="button" class="zoom" aria-label="Ampliar captura"><img src="img/frota-1.webp" alt="Painel com o que precisa de atenção hoje" width="1440" height="900" loading="lazy"></button>
+          <div class="views">
+            <button type="button" aria-pressed="true" data-src="img/frota-1.webp">Painel com o que precisa de atenção hoje</button>
+            <button type="button" aria-pressed="false" data-src="img/frota-3.webp">Histórico completo de um veículo em uma tela</button>
+            <button type="button" aria-pressed="false" data-src="img/frota-4.webp">Chamados recebidos pelo sistema</button>
+            <button type="button" aria-pressed="false" data-src="img/frota-2.webp">Indicador mensal de consumo frente à meta</button>
+          </div>
+        </div>
+      <div class="stack">
+        <div><h4>Problema</h4><p>Os controles do setor ficavam em planilhas separadas. Consolidar dados era manual, prazos dependiam de conferência e o histórico de cada item estava espalhado.</p></div>
+        <div><h4>Resultados</h4><p>Informações do setor em um só lugar, rastreabilidade de quem alterou cada registro e relatórios mensais gerados pelo próprio sistema.</p></div>
+        <details>
+          <summary>Funcionalidades e detalhes</summary>
+          <div class="stack">
+            <div><h4>Solução e funcionalidades</h4><ul class="bul">
+              <li>Plataforma única com um módulo por processo.</li>
+              <li>Alertas automáticos de vencimento e status calculado.</li>
+              <li>Histórico consolidado de cada item em uma tela.</li>
+              <li>Indicador mensal de consumo (km/L) comparado à meta.</li>
+              <li>Relatórios em PDF e Excel, lixeira com restauração e auditoria de alterações.</li>
+              <li>Migração de registros antigos de planilhas e PDFs.</li>
+            </ul></div>
+            <div><h4>Objetivo</h4><p>Centralizar os controles de um setor inteiro e tirar a dependência de planilhas.</p></div>
+            <div><h4>Minha contribuição</h4><p>Levantamento, definição dos fluxos, desenvolvimento, manutenção e evolução.</p></div>
+            <div><h4>Tecnologias</h4><p>JavaScript, Supabase, PostgreSQL, Vercel, jsPDF, Chart.js</p></div>
+            <p class="muted">Período: 2026 – atual</p>
+          </div>
+        </details>
+      </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="section wrap" aria-label="Resumo">
+    <p class="facts">Já desenvolvi cinco sistemas internos para frota, comercial, qualidade e transporte terceirizado. Três deles são módulos do portal corporativo. Uma automação minha leu 334 notas fiscais.</p>
+  </section>
+
+  <section class="section wrap organize">
+    <div><h2>Da planilha ao sistema</h2><p class="intro">É assim que a maioria dos meus projetos começa. Clique no botão para ir e voltar.</p></div>
     <div class="demo" id="demo" hidden>
       <div class="demo-bar"><strong></strong><button type="button" class="btn"></button></div>
       <div><table><thead><tr><th scope="col"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr></thead><tbody></tbody></table></div>
       <p class="demo-note" aria-live="polite"></p>
     </div>
-  </section>
-
-  <section class="section wrap" aria-label="Resumo">
-    <p class="facts">Já desenvolvi cinco sistemas internos para frota, comercial, qualidade e transporte terceirizado. Três deles são módulos do portal corporativo. Uma automação minha leu 334 notas fiscais.</p>
   </section>
 
   <section class="section wrap" id="portal">
@@ -132,44 +213,6 @@
     <h2>Soluções criadas para problemas reais</h2>
     <p class="intro">Estas são as primeiras versões, em JavaScript e Supabase, que deram origem aos módulos do portal. As demonstrações usam empresa e dados fictícios.</p>
     <p class="intro">As demonstrações rodam no seu navegador com um banco simulado: dá para cadastrar e editar à vontade, e o botão “Restaurar dados” volta ao início.</p>
-    <article class="project" id="frota">
-      <div class="p-head"><h3>Sistema de Gestão de Frota</h3><span class="tag ok">Em uso, agora também no portal</span></div>
-      <div class="p-grid">
-      <div data-gallery>
-        <button type="button" class="zoom" aria-label="Ampliar captura"><img src="img/frota-1.webp" alt="Painel com o que precisa de atenção hoje" width="1440" height="900" loading="lazy"></button>
-        <div class="views">
-          <button type="button" aria-pressed="true" data-src="img/frota-1.webp">Painel com o que precisa de atenção hoje</button>
-          <button type="button" aria-pressed="false" data-src="img/frota-2.webp">Indicador de consumo (km/L) frente à meta</button>
-          <button type="button" aria-pressed="false" data-src="img/frota-3.webp">Histórico completo de um item em uma tela</button>
-          <button type="button" aria-pressed="false" data-src="img/frota-4.webp">Chamados recebidos pelo sistema</button>
-        </div>
-      </div>
-      <div class="stack">
-        <div><h4>Problema</h4><p>Os controles do setor ficavam em planilhas separadas. Consolidar dados era manual, prazos dependiam de conferência e o histórico de cada item estava espalhado.</p></div>
-        <div><h4>Resultados</h4><p>Informações do setor em um só lugar, rastreabilidade de quem alterou cada registro e relatórios mensais gerados pelo próprio sistema.</p></div>
-        <div class="row"><a class="btn main" href="frota/" target="_blank" rel="noopener">Abrir demo</a><a class="btn" href="https://github.com/luizdiaz1/gestao-de-frota" target="_blank" rel="noopener">Código</a></div>
-        <p class="muted">Entrar na demo: <code>qualquer usuário e senha</code></p>
-        <details>
-          <summary>Funcionalidades e detalhes</summary>
-          <div class="stack">
-            <div><h4>Solução e funcionalidades</h4><ul class="bul">
-              <li>Plataforma única com um módulo por processo.</li>
-              <li>Alertas automáticos de vencimento e status calculado.</li>
-              <li>Histórico consolidado de cada item em uma tela.</li>
-              <li>Indicador de consumo (km/L) a partir do relatório mensal de abastecimento.</li>
-              <li>Relatórios em PDF e Excel, lixeira com restauração e auditoria de alterações.</li>
-              <li>Migração de registros antigos de planilhas e PDFs.</li>
-            </ul></div>
-            <div><h4>Objetivo</h4><p>Centralizar os controles de um setor inteiro e tirar a dependência de planilhas.</p></div>
-            <div><h4>Minha contribuição</h4><p>Levantamento, definição dos fluxos, desenvolvimento, manutenção e evolução.</p></div>
-            <div><h4>Tecnologias</h4><p>JavaScript, Supabase, PostgreSQL, Vercel, jsPDF, Chart.js</p></div>
-            <p class="muted">Período: 2026 – atual</p>
-          </div>
-        </details>
-      </div>
-      </div>
-    </article>
-
     <article class="project" id="passeio">
       <div class="p-head"><h3>Controle de Veículos de Passeio</h3><span class="tag ok">Publicado, versão do portal em desenvolvimento</span></div>
       <div class="p-grid">
@@ -428,6 +471,7 @@
   </section>
 
   <section class="band last" id="contato">
+    <canvas class="road" aria-hidden="true"></canvas>
     <div class="wrap">
     <h2>Vamos conversar</h2>
     <div class="mail"><a id="email" href="mailto:guilhermeluiz671@gmail.com">guilhermeluiz671@gmail.com</a><button type="button" class="btn" id="copy" data-done="E-mail copiado" aria-live="polite">Copiar e-mail</button></div>

@@ -194,7 +194,7 @@
     size: A4 portrait;
     margin: 12mm 13mm 14mm;
     @bottom-left { content: "Distribuidora Exemplo · Gestão da Qualidade · Relatório de Vistoria"; font: 7.5pt Arial, sans-serif; color: #586971; }
-    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: bold 7.5pt Arial, sans-serif; color: #103A5E; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: bold 7.5pt Arial, sans-serif; color: #1F3440; }
   }
   body.printing-report .report-page.rpt {
     width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important;
@@ -206,10 +206,10 @@
   .rpt-logo img { width: 30mm !important; max-height: 15mm !important; }
   .rpt-titulo h1 { font-size: 16pt !important; }
   .rpt-titulo-sup { font-size: 6.8pt !important; }
-  .rpt-doc { grid-column: auto !important; grid-row: auto !important; grid-template-columns: 1fr !important; border-left: 2.5px solid #F5D83B !important; border-top: 0 !important; padding: 0 0 0 3mm !important; gap: .6mm !important; }
+  .rpt-doc { grid-column: auto !important; grid-row: auto !important; grid-template-columns: 1fr !important; border-left: 2.5px solid #8DB4BD !important; border-top: 0 !important; padding: 0 0 0 3mm !important; gap: .6mm !important; }
   .rpt-doc div { grid-template-columns: 19mm auto !important; font-size: 8pt !important; }
   .rpt-doc dt { font-size: 6.5pt !important; }
-  .rpt-abelha img { height: 19mm !important; }
+  .rpt-selo img { height: 19mm !important; }
   .rpt-secao { margin-top: 5mm !important; }
   .rpt-h2 { font-size: 9pt !important; padding: 1.8mm 2.5mm !important; margin-bottom: 2.5mm !important; break-after: avoid !important; page-break-after: avoid !important; }
   .rpt-grade, .rpt-kpis, .rpt-bloco, .rpt-nc-cab, .rpt-evid-cab { break-inside: avoid !important; page-break-inside: avoid !important; }

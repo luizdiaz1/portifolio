@@ -73,10 +73,10 @@ const AuditoriaModule = {
         </div>
         <div class="field"><label>De</label><input type="date" id="au-ini"></div>
         <div class="field"><label>Até</label><input type="date" id="au-fim"></div>
-        <div class="field search"><label>Buscar no registro</label><input type="search" id="au-busca" placeholder="Área, NC, nome..."></div>
+        <div class="field search"><label>Buscar no registro</label><input type="search" id="au-busca" placeholder="Área, NC, nome…"></div>
         <button class="btn btn-secondary" id="au-limpar">Limpar filtros</button>
       </div>
-      <div class="table-wrap" id="au-lista"><div class="table-empty">Carregando...</div></div>
+      <div class="table-wrap" id="au-lista"><div class="table-empty">Carregando…</div></div>
       <div class="au-rodape" id="au-rodape"></div>`;
 
     const aplicar = () => {

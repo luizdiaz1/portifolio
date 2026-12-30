@@ -13,7 +13,7 @@ export async function renderizarCiots(containerId) {
             <h2>CIOTs</h2>
             <button class="btn-primary" data-role="gestor" onclick="window.novoCiot()">Novo CIOT</button>
         </div>
-        <div class="content-panel">Carregando CIOTs...</div>
+        <div class="content-panel">Carregando CIOTs…</div>
     `;
 
     const { data, error } = await supabase
@@ -54,7 +54,7 @@ export async function renderizarCiots(containerId) {
 
 export async function renderizarCadastroCiot(containerId, editId = null, agregadoId = null) {
     const container = document.getElementById(containerId);
-    container.innerHTML = `<div class="content-panel">Carregando formulário...</div>`;
+    container.innerHTML = `<div class="content-panel">Carregando formulário…</div>`;
 
     const { data: motoristas, error: motoristasError } = await supabase
         .from('agregados').select('id, nome').order('nome');
@@ -120,7 +120,7 @@ export async function renderizarCadastroCiot(containerId, editId = null, agregad
                 </div>
                 <div class="form-group">
                     <label>Observações</label>
-                    <textarea id="ciot_observacoes" rows="4" placeholder="Informações adicionais do CIOT...">${esc(ciot?.observacoes || '')}</textarea>
+                    <textarea id="ciot_observacoes" rows="4" placeholder="Informações adicionais do CIOT…">${esc(ciot?.observacoes || '')}</textarea>
                 </div>
                 <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border-light);display:flex;gap:8px;">
                     <button type="submit" id="btn-salvar-ciot" class="btn-primary" data-role="gestor">${editId ? 'Atualizar CIOT' : 'Salvar CIOT'}</button>

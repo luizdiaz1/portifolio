@@ -31,7 +31,7 @@ const DashboardModule = {
 
       <div class="section-row">
         <h2>Últimas vistorias</h2>
-        <a href="#/vistorias" class="btn btn-ghost btn-sm">Ver todas →</a>
+        <a href="#/vistorias" class="btn btn-ghost btn-sm">Ver todas</a>
       </div>
       <div class="table-wrap">
         ${this._tabelaVistorias(vistorias.slice(0, 6))}
@@ -39,7 +39,7 @@ const DashboardModule = {
 
       <div class="section-row">
         <h2>Central de Alertas</h2>
-        <a href="#/alertas" class="btn btn-ghost btn-sm">Ver todos →</a>
+        <a href="#/alertas" class="btn btn-ghost btn-sm">Ver todos</a>
       </div>
       <div class="card">
         ${this._listaAlertas(alertas.slice(0, 5))}
@@ -95,13 +95,13 @@ const DashboardModule = {
 
   _listaAlertas(alertas) {
     if (!alertas.length) {
-      return `<div class="empty-state"><div class="empty-icon">✅</div><p>Nenhum alerta no momento. Tudo sob controle.</p></div>`;
+      return `<div class="empty-state"><div class="empty-icon">${icone('circle-check')}</div><p>Nenhum alerta no momento. Tudo sob controle.</p></div>`;
     }
     return `<div class="alert-list">
       ${alertas
         .map(
           (a) => `<div class="alert-item tipo-${a.tipo}" data-goto-alerta="${a.vistoria_id}">
-            <span class="alert-icon">${a.icone}</span>
+            <span class="alert-icon">${icone(a.icone)}</span>
             <div>
               <div class="alert-title">${Utils.escapeHtml(a.titulo)}</div>
               <div class="alert-detail">${Utils.escapeHtml(a.detalhe)}</div>

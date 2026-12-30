@@ -86,7 +86,7 @@ function renderFotoGrid(fotos, { onAdd, onDelete, inputId }) {
       (f, i) => `
       <div class="foto-thumb" data-idx="${i}" data-action="ver-foto">
         <img src="${f.foto_url}" alt="Evidência ${i + 1}">
-        <button class="foto-del" data-action="del-foto" data-id="${f.id}" title="Excluir foto">✕</button>
+        <button class="foto-del" data-action="del-foto" data-id="${f.id}" title="Excluir foto" aria-label="Excluir foto">${icone('x')}</button>
       </div>`
     )
     .join('');

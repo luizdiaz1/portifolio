@@ -9,7 +9,7 @@ export async function renderizarOcorrencias(containerId) {
                 <span class="text-muted">Sinistros e ocorrências registradas nos serviços.</span>
             </div>
         </div>
-        <div class="content-panel">Carregando ocorrências...</div>`;
+        <div class="content-panel">Carregando ocorrências…</div>`;
 
     const { data, error } = await supabase
         .from('ocorrencias')

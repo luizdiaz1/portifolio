@@ -13,7 +13,7 @@ export function renderizarAlterarSenha(containerId) {
     container.innerHTML = `
         <div class="modulo-header">
             <div>
-                <span class="eyebrow">MINHA CONTA</span>
+                <span class="eyebrow">Minha conta</span>
                 <h2>Alterar senha</h2>
                 <p class="header-description">Troque a senha inicial por uma senha que somente você conheça.</p>
             </div>

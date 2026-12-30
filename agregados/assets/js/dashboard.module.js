@@ -10,7 +10,7 @@ const dataSomente = (v) => {
 
 export async function renderizarDashboard(containerId) {
     const container = document.getElementById(containerId);
-    container.innerHTML = `<div class="modulo-header"><div><span class="eyebrow">VISÃO GERAL</span><h2>Dashboard</h2><p class="header-description">Acompanhe operação, performance e financeiro dos agregados.</p></div></div><div class="content-panel">Carregando dados...</div>`;
+    container.innerHTML = `<div class="modulo-header"><div><span class="eyebrow">Visão geral</span><h2>Dashboard</h2><p class="header-description">Acompanhe operação, performance e financeiro dos agregados.</p></div></div><div class="content-panel">Carregando dados…</div>`;
 
     const [{ data: srvs, error: errSrv }, { data: agregados }] = await Promise.all([
         supabase.from('servicos').select('*, agregados(nome)').neq('status','Cancelado').order('data_servico',{ascending:false}),
@@ -54,7 +54,7 @@ export async function renderizarDashboard(containerId) {
         const modal = document.createElement('div');
         modal.className = 'modal-overlay';
         modal.innerHTML = `<div class="modal-card dashboard-timeline-modal">
-            <div class="modal-header"><div><span class="eyebrow">LINHA DO TEMPO</span><h3>${cfg.titulo}</h3><p class="header-description">${cfg.subtitulo}</p></div><button class="modal-close">×</button></div>
+            <div class="modal-header"><div><span class="eyebrow">Linha do tempo</span><h3>${cfg.titulo}</h3><p class="header-description">${cfg.subtitulo}</p></div><button class="modal-close" aria-label="Fechar">${window.icone('x')}</button></div>
             <div class="dashboard-timeline">${cfg.itens.length ? cfg.itens.map(s=>`
                 <button class="timeline-item ${cfg.classe}" onclick="window.navegarPara('detalhe_servico','${s.id}'); this.closest('.modal-overlay').remove()">
                     <span class="timeline-dot"></span><span class="timeline-content"><strong>${esc(s.codigo_servico || 'Serviço')}</strong><small>${dataSomente(s.data_servico)} · ${esc(s.agregados?.nome || 'Motorista não identificado')}</small><em>${esc(s.descricao || 'Sem descrição')}</em></span><span class="timeline-value">${s.status === 'Finalizado' ? formatarMoeda(s.valor_final) : 'Em andamento'} ›</span>
@@ -71,7 +71,7 @@ export async function renderizarDashboard(containerId) {
 
     container.innerHTML = `
         <div class="modulo-header">
-            <div><span class="eyebrow">VISÃO GERAL</span><h2>Dashboard</h2><p class="header-description">Acompanhe operação, performance e financeiro dos agregados.</p></div>
+            <div><span class="eyebrow">Visão geral</span><h2>Dashboard</h2><p class="header-description">Acompanhe operação, performance e financeiro dos agregados.</p></div>
         </div>
 
         <div class="dashboard-filter-strip">
@@ -100,7 +100,7 @@ export async function renderizarDashboard(containerId) {
         <div class="dashboard-aggregates-grid">
             ${porAgregado.length ? porAgregado.map(a=>`
                 <button class="aggregate-dashboard-card" onclick="window.abrirDetalheAgregadoDashboard('${a.id}')">
-                    <div class="aggregate-card-top"><div><span class="eyebrow">MOTORISTA</span><strong>${esc(a.nome)}</strong></div><span class="badge ${a.status ? 'badge-success':'badge-warning'}">${a.status ? 'Ativo':'Inativo'}</span></div>
+                    <div class="aggregate-card-top"><div><span class="eyebrow">Motorista</span><strong>${esc(a.nome)}</strong></div><span class="badge ${a.status ? 'badge-success':'badge-warning'}">${a.status ? 'Ativo':'Inativo'}</span></div>
                     <div class="aggregate-card-stats"><div><small>Serviços</small><strong>${a.itens.length}</strong></div><div><small>Concluídas</small><strong>${a.concluidas}</strong></div><div><small>Em andamento</small><strong>${a.andamento}</strong></div><div><small>Pendentes</small><strong>${a.pendentes}</strong></div><div><small>A receber</small><strong>${formatarMoeda(a.receber)}</strong></div></div>
                 </button>`).join('') : `<div class="content-panel report-empty-state"><strong>Nenhum agregado com serviço.</strong><span>Quando houver serviços vinculados, o desempenho aparecerá aqui.</span></div>`}
         </div>

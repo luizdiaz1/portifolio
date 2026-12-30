@@ -66,7 +66,7 @@ const NCModule = {
           <td>${nc.prazo ? Utils.formatarData(nc.prazo) : 'A definir'}</td>
           <td><span class="tag ${Utils.criticidadeClass(nc.criticidade)}">${nc.criticidade}</span></td>
           <td><span class="tag ${Utils.statusClass(nc.status)}">${nc.status}</span></td>
-          <td><button class="btn btn-ghost btn-sm" data-abrir="${nc.vistoria_id}">Abrir vistoria →</button></td>
+          <td><button class="btn btn-ghost btn-sm" data-abrir="${nc.vistoria_id}">Abrir vistoria</button></td>
         </tr>`;
       })
       .join('');

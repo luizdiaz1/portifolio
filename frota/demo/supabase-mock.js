@@ -34,6 +34,12 @@
     if (db) return db;
     try { db = JSON.parse(localStorage.getItem(NS) || 'null'); } catch (e) { db = null; }
     if (!db || typeof db !== 'object') { db = freshSeed(); save(); }
+    else {
+      // visita antiga: acrescenta as tabelas criadas depois, sem mexer no que a pessoa cadastrou
+      var novas = freshSeed(), faltou = false;
+      Object.keys(novas).forEach(function (t) { if (!(t in db)) { db[t] = novas[t]; faltou = true; } });
+      if (faltou) save();
+    }
     return db;
   }
   var saveTimer = null;
@@ -475,15 +481,15 @@
     var el = document.createElement('div');
     el.id = 'demo-badge';
     el.setAttribute('role', 'note');
-    el.innerHTML = '<strong>DEMO</strong><span>Dados fictícios · salvos só neste navegador</span><button type="button" title="Voltar aos dados iniciais da demonstração">Restaurar dados</button>';
+    el.innerHTML = '<strong>Demonstração</strong><span>Dados fictícios · salvos só neste navegador</span><button type="button" title="Voltar aos dados iniciais da demonstração">Restaurar dados</button>';
     var st = document.createElement('style');
     st.textContent = '#demo-badge{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:2147483000;display:flex;align-items:center;gap:8px;' +
-      'background:#111827;color:#f9fafb;font:12px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:6px 6px 6px 10px;border-radius:999px;' +
-      'box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.92;max-width:calc(100vw - 24px)}' +
-      '#demo-badge strong{background:#f59e0b;color:#111827;border-radius:999px;padding:2px 7px;font-size:11px;letter-spacing:.06em}' +
+      'background:#2b3036;color:#e8eaec;font:12.5px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:5px 5px 5px 12px;border-radius:4px;' +
+      'box-shadow:0 2px 8px rgba(0,0,0,.2);max-width:calc(100vw - 24px)}' +
+      '#demo-badge strong{color:#fff;font-weight:600}' +
       '#demo-badge span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-      '#demo-badge button{all:unset;cursor:pointer;background:#374151;border-radius:999px;padding:4px 9px;font-size:11px}' +
-      '#demo-badge button:hover{background:#4b5563}' +
+      '#demo-badge button{all:unset;cursor:pointer;white-space:nowrap;background:#444b53;border-radius:3px;padding:4px 10px;font-size:12.5px}' +
+      '#demo-badge button:hover{background:#565e67}' +
       '@media (max-width:560px){#demo-badge span{display:none}}' +
       '@media print{#demo-badge{display:none}}';
     document.head.appendChild(st);

@@ -17,8 +17,8 @@ window.mostrarToast = function(mensagem, tipo = 'success') {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     toast.className = `toast ${tipo}`;
-    const icones = { success: '✓', error: '✕', warning: '⚠' };
-    toast.innerHTML = `<span class="toast-icon">${icones[tipo] || '•'}</span> <span>${mensagem}</span>`;
+    const icones = { success: 'circle-check', error: 'circle-x', warning: 'triangle-alert' };
+    toast.innerHTML = `<span class="toast-icon">${window.icone(icones[tipo] || 'info')}</span> <span>${mensagem}</span>`;
     container.appendChild(toast);
     setTimeout(() => toast.classList.add('show'), 10);
     setTimeout(() => {
@@ -53,7 +53,7 @@ window.navegarPara = function(modulo, param = null) {
     }
 
     const container = document.getElementById(APP_CONTAINER);
-    container.innerHTML = '<div style="padding: 24px; color: var(--text-muted);">Carregando dados...</div>';
+    container.innerHTML = '<div style="padding: 24px; color: var(--text-muted);">Carregando dados…</div>';
 
     document.querySelectorAll('.menu a').forEach(l => l.classList.remove('active'));
     const menuRef = modulo === 'editar_agregado' ? 'cadastrar_agregado' : modulo;
@@ -132,7 +132,7 @@ async function iniciarAplicacao() {
 
 function atualizarBotaoTema(themeBtn, theme) {
     if (!themeBtn) return;
-    themeBtn.innerText = theme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Escuro';
+    themeBtn.innerHTML = theme === 'dark' ? window.icone('sun') + 'Tema claro' : window.icone('moon') + 'Tema escuro';
 }
 
 document.addEventListener('DOMContentLoaded', iniciarAplicacao);

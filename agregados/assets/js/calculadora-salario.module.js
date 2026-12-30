@@ -87,7 +87,7 @@ export async function renderizarCalculadoraSalario(containerId) {
     container.innerHTML = `
         <div class="modulo-header">
             <div>
-                <span class="eyebrow">FINANCEIRO</span>
+                <span class="eyebrow">Financeiro</span>
                 <h2>Calculadora de salário</h2>
                 <p class="header-description">Confira quanto pagar em cada quinzena e separe a bonificação corretamente.</p>
             </div>
@@ -165,7 +165,7 @@ async function calcularPagamento() {
 
     box.innerHTML = `
         <div class="salary-period-heading">
-            <div><span class="eyebrow">FECHAMENTO</span><h3>${nomeSelecionado}</h3><span>${nomeMes}</span></div>
+            <div><span class="eyebrow">Fechamento</span><h3>${nomeSelecionado}</h3><span>${nomeMes}</span></div>
             <div class="salary-period-total"><small>Total previsto no mês</small><strong>${moeda(totalMes)}</strong></div>
         </div>
 
@@ -196,7 +196,7 @@ function montarCardQuinzena(titulo, periodo, r, primeira) {
     return `
         <div class="content-panel salary-quinzena-card ${primeira ? 'first' : 'second'}">
             <div class="salary-card-header">
-                <div><span class="eyebrow">${primeira ? 'PAGAMENTO NORMAL' : 'PAGAMENTO + BONIFICAÇÃO (1ª + 2ª)'}</span><h3>${titulo}</h3><small>${periodo}</small></div>
+                <div><span class="eyebrow">${primeira ? 'Pagamento normal' : 'Pagamento + bonificação (1ª + 2ª)'}</span><h3>${titulo}</h3><small>${periodo}</small></div>
                 <span class="salary-card-badge">${r.lista.length} serviço${r.lista.length === 1 ? '' : 's'}</span>
             </div>
             <div class="salary-lines">
