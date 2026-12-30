@@ -1,6 +1,6 @@
 # Portfólio — demonstrações de sistemas
 
-Site estático com a página de apresentação (`index.html`) e quatro demonstrações interativas:
+Site estático com a página de apresentação (`index.html` e `en/index.html`, com visual em `assets/site.css` e interações em `assets/site.js`) e quatro demonstrações interativas:
 
 | Pasta | Sistema |
 |---|---|
