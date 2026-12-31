@@ -1,5 +1,4 @@
 /**
- * modules/relatorios/relatorios.js
  * Central de relatórios do sistema: abas separadas para Vistorias e Auditorias 10S.
  *   #/relatorios                -> aba Vistorias (padrão)
  *   #/relatorios/vistorias      -> aba Vistorias
@@ -20,26 +19,29 @@ const RelatoriosModule = {
     const nVist = VistoriasQuery.listar().length;
     const nAud = Auditorias10SQuery.listar().length;
     container.innerHTML = `
-      <div class="report-selector-head">
-        <div>
-          <div class="eyebrow">DOCUMENTOS DA QUALIDADE</div>
-          <h2>Relatórios do sistema</h2>
-          <p>Visualize, imprima em A4 ou compartilhe os relatórios oficiais da empresa.</p>
-        </div>
-      </div>
       <div class="tabs">
         <button class="tab-btn ${aba === 'vistorias' ? 'active' : ''}" data-rel-aba="vistorias">Vistorias (${nVist})</button>
         <button class="tab-btn ${aba === 'auditorias' ? 'active' : ''}" data-rel-aba="auditorias">Auditorias 10S (${nAud})</button>
       </div>
       <div id="rel-aba">${aba === 'auditorias' ? this._tabelaAuditorias() : this._tabelaVistorias()}</div>`;
 
-    container.querySelectorAll('[data-rel-aba]').forEach((b) =>
-      b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.relAba))
-    );
-    container.querySelectorAll('[data-gerar]').forEach((b) => b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.gerar)));
-    container.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', () => this._compartilhar(b.dataset.share)));
-    container.querySelectorAll('[data-gerar-aud]').forEach((b) => b.addEventListener('click', () => Router.navigate('auditorias-10s/' + b.dataset.gerarAud + '/relatorio')));
-    container.querySelectorAll('[data-share-aud]').forEach((b) => b.addEventListener('click', () => this._compartilhar(b.dataset.shareAud, 'auditoria')));
+    container
+      .querySelectorAll('[data-rel-aba]')
+      .forEach((b) => b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.relAba)));
+    container
+      .querySelectorAll('[data-gerar]')
+      .forEach((b) => b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.gerar)));
+    container
+      .querySelectorAll('[data-share]')
+      .forEach((b) => b.addEventListener('click', () => this._compartilhar(b.dataset.share)));
+    container
+      .querySelectorAll('[data-gerar-aud]')
+      .forEach((b) =>
+        b.addEventListener('click', () => Router.navigate('auditorias-10s/' + b.dataset.gerarAud + '/relatorio')),
+      );
+    container
+      .querySelectorAll('[data-share-aud]')
+      .forEach((b) => b.addEventListener('click', () => this._compartilhar(b.dataset.shareAud, 'auditoria')));
   },
 
   _tabelaAuditorias() {
@@ -47,17 +49,23 @@ const RelatoriosModule = {
     const esc = Utils.escapeHtml;
     return `
       <div class="card">
-        <div class="card-title">Auditorias 10S disponíveis</div>
+        
         <div class="table-wrap">
-          ${auditorias.length ? `<table class="data-table report-list-table">
+          ${
+            auditorias.length
+              ? `<table class="data-table report-list-table">
             <thead><tr><th>Data</th><th>Auditoria</th><th>Área</th><th>Prefeito / Sub</th><th>Nota geral</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody>${auditorias.map((a) => {
-              const c = Auditorias10SQuery.calcular(a.id);
-              const area = [a.area_numero ? `Área ${a.area_numero}` : '', a.area_descricao].filter(Boolean).join(' · ');
-              const nota = c && c.completa
-                ? `<strong>${Nota10S.fmt(c.geral)}</strong>`
-                : '<span class="tag tag-atencao" title="Faltam dados para fechar a nota">incompleta</span>';
-              return `<tr>
+            <tbody>${auditorias
+              .map((a) => {
+                const c = Auditorias10SQuery.calcular(a.id);
+                const area = [a.area_numero ? `Área ${a.area_numero}` : '', a.area_descricao]
+                  .filter(Boolean)
+                  .join(' · ');
+                const nota =
+                  c && c.completa
+                    ? `<strong>${Nota10S.fmt(c.geral)}</strong>`
+                    : '<span class="tag tag-atencao" title="Faltam dados para fechar a nota">incompleta</span>';
+                return `<tr>
                 <td>${Utils.formatarData(a.data)}</td>
                 <td>${a.rodada}ª auditoria</td>
                 <td>${esc(area) || '—'}</td>
@@ -69,8 +77,11 @@ const RelatoriosModule = {
                   <button class="btn btn-secondary btn-sm" data-share-aud="${a.id}" title="Compartilhar relatório">Compartilhar</button>
                 </div></td>
               </tr>`;
-            }).join('')}</tbody>
-          </table>` : `<div class="table-empty">Nenhuma auditoria cadastrada ainda. Crie uma em <strong>Auditorias 10S</strong>.</div>`}
+              })
+              .join('')}</tbody>
+          </table>`
+              : `<div class="table-empty">Nenhuma auditoria cadastrada ainda. Crie uma em <strong>Auditorias 10S</strong>.</div>`
+          }
         </div>
       </div>`;
   },
@@ -79,13 +90,16 @@ const RelatoriosModule = {
     const vistorias = VistoriasQuery.listar();
     return `
       <div class="card">
-        <div class="card-title">Vistorias disponíveis</div>
+        
         <div class="table-wrap">
-          ${vistorias.length ? `<table class="data-table report-list-table">
+          ${
+            vistorias.length
+              ? `<table class="data-table report-list-table">
             <thead><tr><th>Data</th><th>Área / Local</th><th>Setor / Processo</th><th>NCs</th><th>Status</th><th>Ações</th></tr></thead>
-            <tbody>${vistorias.map(v => {
-              const r = NCQuery.resumoVistoria(v.id);
-              return `<tr>
+            <tbody>${vistorias
+              .map((v) => {
+                const r = NCQuery.resumoVistoria(v.id);
+                return `<tr>
                 <td>${Utils.formatarData(v.data)}</td>
                 <td><strong>${Utils.escapeHtml(v.area_local)}</strong></td>
                 <td>${Utils.escapeHtml(v.setor_processo)}</td>
@@ -96,17 +110,20 @@ const RelatoriosModule = {
                   <button class="btn btn-secondary btn-sm" data-share="${v.id}" title="Compartilhar relatório">Compartilhar</button>
                 </div></td>
               </tr>`;
-            }).join('')}</tbody>
-          </table>` : `<div class="table-empty">Nenhuma vistoria cadastrada ainda. Crie uma em <strong>Vistorias</strong>.</div>`}
+              })
+              .join('')}</tbody>
+          </table>`
+              : `<div class="table-empty">Nenhuma vistoria cadastrada ainda. Crie uma em <strong>Vistorias</strong>.</div>`
+          }
         </div>
       </div>`;
   },
 
-  /* =========================================================
-     RELATÓRIO DE VISTORIA (tela / impressão)
-     O mesmo "modelo" alimenta a tela, o PDF e o DOCX
-     (ver modules/relatorios/relatorio-export.js).
-     ========================================================= */
+  /*
+   * RELATÓRIO DE VISTORIA (tela / impressão)
+   * O mesmo "modelo" alimenta a tela, o PDF e o DOCX
+   * (ver modules/relatorios/relatorio-export.js).
+   */
 
   /** Densidade das fotos: 6 por página (2 colunas, padrão) ou 9 (3 colunas). */
   _densidade: 6,
@@ -125,7 +142,9 @@ const RelatoriosModule = {
         url: f.foto_url,
         indice: i + 1,
         legenda: `Foto ${pad(i + 1)} · NC ${pad(nc.numero)}`,
-        registro: f.created_at ? new Date(f.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '',
+        registro: f.created_at
+          ? new Date(f.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+          : '',
       }));
       return {
         id: nc.id,
@@ -153,7 +172,10 @@ const RelatoriosModule = {
     const dataCod = String(v.data || '').replace(/-/g, '') || 'SD';
     return {
       id: v.id,
-      codigo: `VST-${dataCod}-${String(v.id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}`,
+      codigo: `VST-${dataCod}-${String(v.id)
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .slice(0, 4)
+        .toUpperCase()}`,
       data: Utils.formatarData(v.data),
       area_local: v.area_local || '',
       realizada_por: v.realizada_por || '',
@@ -163,7 +185,10 @@ const RelatoriosModule = {
       resumo: {
         total: resumo.total,
         criticas: resumo.criticas,
-        prazos: resumo.prazosDefinidos === resumo.total && resumo.total ? 'Todos' : `${resumo.prazosDefinidos} de ${resumo.total}`,
+        prazos:
+          resumo.prazosDefinidos === resumo.total && resumo.total
+            ? 'Todos'
+            : `${resumo.prazosDefinidos} de ${resumo.total}`,
         status: resumo.status,
       },
       ncs,
@@ -181,7 +206,8 @@ const RelatoriosModule = {
     }
     const esc = (s) => Utils.escapeHtml(String(s ?? ''));
     const txt = (s, vazio = 'Não informado.') => (s ? Utils.nl2br(s) : `<span class="rpt-vazio">${vazio}</span>`);
-    const campo = (rotulo, valor, cls = '') => `<div class="rpt-campo ${cls}"><span class="rpt-rotulo">${rotulo}</span><span class="rpt-valor">${valor ? esc(valor) : '—'}</span></div>`;
+    const campo = (rotulo, valor, cls = '') =>
+      `<div class="rpt-campo ${cls}"><span class="rpt-rotulo">${rotulo}</span><span class="rpt-valor">${valor ? esc(valor) : '—'}</span></div>`;
 
     container.innerHTML = `
       <div class="report-toolbar rpt-toolbar no-print">
@@ -250,9 +276,17 @@ const RelatoriosModule = {
           <div class="rpt-tabela-wrap">
             <table class="rpt-tabela">
               <thead><tr><th class="c-nc">NC</th><th>Ação / tratativa</th><th class="c-resp">Responsável</th><th class="c-prazo">Prazo</th><th class="c-status">Status</th></tr></thead>
-              <tbody>${m.acoes.length ? m.acoes.map((a) => `<tr>
+              <tbody>${
+                m.acoes.length
+                  ? m.acoes
+                      .map(
+                        (a) => `<tr>
                 <td class="c-nc">NC ${a.nc}</td><td data-label="Ação / tratativa">${esc(a.acao) || '—'}</td><td class="c-resp" data-label="Responsável">${esc(a.responsavel) || '—'}</td><td class="c-prazo" data-label="Prazo">${esc(a.prazo)}</td><td class="c-status" data-label="Status">${esc(a.status)}</td>
-              </tr>`).join('') : '<tr><td colspan="5" class="rpt-vazio">Nenhuma ação registrada.</td></tr>'}</tbody>
+              </tr>`,
+                      )
+                      .join('')
+                  : '<tr><td colspan="5" class="rpt-vazio">Nenhuma ação registrada.</td></tr>'
+              }</tbody>
             </table>
           </div>
         </section>
@@ -262,11 +296,19 @@ const RelatoriosModule = {
           <div class="rpt-tabela-wrap">
             <table class="rpt-tabela">
               <thead><tr><th class="c-nc">NC</th><th>Resultado da correção</th><th>Eficácia da ação</th></tr></thead>
-              <tbody>${m.ncs.length ? m.ncs.map((nc) => `<tr>
+              <tbody>${
+                m.ncs.length
+                  ? m.ncs
+                      .map(
+                        (nc) => `<tr>
                 <td class="c-nc">NC ${nc.numero}</td>
-                <td data-label="Resultado da correção">${nc.retorno ? (esc(nc.retorno.resultado_correcao) || '—') : '<span class="rpt-vazio">Pendente de registro.</span>'}</td>
-                <td data-label="Eficácia da ação">${nc.retorno ? (esc(nc.retorno.eficacia) || 'Pendente de verificação') : '<span class="rpt-vazio">Pendente de verificação.</span>'}</td>
-              </tr>`).join('') : '<tr><td colspan="3" class="rpt-vazio">Nenhum registro.</td></tr>'}</tbody>
+                <td data-label="Resultado da correção">${nc.retorno ? esc(nc.retorno.resultado_correcao) || '—' : '<span class="rpt-vazio">Pendente de registro.</span>'}</td>
+                <td data-label="Eficácia da ação">${nc.retorno ? esc(nc.retorno.eficacia) || 'Pendente de verificação' : '<span class="rpt-vazio">Pendente de verificação.</span>'}</td>
+              </tr>`,
+                      )
+                      .join('')
+                  : '<tr><td colspan="3" class="rpt-vazio">Nenhum registro.</td></tr>'
+              }</tbody>
             </table>
           </div>
         </section>
@@ -283,24 +325,32 @@ const RelatoriosModule = {
     Utils.qs('r-share').addEventListener('click', () => this._compartilhar(vistoriaId));
     Utils.qs('r-pdf').addEventListener('click', (e) => this._exportar('pdf', vistoriaId, e.currentTarget));
     Utils.qs('r-docx').addEventListener('click', (e) => this._exportar('docx', vistoriaId, e.currentTarget));
-    container.querySelectorAll('[data-dens]').forEach((b) => b.addEventListener('click', () => {
-      this._densidade = Number(b.dataset.dens) === 9 ? 9 : 6;
-      container.querySelectorAll('[data-dens]').forEach((x) => x.classList.toggle('ativo', x === b));
-      const pg = container.querySelector('.rpt');
-      pg.classList.remove('dens-6', 'dens-9');
-      pg.classList.add('dens-' + this._densidade);
-    }));
+    container.querySelectorAll('[data-dens]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this._densidade = Number(b.dataset.dens) === 9 ? 9 : 6;
+        container.querySelectorAll('[data-dens]').forEach((x) => x.classList.toggle('ativo', x === b));
+        const pg = container.querySelector('.rpt');
+        pg.classList.remove('dens-6', 'dens-9');
+        pg.classList.add('dens-' + this._densidade);
+      }),
+    );
     container.querySelectorAll('[data-rpt-foto]').forEach((el) => {
       el.addEventListener('click', () => {
         const nc = m.ncs.find((n) => n.id === el.dataset.rptFoto);
         if (!nc) return;
-        Lightbox.open(nc.fotos.map((f) => ({ foto_url: f.url })), Number(el.dataset.idx) || 0);
+        Lightbox.open(
+          nc.fotos.map((f) => ({ foto_url: f.url })),
+          Number(el.dataset.idx) || 0,
+        );
       });
     });
   },
 
   _ncHtml(nc, campo, txt, esc) {
-    const crit = (nc.criticidade || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+    const crit = (nc.criticidade || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[^a-z]/g, '');
     const fotos = nc.fotos;
     return `
       <div class="rpt-nc">
@@ -318,7 +368,7 @@ const RelatoriosModule = {
           <div class="rpt-texto">${txt(nc.descricao)}</div>
         </div>
         <div class="rpt-bloco">
-          <div class="rpt-rotulo">Senso(s) 10S infringido(s)</div>
+          <div class="rpt-rotulo">Sensos 10S infringidos</div>
           <ul class="rpt-sensos">${nc.sensos.map((s) => `<li class="${s.marcado ? 'on' : ''}"><i aria-hidden="true"></i>${esc(s.nome)}</li>`).join('')}</ul>
         </div>
         <div class="rpt-grade g2">
@@ -329,46 +379,70 @@ const RelatoriosModule = {
           <span>Evidências fotográficas · NC ${nc.numero}</span>
           <small>${fotos.length ? `${fotos.length} foto${fotos.length > 1 ? 's' : ''}` : 'sem registro'}</small>
         </div>
-        ${fotos.length ? `<div class="rpt-fotos ${fotos.length === 1 ? 'unica' : ''}">${fotos.map((f, i) => `
+        ${
+          fotos.length
+            ? `<div class="rpt-fotos ${fotos.length === 1 ? 'unica' : ''}">${fotos
+                .map(
+                  (f, i) => `
           <figure class="rpt-foto">
             <button type="button" class="rpt-foto-img" data-rpt-foto="${esc(nc.id)}" data-idx="${i}" aria-label="Ampliar ${esc(f.legenda)}">
               <img src="${esc(f.url)}" alt="${esc(f.legenda)}" decoding="async">
             </button>
             <figcaption><strong>${esc(f.legenda)}</strong>${f.registro ? `<span>${esc(f.registro)}</span>` : ''}</figcaption>
-          </figure>`).join('')}</div>` : '<div class="rpt-sem-fotos">Nenhuma evidência fotográfica registrada para esta não conformidade.</div>'}
+          </figure>`,
+                )
+                .join('')}</div>`
+            : '<div class="rpt-sem-fotos">Nenhuma evidência fotográfica registrada para esta não conformidade.</div>'
+        }
       </div>`;
   },
 
   async _exportar(tipo, vistoriaId, btn) {
-    if (!window.RelatorioExport) { Utils.toast('Módulo de exportação não carregado.', 'erro'); return; }
+    if (!window.RelatorioExport) {
+      Utils.toast('Módulo de exportação não carregado.', 'erro');
+      return;
+    }
     const m = this.modelo(vistoriaId);
     if (!m) return;
     const rotulo = btn.textContent;
-    document.querySelectorAll('#r-pdf, #r-docx').forEach((b) => { b.disabled = true; });
+    document.querySelectorAll('#r-pdf, #r-docx').forEach((b) => {
+      b.disabled = true;
+    });
     btn.textContent = tipo === 'pdf' ? 'Gerando PDF…' : 'Gerando DOCX…';
     try {
-      const progresso = (feitas, total) => { btn.textContent = `Preparando fotos ${feitas}/${total}…`; };
+      const progresso = (feitas, total) => {
+        btn.textContent = `Preparando fotos ${feitas}/${total}…`;
+      };
       if (tipo === 'pdf') await window.RelatorioExport.pdf(m, { densidade: this._densidade, progresso });
       else await window.RelatorioExport.docx(m, { densidade: this._densidade, progresso });
       Utils.toast(tipo === 'pdf' ? 'PDF gerado.' : 'Documento editável (DOCX) gerado.');
     } catch (err) {
       console.error('[Qualidade10S] Falha ao exportar relatório:', err);
-      Utils.toast(tipo === 'pdf'
-        ? 'Não foi possível gerar o PDF (' + (err.message || err) + '). Use "Imprimir" → Salvar como PDF.'
-        : 'Não foi possível gerar o DOCX (' + (err.message || err) + ').', 'erro');
+      Utils.toast(
+        tipo === 'pdf'
+          ? 'Não foi possível gerar o PDF (' + (err.message || err) + '). Use "Imprimir" → Salvar como PDF.'
+          : 'Não foi possível gerar o DOCX (' + (err.message || err) + ').',
+        'erro',
+      );
     } finally {
-      document.querySelectorAll('#r-pdf, #r-docx').forEach((b) => { b.disabled = false; });
+      document.querySelectorAll('#r-pdf, #r-docx').forEach((b) => {
+        b.disabled = false;
+      });
       btn.textContent = rotulo;
     }
   },
 
   async _compartilhar(id, tipo = 'vistoria') {
-    const hash = tipo === 'auditoria'
-      ? `#/auditorias-10s/${encodeURIComponent(id)}/relatorio`
-      : `#/relatorios/${encodeURIComponent(id)}`;
+    const hash =
+      tipo === 'auditoria'
+        ? `#/auditorias-10s/${encodeURIComponent(id)}/relatorio`
+        : `#/relatorios/${encodeURIComponent(id)}`;
     const url = `${location.origin}${location.pathname}${hash}`;
     if (!QualidadeDB.enabled) {
-      Utils.toast('O compartilhamento por link entre dispositivos exige o Supabase conectado. Para enviar agora, use Imprimir / Salvar PDF.', true);
+      Utils.toast(
+        'O compartilhamento por link entre dispositivos exige o Supabase conectado. Para enviar agora, use Imprimir / Salvar PDF.',
+        true,
+      );
       return;
     }
     const nome = tipo === 'auditoria' ? 'Auditoria 10S' : 'Vistoria';
@@ -390,7 +464,15 @@ const RelatoriosModule = {
   async _imprimir() {
     const imgs = [...document.querySelectorAll('.rpt img')];
     await Promise.race([
-      Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))),
+      Promise.all(
+        imgs.map((i) =>
+          i.complete
+            ? null
+            : new Promise((r) => {
+                i.onload = i.onerror = r;
+              }),
+        ),
+      ),
       new Promise((r) => setTimeout(r, 8000)),
     ]);
     document.body.classList.add('printing-report');

@@ -1,5 +1,4 @@
 /**
- * modules/auditoria/auditoria.js
  * Log de atividades (somente administrador): quem entrou, saiu, criou, editou
  * ou excluiu o quê e quando. Os registros de dados são gravados por trigger
  * no banco (database/sql/auth-auditoria.sql) e não podem ser alterados pelo app.
@@ -18,18 +17,51 @@ const TABELA_ROTULO = {
 };
 
 const CAMPO_ROTULO = {
-  data: 'Data', area_local: 'Área/Local', realizada_por: 'Realizada por', setor_processo: 'Setor/Processo',
-  observacao: 'Observação', status: 'Status', numero: 'Nº', responsavel: 'Responsável', prazo: 'Prazo',
-  criticidade: 'Criticidade', descricao: 'Descrição', impacto_risco: 'Impacto/Risco',
-  acao_corretiva: 'Ação corretiva', senso: 'Senso', nome_arquivo: 'Arquivo', acao_tratativa: 'Ação/Tratativa',
-  resultado_correcao: 'Resultado da correção', eficacia: 'Eficácia', data_retorno: 'Data do retorno',
-  nome: 'Nome', email: 'E-mail', role: 'Perfil', ativo: 'Situação',
-  area_numero: 'Área nº', area_descricao: 'Locais da área', auditores: 'Auditores', prefeito: 'Prefeito/Sub',
-  rodada: 'Auditoria nº', nc_aceitas: 'NCs aceitas', nota_comprometimento: 'Nota: comprometimento',
-  nota_lideranca: 'Nota: liderança', nota_sensos: 'Nota: sensos', nota_organizacao: 'Nota: organização',
-  nota_comunicacao: 'Nota: comunicação', pergunta: 'Pergunta', resposta: 'Resposta', pontos: 'Pontos', obs: 'Observação',
-  nao_conformidade: 'Não conformidade', acao: 'Ação', onde: 'Onde', prazo_previsto: 'Prazo previsto',
-  prazo_realizado: 'Prazo realizado', observacoes: 'Observações', invertida: 'Pergunta invertida',
+  data: 'Data',
+  area_local: 'Área/Local',
+  realizada_por: 'Realizada por',
+  setor_processo: 'Setor/Processo',
+  observacao: 'Observação',
+  status: 'Status',
+  numero: 'Nº',
+  responsavel: 'Responsável',
+  prazo: 'Prazo',
+  criticidade: 'Criticidade',
+  descricao: 'Descrição',
+  impacto_risco: 'Impacto/Risco',
+  acao_corretiva: 'Ação corretiva',
+  senso: 'Senso',
+  nome_arquivo: 'Arquivo',
+  acao_tratativa: 'Ação/Tratativa',
+  resultado_correcao: 'Resultado da correção',
+  eficacia: 'Eficácia',
+  data_retorno: 'Data do retorno',
+  nome: 'Nome',
+  email: 'E-mail',
+  role: 'Perfil',
+  ativo: 'Situação',
+  area_numero: 'Área nº',
+  area_descricao: 'Locais da área',
+  auditores: 'Auditores',
+  prefeito: 'Prefeito/Sub',
+  rodada: 'Auditoria nº',
+  nc_aceitas: 'NCs aceitas',
+  nota_comprometimento: 'Nota: comprometimento',
+  nota_lideranca: 'Nota: liderança',
+  nota_sensos: 'Nota: sensos',
+  nota_organizacao: 'Nota: organização',
+  nota_comunicacao: 'Nota: comunicação',
+  pergunta: 'Pergunta',
+  resposta: 'Resposta',
+  pontos: 'Pontos',
+  obs: 'Observação',
+  nao_conformidade: 'Não conformidade',
+  acao: 'Ação',
+  onde: 'Onde',
+  prazo_previsto: 'Prazo previsto',
+  prazo_realizado: 'Prazo realizado',
+  observacoes: 'Observações',
+  invertida: 'Pergunta invertida',
 };
 
 const CAMPOS_OCULTOS = ['id', 'vistoria_id', 'nc_id', 'auditoria_id', 'ordem', 'invertida'];
@@ -49,7 +81,9 @@ const AuditoriaModule = {
     let usuarios = [];
     try {
       usuarios = await Auth.listarUsuarios();
-    } catch (err) { /* segue sem a lista de usuários no filtro */ }
+    } catch (err) {
+      /* segue sem a lista de usuários no filtro */
+    }
     if (token !== this._token || Router.current.route !== 'auditoria') return;
 
     container.innerHTML = `
@@ -68,7 +102,9 @@ const AuditoriaModule = {
         </div>
         <div class="field"><label>Registro</label>
           <select id="au-tabela"><option value="">Todos</option>
-            ${Object.entries(TABELA_ROTULO).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}
+            ${Object.entries(TABELA_ROTULO)
+              .map(([k, v]) => `<option value="${k}">${v}</option>`)
+              .join('')}
           </select>
         </div>
         <div class="field"><label>De</label><input type="date" id="au-ini"></div>
@@ -91,7 +127,9 @@ const AuditoriaModule = {
       this._pagina = 0;
       this._carregar(false);
     };
-    ['au-user', 'au-acao', 'au-tabela', 'au-ini', 'au-fim'].forEach((id) => Utils.qs(id).addEventListener('change', aplicar));
+    ['au-user', 'au-acao', 'au-tabela', 'au-ini', 'au-fim'].forEach((id) =>
+      Utils.qs(id).addEventListener('change', aplicar),
+    );
     Utils.qs('au-busca').addEventListener('input', Utils.debounce(aplicar, 300));
     Utils.qs('au-limpar').addEventListener('click', () => {
       ['au-user', 'au-acao', 'au-tabela', 'au-ini', 'au-fim', 'au-busca'].forEach((id) => (Utils.qs(id).value = ''));
@@ -148,7 +186,7 @@ const AuditoriaModule = {
 
     const mostrados = Math.min((this._pagina + 1) * POR_PAGINA, this._total);
     const rodape = Utils.qs('au-rodape');
-    rodape.innerHTML = `<span>Mostrando ${mostrados} de ${this._total} registro(s)</span>
+    rodape.innerHTML = `<span>Mostrando ${mostrados} de ${this._total}</span>
       ${mostrados < this._total ? '<button class="btn btn-secondary btn-sm" id="au-mais">Carregar mais</button>' : ''}`;
     const mais = Utils.qs('au-mais');
     if (mais) {
@@ -208,8 +246,9 @@ const AuditoriaModule = {
     const rot = (k) => CAMPO_ROTULO[k] || k;
 
     if (r.acao === 'editou') {
-      const itens = Object.entries(det).map(([k, m]) =>
-        `<li><span class="au-campo">${Utils.escapeHtml(rot(k))}:</span> ${Utils.escapeHtml(this._valor(k, m.de))} <span class="au-seta">→</span> ${Utils.escapeHtml(this._valor(k, m.para))}</li>`
+      const itens = Object.entries(det).map(
+        ([k, m]) =>
+          `<li><span class="au-campo">${Utils.escapeHtml(rot(k))}:</span> ${Utils.escapeHtml(this._valor(k, m.de))} <span class="au-seta">→</span> ${Utils.escapeHtml(this._valor(k, m.para))}</li>`,
       );
       if (!itens.length) return '';
       if (itens.length === 1) return `<ul class="au-lista">${itens[0]}</ul>`;
@@ -219,7 +258,10 @@ const AuditoriaModule = {
     if (r.acao === 'criou' || r.acao === 'excluiu') {
       const itens = Object.entries(det)
         .filter(([k, v]) => !CAMPOS_OCULTOS.includes(k) && v !== null && v !== '')
-        .map(([k, v]) => `<li><span class="au-campo">${Utils.escapeHtml(rot(k))}:</span> ${Utils.escapeHtml(this._valor(k, v))}</li>`);
+        .map(
+          ([k, v]) =>
+            `<li><span class="au-campo">${Utils.escapeHtml(rot(k))}:</span> ${Utils.escapeHtml(this._valor(k, v))}</li>`,
+        );
       if (!itens.length) return '';
       return `<details><summary>Ver dados</summary><ul class="au-lista">${itens.join('')}</ul></details>`;
     }

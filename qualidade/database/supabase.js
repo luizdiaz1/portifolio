@@ -1,31 +1,36 @@
 /**
- * database/supabase.js
- * ---------------------------------------------------------
  * Ponto único de conexão com o Supabase. O Supabase é a ÚNICA
  * fonte de dados do sistema (nada é salvo em localStorage) —
  * DEMO: o cliente abaixo é simulado (demo/supabase-mock.js) e guarda os dados só no navegador.
  *
- * PARA CONFIGURAR:
- * 1. Crie um projeto gratuito em https://supabase.com (ou use um já existente).
- * 2. No SQL Editor do projeto, rode NESTA ORDEM:
+ * Para configurar:
+ * Crie um projeto gratuito em https://supabase.com (ou use um já existente).
+ * No SQL Editor do projeto, rode NESTA ORDEM:
  *      a) database/sql/schema.sql
  *      b) database/sql/realtime.sql
- * 3. Preencha SUPABASE_URL e SUPABASE_ANON_KEY abaixo com os
+ * Preencha SUPABASE_URL e SUPABASE_ANON_KEY abaixo com os
  *    valores de Project Settings > API.
  *
  * A partir daí: o app carrega os dados do Supabase ao abrir, toda
  * alteração feita por qualquer usuário é gravada no banco e
  * replicada nos outros navegadores abertos em tempo real (sem
  * precisar dar F5), via Supabase Realtime.
- * ---------------------------------------------------------
  */
 
 const SUPABASE_URL = 'https://demo.local'; // demonstração: sem servidor real
 const SUPABASE_ANON_KEY = 'demo';
 
 const SYNC_TABLES = [
-  'sensos', 'vistorias', 'nao_conformidades', 'nc_sensos', 'evidencias', 'acompanhamentos', 'retornos',
-  'auditorias_10s', 'auditoria_itens', 'auditoria_acoes',
+  'sensos',
+  'vistorias',
+  'nao_conformidades',
+  'nc_sensos',
+  'evidencias',
+  'acompanhamentos',
+  'retornos',
+  'auditorias_10s',
+  'auditoria_itens',
+  'auditoria_acoes',
 ];
 
 let supabaseClient = null;
@@ -43,13 +48,21 @@ const _configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.include
  */
 const LEMBRAR_KEY = 'q10s-manter-conectado';
 const SessaoStorage = (() => {
-  const seguro = (fn, padrao = null) => { try { return fn(); } catch (e) { return padrao; } };
+  const seguro = (fn, padrao = null) => {
+    try {
+      return fn();
+    } catch (e) {
+      return padrao;
+    }
+  };
   const lembrar = () => seguro(() => localStorage.getItem(LEMBRAR_KEY)) !== '0';
   return {
     lembrar,
     /** Estado inicial do checkbox: só vem marcado se o usuário escolheu isso antes. */
     marcado: () => seguro(() => localStorage.getItem(LEMBRAR_KEY)) === '1',
-    definirLembrar(valor) { seguro(() => localStorage.setItem(LEMBRAR_KEY, valor ? '1' : '0')); },
+    definirLembrar(valor) {
+      seguro(() => localStorage.setItem(LEMBRAR_KEY, valor ? '1' : '0'));
+    },
     getItem(key) {
       const local = seguro(() => localStorage.getItem(key));
       if (local !== null && lembrar()) return local;
@@ -81,11 +94,15 @@ if (_configured && window.supabase) {
 } else if (!_configured) {
   console.warn('[Qualidade10S] SUPABASE_URL/SUPABASE_ANON_KEY ainda não foram preenchidos em database/supabase.js.');
 } else if (!window.supabase) {
-  console.error('[Qualidade10S] SDK do Supabase não carregou (verifique a tag <script> do supabase-js no index.html / conexão com a internet).');
+  console.error(
+    '[Qualidade10S] SDK do Supabase não carregou (verifique a tag <script> do supabase-js no index.html / conexão com a internet).',
+  );
 }
 
-/** Cliente descartável, sem sessão salva. Usado só para cadastrar um usuário novo
- * (signUp) sem trocar a sessão do administrador que está logado. */
+/**
+ * Cliente descartável, sem sessão salva. Usado só para cadastrar um usuário novo
+ * (signUp) sem trocar a sessão do administrador que está logado.
+ */
 function criarClienteTemporario() {
   if (!_configured || !window.supabase) throw new Error('Supabase não configurado.');
   return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -119,7 +136,7 @@ async function salvarEvidenciaFoto(file, ncId) {
   }
 
   const safeName = String(file.name || 'foto').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const id = (window.Store && window.Store.uuid ? window.Store.uuid() : crypto.randomUUID());
+  const id = window.Store && window.Store.uuid ? window.Store.uuid() : crypto.randomUUID();
   const path = `${ncId}/${id}_${safeName}`;
 
   const { error: uploadError } = await supabaseClient.storage
@@ -148,11 +165,7 @@ async function salvarEvidenciaFoto(file, ncId) {
     nome_arquivo: file.name || safeName,
   };
 
-  const { data, error: dbError } = await supabaseClient
-    .from('evidencias')
-    .insert(row)
-    .select('*')
-    .single();
+  const { data, error: dbError } = await supabaseClient.from('evidencias').insert(row).select('*').single();
 
   if (dbError) {
     // Evita deixar arquivo órfão no Storage quando o registro do banco falhar.
@@ -188,14 +201,16 @@ async function deleteEvidenciaFoto(path) {
 /** Busca todas as linhas de todas as tabelas no Supabase e hidrata o cache em memória (Store). */
 async function pullAll() {
   if (!supabaseClient) return;
-  await Promise.all(SYNC_TABLES.map(async (table) => {
-    const { data, error } = await supabaseClient.from(table).select('*');
-    if (error) {
-      console.error(`[Qualidade10S] Falha ao carregar "${table}" do Supabase:`, error);
-      return;
-    }
-    Store.hydrate(table, data || []);
-  }));
+  await Promise.all(
+    SYNC_TABLES.map(async (table) => {
+      const { data, error } = await supabaseClient.from(table).select('*');
+      if (error) {
+        console.error(`[Qualidade10S] Falha ao carregar "${table}" do Supabase:`, error);
+        return;
+      }
+      Store.hydrate(table, data || []);
+    }),
+  );
 }
 
 /** Traduz o erro do Supabase para algo que dê pra agir em cima. */
@@ -221,8 +236,10 @@ function _avisarFalha(err) {
   }
 }
 
-/** Fila de gravações: uma de cada vez, NA ORDEM em que aconteceram. Sem isso, a NC
- * (filha) podia chegar ao banco antes da vistoria (pai) e ser recusada pela chave estrangeira. */
+/**
+ * Fila de gravações: uma de cada vez, NA ORDEM em que aconteceram. Sem isso, a NC
+ * (filha) podia chegar ao banco antes da vistoria (pai) e ser recusada pela chave estrangeira.
+ */
 let _fila = Promise.resolve();
 
 /** Aguarda as gravações otimistas que já estavam na fila. */
@@ -230,8 +247,10 @@ function flushPendingWrites() {
   return _fila;
 }
 
-/** Replica uma escrita (insert/update/delete) para o Supabase. A UI já reflete a
- * mudança localmente na hora; isso só grava no servidor, em ordem. */
+/**
+ * Replica uma escrita (insert/update/delete) para o Supabase. A UI já reflete a
+ * mudança localmente na hora; isso só grava no servidor, em ordem.
+ */
 function push(table, op, payload) {
   if (!supabaseClient) return Promise.resolve();
   _fila = _fila.then(async () => {
@@ -268,7 +287,7 @@ function _scheduleRerender(espera = 150) {
   _rerenderTimer = setTimeout(() => {
     // Router é declarado com `const` em app.js: não vira propriedade de `window`,
     // mas continua acessível aqui porque todos os <script> clássicos compartilham
-    // o mesmo escopo global — nesse ponto (evento chegando depois do DOMContentLoaded)
+    // o mesmo escopo global, nesse ponto (evento chegando depois do DOMContentLoaded)
     // ele já foi declarado.
     try {
       const { route, params } = Router.current;
@@ -279,9 +298,14 @@ function _scheduleRerender(espera = 150) {
       // gravação) disparava isso e apagava o que estava sendo preenchido.
       if (route === 'vistorias' && params && params.id === 'nova') return;
       // Se a pessoa está preenchendo um campo, espera ela terminar.
-      if (_campoEmEdicao()) { _scheduleRerender(1200); return; }
+      if (_campoEmEdicao()) {
+        _scheduleRerender(1200);
+        return;
+      }
       Router.resolve();
-    } catch (e) { /* Router ainda não definido; ignora este evento */ }
+    } catch (e) {
+      /* Router ainda não definido; ignora este evento */
+    }
   }, espera);
 }
 
@@ -311,18 +335,15 @@ function subscribeRealtime() {
   if (!supabaseClient) return;
   const channel = supabaseClient.channel('q10s-mudancas');
   SYNC_TABLES.forEach((table) => {
-    channel.on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table },
-      (payload) => {
-        const mudou = _mudouDeFato(table, payload.eventType, payload.new, payload.old);
-        Store.applyRemote(table, payload.eventType, payload.new, payload.old);
-        if (mudou) _scheduleRerender();
-      }
-    );
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, (payload) => {
+      const mudou = _mudouDeFato(table, payload.eventType, payload.new, payload.old);
+      Store.applyRemote(table, payload.eventType, payload.new, payload.old);
+      if (mudou) _scheduleRerender();
+    });
   });
   channel.subscribe((status) => {
-    if (status === 'SUBSCRIBED') console.info('[Qualidade10S] Tempo real ativo — mudanças de outros usuários chegam automaticamente.');
+    if (status === 'SUBSCRIBED')
+      console.info('[Qualidade10S] Tempo real ativo — mudanças de outros usuários chegam automaticamente.');
   });
   return channel;
 }

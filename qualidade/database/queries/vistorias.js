@@ -1,5 +1,4 @@
 /**
- * database/queries/vistorias.js
  * CRUD da tabela "vistorias". Lê/escreve no cache em memória (Store),
  * que é sempre hidratado a partir do Supabase e mantido em sincronia
  * (ver assets/js/store.js e database/supabase.js).
@@ -18,7 +17,7 @@ const VistoriasQuery = {
       rows = rows.filter((v) =>
         [v.area_local, v.setor_processo, v.realizada_por, v.observacao]
           .filter(Boolean)
-          .some((f) => f.toLowerCase().includes(b))
+          .some((f) => f.toLowerCase().includes(b)),
       );
     }
     return rows.sort((a, b) => (a.data < b.data ? 1 : -1));

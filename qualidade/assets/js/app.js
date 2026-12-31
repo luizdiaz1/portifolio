@@ -1,30 +1,29 @@
 /**
- * assets/js/app.js
  * Roteador simples baseado em hash + renderização de navegação lateral.
  * Cada módulo expõe `render(container, params)` e é chamado pelo router.
  */
 
 const NAV_ITEMS = [
-  { route: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
+  { route: 'dashboard', icon: 'layout-dashboard', label: 'Painel' },
   { route: 'vistorias', icon: 'clipboard-list', grupo: 'Vistorias', label: 'Vistorias' },
-  { route: 'nao-conformidades', icon: 'triangle-alert', label: 'Não Conformidades' },
+  { route: 'nao-conformidades', icon: 'triangle-alert', label: 'Não conformidades' },
   { route: 'acompanhamento', icon: 'target', label: 'Acompanhamento' },
   { route: 'evidencias', icon: 'image', label: 'Evidências' },
   { route: 'relatorios', icon: 'file-text', label: 'Relatórios' },
   { route: 'auditorias-10s', icon: 'list-checks', grupo: 'Programa 10S', label: 'Auditorias 10S' },
-  { route: 'alertas', icon: 'bell', label: 'Central de Alertas', badgeKey: 'total' },
+  { route: 'alertas', icon: 'bell', label: 'Alertas', badgeKey: 'total' },
   { route: 'usuarios', icon: 'users', grupo: 'Administração', label: 'Usuários', adminOnly: true },
   { route: 'auditoria', icon: 'history', label: 'Log de atividades', adminOnly: true },
 ];
 
 const TITLES = {
-  dashboard: ['Dashboard', 'Visão geral das vistorias e não conformidades'],
-  vistorias: ['Vistorias', 'Lista, filtros e acompanhamento das vistorias realizadas'],
-  'nao-conformidades': ['Não Conformidades', 'Todas as NCs cadastradas, independente da vistoria'],
+  dashboard: ['Painel', ''],
+  vistorias: ['Vistorias', 'Inspeções feitas em cada área'],
+  'nao-conformidades': ['Não conformidades', 'De todas as vistorias'],
   acompanhamento: ['Acompanhamento', 'Ações corretivas em andamento'],
   evidencias: ['Evidências', 'Fotos cadastradas em todas as vistorias'],
-  relatorios: ['Relatórios', 'Vistorias e auditorias 10S · visualização, impressão A4 e compartilhamento'],
-  alertas: ['Central de Alertas', 'Pontos que exigem atenção imediata'],
+  relatorios: ['Relatórios', 'Para ver, imprimir ou compartilhar'],
+  alertas: ['Alertas', 'Críticas em aberto e prazos vencidos'],
   usuarios: ['Usuários', 'Cadastro de usuários e perfis de acesso'],
   'auditorias-10s': ['Auditorias 10S', 'Checklist dos 10 sensos, plano de ação e nota do prefeito'],
   auditoria: ['Log de atividades', 'Registro de acessos e alterações feitas no sistema'],
@@ -58,7 +57,7 @@ const Router = {
       return;
     }
 
-    // Redesenho da MESMA tela (tempo real, salvar campo): mantém a posição de rolagem.
+    // Redesenho da mesma tela (tempo real, salvar campo): mantém a posição de rolagem.
     // Navegação para outra tela começa do topo, como antes.
     const mesmaTela = JSON.stringify(this.current) === JSON.stringify({ route, params });
     const rolagem = mesmaTela ? window.scrollY : 0;
@@ -104,17 +103,18 @@ const Router = {
   _updateNav(route) {
     const alertCount = AlertsEngine.gerar().length;
     const nav = Utils.qs('sidebar-nav');
-    nav.innerHTML = NAV_ITEMS.filter((item) => !item.adminOnly || Auth.ehAdmin()).map((item) => {
-      const active = route === item.route ? 'active' : '';
-      const badge =
-        item.badgeKey && alertCount > 0 ? `<span class="nav-badge">${alertCount}</span>` : '';
-      const grupo = item.grupo ? `<div class="nav-grupo">${item.grupo}</div>` : '';
-      return `${grupo}<div class="nav-item ${active}" data-route="${item.route}">
+    nav.innerHTML = NAV_ITEMS.filter((item) => !item.adminOnly || Auth.ehAdmin())
+      .map((item) => {
+        const active = route === item.route ? 'active' : '';
+        const badge = item.badgeKey && alertCount > 0 ? `<span class="nav-badge">${alertCount}</span>` : '';
+        const grupo = item.grupo ? `<div class="nav-grupo">${item.grupo}</div>` : '';
+        return `${grupo}<div class="nav-item ${active}" data-route="${item.route}">
         <span class="nav-icon">${icone(item.icon)}</span>
         <span>${item.label}</span>
         ${badge}
       </div>`;
-    }).join('');
+      })
+      .join('');
     nav.querySelectorAll('.nav-item').forEach((el) => {
       el.addEventListener('click', () => Router.navigate(el.dataset.route));
     });
@@ -124,15 +124,24 @@ const Router = {
     const base = TITLES[route] || ['Qualidade 10S', ''];
     let title = base[0];
     let sub = base[1];
-    if (route === 'vistorias' && params.id === 'nova') { title = 'Nova Vistoria'; sub = 'Cadastro completo em etapas'; }
-    if (route === 'vistorias' && params.id && params.id !== 'nova') { title = 'Detalhes da Vistoria'; sub = 'Edição e acompanhamento'; }
+    if (route === 'vistorias' && params.id === 'nova') {
+      title = 'Nova Vistoria';
+      sub = 'Cadastro completo em etapas';
+    }
+    if (route === 'vistorias' && params.id && params.id !== 'nova') {
+      title = 'Detalhes da Vistoria';
+      sub = 'Edição e acompanhamento';
+    }
     if (route === 'auditorias-10s' && params.id) {
       const a = Auditorias10SQuery.obter(params.id);
       title = a ? `${a.rodada}ª auditoria · Área ${a.area_numero ?? '?'}` : 'Auditoria 10S';
       sub = 'Checklist, plano de ação e nota do prefeito';
       if (params.extra === 'relatorio') sub = 'Relatório oficial · impressão A4 · salvar em PDF';
     }
-    if (route === 'relatorios' && params.id && !['vistorias', 'auditorias'].includes(params.id)) { title = 'Relatório de Vistoria'; sub = 'Visualização oficial · impressão A4 · compartilhamento'; }
+    if (route === 'relatorios' && params.id && !['vistorias', 'auditorias'].includes(params.id)) {
+      title = 'Relatório de Vistoria';
+      sub = 'Visualização oficial · impressão A4 · compartilhamento';
+    }
     Utils.qs('topbar-title').textContent = title;
     Utils.qs('topbar-sub').textContent = sub;
   },

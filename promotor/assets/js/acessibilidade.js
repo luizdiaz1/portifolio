@@ -1,25 +1,46 @@
-/* Acessibilidade das telas geradas por JavaScript.
-   As telas são montadas com innerHTML; este arquivo observa o DOM e completa:
-   1. rótulo ligado ao campo;  2. nome para botões só com ícone;
-   3. uso por teclado (Tab, Enter, Espaço) em linhas e itens clicáveis. */
+/*
+ * Acessibilidade das telas geradas por JavaScript.
+ * As telas são montadas com innerHTML; este arquivo observa o DOM e completa:
+ * 1. rótulo ligado ao campo;  2. nome para botões só com ícone;
+ * 3. uso por teclado (Tab, Enter, Espaço) em linhas e itens clicáveis.
+ */
 (function () {
   var CLICAVEIS = '[data-row-open]';
   var seq = 0;
-  function texto(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function texto(el) {
+    return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  }
 
   function rotular(campo) {
-    if (campo.type === 'hidden' || (campo.labels && campo.labels.length) || campo.getAttribute('aria-label') || campo.getAttribute('aria-labelledby')) return;
+    if (
+      campo.type === 'hidden' ||
+      (campo.labels && campo.labels.length) ||
+      campo.getAttribute('aria-label') ||
+      campo.getAttribute('aria-labelledby')
+    )
+      return;
     var grupo = campo.closest('.field, .form-group');
     var rotulo = grupo && grupo.querySelector('label');
-    if (rotulo && !rotulo.htmlFor && !rotulo.querySelector('input, select, textarea') && grupo.querySelectorAll('input, select, textarea').length === 1) {
-      if (!campo.id) campo.id = 'campo-' + (++seq);
+    if (
+      rotulo &&
+      !rotulo.htmlFor &&
+      !rotulo.querySelector('input, select, textarea') &&
+      grupo.querySelectorAll('input, select, textarea').length === 1
+    ) {
+      if (!campo.id) campo.id = 'campo-' + ++seq;
       rotulo.htmlFor = campo.id;
       return;
     }
     var celula = campo.closest('td');
     var titulo = celula && celula.closest('table').querySelectorAll('thead th')[celula.cellIndex];
     var opcao = campo.tagName === 'SELECT' && campo.options[0];
-    var nome = texto(rotulo) || texto(titulo) || campo.title || campo.placeholder || (opcao ? 'Filtro: ' + texto(opcao) : '') || (campo.type === 'date' ? 'Data' : '');
+    var nome =
+      texto(rotulo) ||
+      texto(titulo) ||
+      campo.title ||
+      campo.placeholder ||
+      (opcao ? 'Filtro: ' + texto(opcao) : '') ||
+      (campo.type === 'date' ? 'Data' : '');
     if (nome) campo.setAttribute('aria-label', nome.replace(/(\.\.\.|…)$/, ''));
   }
 
@@ -48,11 +69,15 @@
   function agendar() {
     if (agendado) return;
     agendado = true;
-    requestAnimationFrame(function () { agendado = false; completar(); });
+    requestAnimationFrame(function () {
+      agendado = false;
+      completar();
+    });
   }
   function iniciar() {
     completar();
     new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
 })();

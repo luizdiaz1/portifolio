@@ -1,42 +1,46 @@
 import { supabase } from './supabase.js';
 import { ehGestor } from './auth.js';
 
-const esc = (v) => String(v ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+const esc = (v) =>
+  String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 
 const nomesTabelas = {
-    servicos: 'Serviços',
-    agregados: 'Motoristas',
-    ciots: 'CIOTs',
-    ocorrencias: 'Ocorrências',
-    auditoria: 'Auditoria'
+  servicos: 'Serviços',
+  agregados: 'Motoristas',
+  ciots: 'CIOTs',
+  ocorrencias: 'Ocorrências',
+  auditoria: 'Auditoria',
 };
 
 const nomesOperacoes = {
-    INSERT: 'Criou',
-    UPDATE: 'Alterou',
-    DELETE: 'Excluiu',
-    ALTERAR_SENHA: 'Alterou a senha'
+  INSERT: 'Criou',
+  UPDATE: 'Alterou',
+  DELETE: 'Excluiu',
+  ALTERAR_SENHA: 'Alterou a senha',
 };
 
 function dataHora(v) {
-    return v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  return v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
 }
 
 function valorResumo(a) {
-    const dados = a.dados_novos || a.dados_anteriores || {};
-    return dados.codigo_servico || dados.numero_ciot || dados.nome || dados.tipo || a.registro_id || '-';
+  const dados = a.dados_novos || a.dados_anteriores || {};
+  return dados.codigo_servico || dados.numero_ciot || dados.nome || dados.tipo || a.registro_id || '-';
 }
 
 export async function renderizarAuditoria(containerId) {
-    const container = document.getElementById(containerId);
-    if (!ehGestor()) {
-        container.innerHTML = '<div class="content-panel text-danger">Acesso restrito a gestores.</div>';
-        return;
-    }
+  const container = document.getElementById(containerId);
+  if (!ehGestor()) {
+    container.innerHTML = '<div class="content-panel text-danger">Acesso restrito a gestores.</div>';
+    return;
+  }
 
-    container.innerHTML = `
+  container.innerHTML = `
         <div class="modulo-header">
             <div>
                 <span class="eyebrow">Controle</span>
@@ -75,41 +79,44 @@ export async function renderizarAuditoria(containerId) {
             </table>
         </div>`;
 
-    document.getElementById('btn-filtrar-auditoria').addEventListener('click', carregarAuditoria);
-    await carregarAuditoria();
+  document.getElementById('btn-filtrar-auditoria').addEventListener('click', carregarAuditoria);
+  await carregarAuditoria();
 }
 
 async function carregarAuditoria() {
-    const tbody = document.getElementById('tbody-auditoria');
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Carregando…</td></tr>';
+  const tbody = document.getElementById('tbody-auditoria');
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Carregando…</td></tr>';
 
-    const operacao = document.getElementById('auditoria_operacao').value;
-    const tabela = document.getElementById('auditoria_tabela').value;
+  const operacao = document.getElementById('auditoria_operacao').value;
+  const tabela = document.getElementById('auditoria_tabela').value;
 
-    let query = supabase.from('auditoria').select('*').order('created_at', { ascending: false }).limit(200);
-    if (operacao === 'ALTERAR_SENHA') {
-        query = query.eq('operacao', 'ALTERAR_SENHA');
-    } else if (operacao) {
-        query = query.eq('operacao', operacao);
-    }
-    if (tabela && tabela !== 'conta') query = query.eq('tabela', tabela);
-    if (tabela === 'conta') query = query.eq('tabela', 'profiles');
+  let query = supabase.from('auditoria').select('*').order('created_at', { ascending: false }).limit(200);
+  if (operacao === 'ALTERAR_SENHA') {
+    query = query.eq('operacao', 'ALTERAR_SENHA');
+  } else if (operacao) {
+    query = query.eq('operacao', operacao);
+  }
+  if (tabela && tabela !== 'conta') query = query.eq('tabela', tabela);
+  if (tabela === 'conta') query = query.eq('tabela', 'profiles');
 
-    const { data, error } = await query;
-    if (error) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-danger">Erro: ${esc(error.message)}</td></tr>`;
-        return;
-    }
-    if (!data?.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Nenhum registro de auditoria encontrado.</td></tr>';
-        return;
-    }
+  const { data, error } = await query;
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-danger">Erro: ${esc(error.message)}</td></tr>`;
+    return;
+  }
+  if (!data?.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="6" style="text-align:center;">Nenhum registro de auditoria encontrado.</td></tr>';
+    return;
+  }
 
-    tbody.innerHTML = data.map(a => {
-        const acao = nomesOperacoes[a.operacao] || a.operacao;
-        const classe = a.operacao === 'DELETE' ? 'badge-danger' : a.operacao === 'INSERT' ? 'badge-success' : 'badge-info';
-        const modulo = a.operacao === 'ALTERAR_SENHA' ? 'Conta' : (nomesTabelas[a.tabela] || a.tabela);
-        return `<tr>
+  tbody.innerHTML = data
+    .map((a) => {
+      const acao = nomesOperacoes[a.operacao] || a.operacao;
+      const classe =
+        a.operacao === 'DELETE' ? 'badge-danger' : a.operacao === 'INSERT' ? 'badge-success' : 'badge-info';
+      const modulo = a.operacao === 'ALTERAR_SENHA' ? 'Conta' : nomesTabelas[a.tabela] || a.tabela;
+      return `<tr>
             <td>${esc(dataHora(a.created_at))}</td>
             <td><strong>${esc(a.usuario_email || 'Usuário desconhecido')}</strong></td>
             <td><span class="badge ${classe}">${esc(acao)}</span></td>
@@ -117,5 +124,6 @@ async function carregarAuditoria() {
             <td>${esc(a.registro_id || '-')}</td>
             <td>${esc(a.descricao || valorResumo(a))}${valorResumo(a) !== '-' && a.descricao ? ` · ${esc(valorResumo(a))}` : ''}</td>
         </tr>`;
-    }).join('');
+    })
+    .join('');
 }

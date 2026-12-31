@@ -1,5 +1,4 @@
 /**
- * database/queries/auditorias10s.js
  * Acesso aos dados do módulo Auditorias 10S (via Store, como os demais módulos):
  *   auditorias_10s  -> a auditoria
  *   auditoria_itens -> perguntas do checklist (Sim/Não + pontos)
@@ -10,9 +9,7 @@ const T_ITEM = 'auditoria_itens';
 const T_ACAO = 'auditoria_acoes';
 
 const Auditorias10SQuery = {
-  // ---------------------------------------------------------
   // Auditoria
-  // ---------------------------------------------------------
   listar({ busca = '', status = '', rodada = '' } = {}) {
     const q = busca.trim().toLowerCase();
     return Store.select(T_AUD, (a) => {
@@ -23,7 +20,9 @@ const Auditorias10SQuery = {
         if (!texto.includes(q)) return false;
       }
       return true;
-    }).sort((x, y) => (y.data || '').localeCompare(x.data || '') || (y.created_at || '').localeCompare(x.created_at || ''));
+    }).sort(
+      (x, y) => (y.data || '').localeCompare(x.data || '') || (y.created_at || '').localeCompare(x.created_at || ''),
+    );
   },
 
   obter(id) {
@@ -76,12 +75,11 @@ const Auditorias10SQuery = {
     return Store.delete(T_AUD, id);
   },
 
-  // ---------------------------------------------------------
   // Checklist
-  // ---------------------------------------------------------
   itens(auditoriaId) {
-    return Store.select(T_ITEM, (i) => i.auditoria_id === auditoriaId)
-      .sort((a, b) => a.senso - b.senso || a.ordem - b.ordem);
+    return Store.select(T_ITEM, (i) => i.auditoria_id === auditoriaId).sort(
+      (a, b) => a.senso - b.senso || a.ordem - b.ordem,
+    );
   },
 
   atualizarItem(id, patch) {
@@ -95,12 +93,11 @@ const Auditorias10SQuery = {
     return bom ? 1 : 0;
   },
 
-  // ---------------------------------------------------------
   // Plano de ação
-  // ---------------------------------------------------------
   acoes(auditoriaId) {
-    return Store.select(T_ACAO, (a) => a.auditoria_id === auditoriaId)
-      .sort((a, b) => a.numero - b.numero || (a.created_at || '').localeCompare(b.created_at || ''));
+    return Store.select(T_ACAO, (a) => a.auditoria_id === auditoriaId).sort(
+      (a, b) => a.numero - b.numero || (a.created_at || '').localeCompare(b.created_at || ''),
+    );
   },
 
   proximoNumeroAcao(auditoriaId) {
@@ -140,9 +137,7 @@ const Auditorias10SQuery = {
     return ['Pendente', 'Em andamento'].includes(a.status);
   },
 
-  // ---------------------------------------------------------
   // Nota
-  // ---------------------------------------------------------
   calcular(id) {
     const auditoria = this.obter(id);
     if (!auditoria) return null;

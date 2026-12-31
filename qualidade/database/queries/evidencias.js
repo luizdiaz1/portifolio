@@ -1,12 +1,7 @@
-/**
- * database/queries/evidencias.js
- * CRUD de "evidencias" (fotos vinculadas a cada NC).
- */
+/** CRUD de "evidencias" (fotos vinculadas a cada NC). */
 const EvidenciasQuery = {
   listarPorNC(ncId) {
-    return Store.select('evidencias', (e) => e.nc_id === ncId).sort((a, b) =>
-      a.created_at.localeCompare(b.created_at)
-    );
+    return Store.select('evidencias', (e) => e.nc_id === ncId).sort((a, b) => a.created_at.localeCompare(b.created_at));
   },
 
   listarTodas() {

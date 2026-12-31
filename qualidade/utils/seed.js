@@ -1,5 +1,4 @@
 /**
- * utils/seed.js
  * Popula o sistema com dados de exemplo (baseados no relatório modelo
  * fornecido) na primeira execução, apenas para demonstrar o fluxo.
  * Pode ser limpo a qualquer momento em Configurações > Resetar dados.
@@ -38,8 +37,7 @@ const Seed = {
       responsavel: 'Carlos Souza',
       prazo: '2026-09-20',
       criticidade: 'Crítica',
-      descricao:
-        'Extintor de incêndio com acesso obstruído por pallets empilhados, dificultando uso emergencial.',
+      descricao: 'Extintor de incêndio com acesso obstruído por pallets empilhados, dificultando uso emergencial.',
       impacto_risco: 'Risco de segurança em caso de princípio de incêndio.',
       acao_corretiva: 'Reorganizar pallets e sinalizar área de acesso livre ao extintor.',
       sensos: ['Segurança', 'Organização'],

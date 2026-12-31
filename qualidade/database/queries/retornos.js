@@ -1,12 +1,7 @@
-/**
- * database/queries/retornos.js
- * CRUD de "retornos" (retorno / verificação de eficácia da ação).
- */
+/** CRUD de "retornos" (retorno / verificação de eficácia da ação). */
 const RetornosQuery = {
   listarPorNC(ncId) {
-    return Store.select('retornos', (r) => r.nc_id === ncId).sort((a, b) =>
-      b.created_at.localeCompare(a.created_at)
-    );
+    return Store.select('retornos', (r) => r.nc_id === ncId).sort((a, b) => b.created_at.localeCompare(a.created_at));
   },
 
   ultimoPorNC(ncId) {

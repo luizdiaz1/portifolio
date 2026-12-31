@@ -1,39 +1,38 @@
-/**
- * assets/js/auth.js
- * ---------------------------------------------------------
- * Login (Supabase Auth) + perfil de acesso do usuário logado.
- *
- * Perfis:
- *   - admin     : lê e altera tudo, gerencia usuários, vê a auditoria;
- *   - visitante : somente leitura (não cria, edita nem exclui).
- *
- * A regra REAL de acesso está no banco (RLS, ver
- * database/sql/auth-auditoria.sql). Aqui a tela apenas esconde /
- * desabilita o que o perfil não pode usar, para não induzir a erro.
- * ---------------------------------------------------------
+/*
+ * Login (Supabase Auth) e perfil de acesso: admin altera tudo, visitante só lê.
+ * A regra de acesso vale no banco (RLS); a tela só esconde o que o perfil não pode usar.
  */
 
 // Campos e botões de escrita que o visitante não pode usar. Esconder por CSS
 // (body.role-visitante, ver main.css) cobre os botões; os campos são
 // desabilitados aqui, a cada redesenho da tela.
 const CONTROLES_SOMENTE_LEITURA = [
-  '#d-data', '#d-area', '#d-por', '#d-setor', '#d-obs',
-  '[data-f]', '[data-senso-real]', '[data-status-real]', '[data-ret]',
-  '[data-set-status]', '[data-foto-real-input]',
-  '[data-w]', '[data-nota]', // controles de escrita do módulo Auditorias 10S
+  '#d-data',
+  '#d-area',
+  '#d-por',
+  '#d-setor',
+  '#d-obs',
+  '[data-f]',
+  '[data-senso-real]',
+  '[data-status-real]',
+  '[data-ret]',
+  '[data-set-status]',
+  '[data-foto-real-input]',
+  '[data-w]',
+  '[data-nota]', // controles de escrita do módulo Auditorias 10S
 ].join(',');
 
 /**
  * Modo de edição das telas de detalhe (vistoria e auditoria 10S).
- * As telas abrem TRAVADAS (só leitura); o administrador precisa clicar em
+ * As telas abrem travadas (só leitura); o administrador precisa clicar em
  * "Editar" para alterar qualquer coisa. Ao sair da tela, volta a travar.
  * Visitante nunca edita (continua valendo a regra de perfil abaixo).
  */
 const Edicao = {
   aplicavel: false, // a tela atual é um detalhe que tem modo de edição
-  ativo: false,     // o botão "Editar" foi acionado nesta tela
-  chave: null,      // identifica a tela (ex.: "vistorias/<id>"); abas da mesma auditoria compartilham a chave
-  _pendente: null,  // chave que deve abrir já em modo edição (botão "Editar" das listas, auditoria recém-criada)
+  ativo: false, // o botão "Editar" foi acionado nesta tela
+  chave: null, // identifica a tela (ex.: "vistorias/<id>"); abas da mesma auditoria compartilham a chave
+  _pendente: null, // chave que deve abrir já em modo edição (botão "Editar" das listas, auditoria recém-criada)
 
   chaveDe(route, params) {
     if (route === 'vistorias' && params.id && params.id !== 'nova') return 'vistorias/' + params.id;
@@ -78,7 +77,11 @@ const Edicao = {
     if (this.travado()) {
       Auth._forcarSomenteLeitura();
     } else if (Auth.podeEscrever()) {
-      Utils.qs('view-root').querySelectorAll(CONTROLES_SOMENTE_LEITURA).forEach((el) => { el.disabled = false; });
+      Utils.qs('view-root')
+        .querySelectorAll(CONTROLES_SOMENTE_LEITURA)
+        .forEach((el) => {
+          el.disabled = false;
+        });
     }
     this._pintarBarra();
   },
@@ -138,9 +141,7 @@ const Auth = {
     return ROTULO_PERFIL[role] || role;
   },
 
-  // ---------------------------------------------------------
   // Sessão / perfil
-  // ---------------------------------------------------------
   async _carregarPerfil() {
     const { data: sess } = await this.client.auth.getSession();
     const uid = sess && sess.session && sess.session.user && sess.session.user.id;
@@ -168,13 +169,17 @@ const Auth = {
     } catch (err) {
       console.error('[Qualidade10S] Falha ao restaurar a sessão:', err);
       this._aviso = 'Não foi possível verificar seu acesso. Entre novamente.';
-      try { await this.client.auth.signOut(); } catch (e) { /* ignora */ }
+      try {
+        await this.client.auth.signOut();
+      } catch (e) {
+        /* ignora */
+      }
       return null;
     }
   },
 
   async entrar(email, senha, manterConectado = false) {
-    // Define onde o SDK guardará os tokens ANTES de criar a sessão.
+    // Define onde o SDK guardará os tokens antes de criar a sessão.
     if (window.SessaoStorage) window.SessaoStorage.definirLembrar(manterConectado);
     const { error } = await this.client.auth.signInWithPassword({ email, password: senha });
     if (error) {
@@ -194,9 +199,11 @@ const Auth = {
     }
     if (!perfil || !perfil.ativo) {
       await this.client.auth.signOut();
-      throw new Error(perfil
-        ? 'Seu acesso está desativado. Fale com um administrador.'
-        : 'Seu usuário ainda não foi liberado. Fale com um administrador.');
+      throw new Error(
+        perfil
+          ? 'Seu acesso está desativado. Fale com um administrador.'
+          : 'Seu usuário ainda não foi liberado. Fale com um administrador.',
+      );
     }
     this.perfil = perfil;
     this._registrarEvento('login');
@@ -204,8 +211,16 @@ const Auth = {
   },
 
   async sair() {
-    try { await this._registrarEvento('logout'); } catch (e) { /* segue o logout */ }
-    try { await this.client.auth.signOut(); } catch (e) { /* ignora */ }
+    try {
+      await this._registrarEvento('logout');
+    } catch (e) {
+      /* segue o logout */
+    }
+    try {
+      await this.client.auth.signOut();
+    } catch (e) {
+      /* ignora */
+    }
     // Recarrega: zera o cache em memória e o realtime, e cai na tela de login.
     window.location.hash = '';
     window.location.reload();
@@ -216,9 +231,7 @@ const Auth = {
     if (error) console.warn('[Qualidade10S] Não foi possível registrar o evento na auditoria:', error.message);
   },
 
-  // ---------------------------------------------------------
   // Tela de login
-  // ---------------------------------------------------------
   mostrarLogin(aoEntrar) {
     Utils.qs('app-shell').classList.add('hidden');
     const tela = Utils.qs('login-screen');
@@ -240,7 +253,7 @@ const Auth = {
         await this.entrar(
           Utils.qs('login-email').value.trim(),
           Utils.qs('login-senha').value,
-          Utils.qs('login-lembrar').checked
+          Utils.qs('login-lembrar').checked,
         );
         tela.classList.add('hidden');
         await aoEntrar();
@@ -254,9 +267,7 @@ const Auth = {
     Utils.qs('login-email').focus();
   },
 
-  // ---------------------------------------------------------
   // Perfil aplicado na interface
-  // ---------------------------------------------------------
   aplicarPerfil() {
     const p = this.perfil;
     document.body.classList.toggle('role-admin', this.ehAdmin());
@@ -284,9 +295,11 @@ const Auth = {
 
   _forcarSomenteLeitura() {
     if (this.podeEscrever() && !Edicao.travado()) return;
-    Utils.qs('view-root').querySelectorAll(CONTROLES_SOMENTE_LEITURA).forEach((el) => {
-      if (!el.disabled) el.disabled = true;
-    });
+    Utils.qs('view-root')
+      .querySelectorAll(CONTROLES_SOMENTE_LEITURA)
+      .forEach((el) => {
+        if (!el.disabled) el.disabled = true;
+      });
   },
 
   /** Se um administrador mudar o perfil (ou desativar) de quem está logado, vale na hora. */
@@ -315,14 +328,12 @@ const Auth = {
           } catch (err) {
             console.error('[Qualidade10S] Falha ao atualizar o perfil em tempo real:', err);
           }
-        }
+        },
       )
       .subscribe();
   },
 
-  // ---------------------------------------------------------
   // Administração de usuários (somente admin)
-  // ---------------------------------------------------------
   async listarUsuarios() {
     const { data, error } = await this.client.from('profiles').select('*').order('nome');
     if (error) throw error;

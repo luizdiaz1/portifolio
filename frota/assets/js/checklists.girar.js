@@ -1,24 +1,37 @@
-/* FROTA EXEMPLO — Checklists: player com botão GIRAR
-   Complemento independente: NÃO altera o checklists.module.js. Quando o modal do checklist abre o vídeo
-   (<video controls> dentro de #ckModal), este arquivo troca o player nativo por um player com:
-   ⟳ Girar (+90° a cada clique, tecla R) • play/pausa • barra de posição • velocidade • tela cheia.
-   Carregue DEPOIS do checklists.module.js. A última rotação usada fica lembrada neste navegador. */
-(function(){
+/*
+ * FROTA EXEMPLO: Checklists: player com botão GIRAR
+ * Complemento independente: não altera o checklists.module.js. Quando o modal do checklist abre o vídeo
+ * (<video controls> dentro de #ckModal), este arquivo troca o player nativo por um player com:
+ * ⟳ Girar (+90° a cada clique, tecla R) • play/pausa • barra de posição • velocidade • tela cheia.
+ * Carregue depois do checklists.module.js. A última rotação usada fica lembrada neste navegador.
+ */
+(function () {
   'use strict';
   const ROT_KEY = 'ck_video_rot';
-  const $ = (s, r=document) => r.querySelector(s);
-  const p2 = n => String(n).padStart(2,'0');
-  const dur = s => { s = Number(s)||0; return p2(Math.floor(s/60))+':'+p2(s%60); };
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const p2 = (n) => String(n).padStart(2, '0');
+  const dur = (s) => {
+    s = Number(s) || 0;
+    return p2(Math.floor(s / 60)) + ':' + p2(s % 60);
+  };
+  const esc = (v) =>
+    String(v ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c],
+    );
 
-  let ROT = 0;                                   // graus: 0 / 90 / 180 / 270
-  try{ ROT = Number(localStorage.getItem(ROT_KEY)) || 0; }catch(e){}
-  ROT = ((ROT % 360) + 360) % 360; if(ROT % 90) ROT = 0;
-  let rotateNow = null;                          // atalho de teclado (R) aponta para o player aberto
+  let ROT = 0; // graus: 0 / 90 / 180 / 270
+  try {
+    ROT = Number(localStorage.getItem(ROT_KEY)) || 0;
+  } catch (e) {}
+  ROT = ((ROT % 360) + 360) % 360;
+  if (ROT % 90) ROT = 0;
+  let rotateNow = null; // atalho de teclado (R) aponta para o player aberto
 
-  function injectCss(){
-    if($('#ckPlayerCss')) return;
-    const s = document.createElement('style'); s.id = 'ckPlayerCss';
+  function injectCss() {
+    if ($('#ckPlayerCss')) return;
+    const s = document.createElement('style');
+    s.id = 'ckPlayerCss';
     s.textContent = `
       #ckModal .modal-body > *{grid-column:1/-1}
       .ck-stage{position:relative;width:100%;height:min(62vh,560px);background:#000;border-radius:6px;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -34,7 +47,7 @@
     document.head.appendChild(s);
   }
 
-  function playerHtml(url){
+  function playerHtml(url) {
     return `<div class="ck-stage" id="ckStage">
       <video playsinline preload="metadata" src="${esc(url)}"></video>
       <div class="ck-bar">
@@ -47,82 +60,137 @@
       </div></div>`;
   }
 
-  /* duração registrada no checklist (card "Duração" do modal): vídeos WebM gravados no celular
-     podem não trazer a duração dentro do arquivo */
-  function durationFromModal(){
-    for(const c of document.querySelectorAll('#ckModal .stat-card')){
-      const sp = c.querySelector('span'), st = c.querySelector('strong');
-      if(sp && st && /dura/i.test(sp.textContent)){
-        const m = st.textContent.match(/(\d+):(\d+)/); if(m) return (+m[1]) * 60 + (+m[2]);
+  /*
+   * duração registrada no checklist (card "Duração" do modal): vídeos WebM gravados no celular
+   * podem não trazer a duração dentro do arquivo
+   */
+  function durationFromModal() {
+    for (const c of document.querySelectorAll('#ckModal .stat-card')) {
+      const sp = c.querySelector('span'),
+        st = c.querySelector('strong');
+      if (sp && st && /dura/i.test(sp.textContent)) {
+        const m = st.textContent.match(/(\d+):(\d+)/);
+        if (m) return +m[1] * 60 + +m[2];
       }
     }
     return 0;
   }
 
-  function setupPlayer(box, fallbackSecs){
-    const stage = $('.ck-stage', box), v = $('video', stage);
-    const bPlay = $('.ck-play', stage), seek = $('.ck-seek', stage), tm = $('.ck-time', stage);
-    const bSpeed = $('.ck-speed', stage), bRot = $('.ck-rot', stage), bFs = $('.ck-fs', stage);
+  function setupPlayer(box, fallbackSecs) {
+    const stage = $('.ck-stage', box),
+      v = $('video', stage);
+    const bPlay = $('.ck-play', stage),
+      seek = $('.ck-seek', stage),
+      tm = $('.ck-time', stage);
+    const bSpeed = $('.ck-speed', stage),
+      bRot = $('.ck-rot', stage),
+      bFs = $('.ck-fs', stage);
     let seeking = false;
-    const total = () => (isFinite(v.duration) && v.duration > 0) ? v.duration : fallbackSecs;
+    const total = () => (isFinite(v.duration) && v.duration > 0 ? v.duration : fallbackSecs);
 
-    function layout(){                            // com 90°/270° a largura e a altura do vídeo se trocam para caber no quadro
-      const w = stage.clientWidth, h = stage.clientHeight, swap = ROT % 180 !== 0;
-      v.style.width  = (swap ? h : w) + 'px';
+    function layout() {
+      // com 90°/270° a largura e a altura do vídeo se trocam para caber no quadro
+      const w = stage.clientWidth,
+        h = stage.clientHeight,
+        swap = ROT % 180 !== 0;
+      v.style.width = (swap ? h : w) + 'px';
       v.style.height = (swap ? w : h) + 'px';
       v.style.transform = 'translate(-50%,-50%) rotate(' + ROT + 'deg)';
     }
-    function paintTime(){
-      const t = total(), c = v.currentTime || 0;
+    function paintTime() {
+      const t = total(),
+        c = v.currentTime || 0;
       tm.textContent = dur(Math.floor(c)) + ' / ' + dur(Math.floor(t));
-      if(!seeking) seek.value = t ? Math.min(1000, Math.round(c / t * 1000)) : 0;
+      if (!seeking) seek.value = t ? Math.min(1000, Math.round((c / t) * 1000)) : 0;
     }
-    function rotate(){
-      ROT = (ROT + 90) % 360; layout();
-      try{ localStorage.setItem(ROT_KEY, String(ROT)); }catch(e){}
+    function rotate() {
+      ROT = (ROT + 90) % 360;
+      layout();
+      try {
+        localStorage.setItem(ROT_KEY, String(ROT));
+      } catch (e) {}
     }
-    function toggle(){ v.paused ? v.play().catch(() => {}) : v.pause(); }
+    function toggle() {
+      v.paused ? v.play().catch(() => {}) : v.pause();
+    }
 
     bPlay.addEventListener('click', toggle);
     v.addEventListener('click', toggle);
-    v.addEventListener('play',  () => { bPlay.innerHTML = icone('pause'); });
-    v.addEventListener('pause', () => { bPlay.innerHTML = icone('play'); });
-    v.addEventListener('ended', () => { bPlay.innerHTML = icone('play'); });
+    v.addEventListener('play', () => {
+      bPlay.innerHTML = icone('pause');
+    });
+    v.addEventListener('pause', () => {
+      bPlay.innerHTML = icone('play');
+    });
+    v.addEventListener('ended', () => {
+      bPlay.innerHTML = icone('play');
+    });
     v.addEventListener('timeupdate', paintTime);
-    v.addEventListener('loadedmetadata', () => { paintTime(); layout(); });
-    seek.addEventListener('input', () => { seeking = true; const t = total(); if(t) v.currentTime = seek.value / 1000 * t; paintTime(); });
-    seek.addEventListener('change', () => { seeking = false; });
-    const speeds = [1, 0.5, 2]; let si = 0;
-    bSpeed.addEventListener('click', () => { si = (si + 1) % speeds.length; v.playbackRate = speeds[si]; bSpeed.textContent = speeds[si] + '×'; });
+    v.addEventListener('loadedmetadata', () => {
+      paintTime();
+      layout();
+    });
+    seek.addEventListener('input', () => {
+      seeking = true;
+      const t = total();
+      if (t) v.currentTime = (seek.value / 1000) * t;
+      paintTime();
+    });
+    seek.addEventListener('change', () => {
+      seeking = false;
+    });
+    const speeds = [1, 0.5, 2];
+    let si = 0;
+    bSpeed.addEventListener('click', () => {
+      si = (si + 1) % speeds.length;
+      v.playbackRate = speeds[si];
+      bSpeed.textContent = speeds[si] + '×';
+    });
     bRot.addEventListener('click', rotate);
     rotateNow = rotate;
 
     const reqFs = stage.requestFullscreen || stage.webkitRequestFullscreen;
-    if(!reqFs) bFs.style.display = 'none';        // ex.: iPhone não permite tela cheia de um elemento
-    else bFs.addEventListener('click', () => {
-      if(document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      else reqFs.call(stage);
-    });
+    if (!reqFs)
+      bFs.style.display = 'none'; // ex.: iPhone não permite tela cheia de um elemento
+    else
+      bFs.addEventListener('click', () => {
+        if (document.fullscreenElement || document.webkitFullscreenElement)
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else reqFs.call(stage);
+      });
 
-    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(layout).observe(stage);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(layout).observe(stage);
     window.addEventListener('resize', layout);
-    layout(); paintTime();
+    layout();
+    paintTime();
   }
 
-  function upgrade(){
-    const v = $('#ckModal video[controls]'); if(!v) return;
-    const src = v.getAttribute('src') || v.currentSrc; if(!src) return;
-    const box = v.parentElement; if(!box) return;
+  function upgrade() {
+    const v = $('#ckModal video[controls]');
+    if (!v) return;
+    const src = v.getAttribute('src') || v.currentSrc;
+    if (!src) return;
+    const box = v.parentElement;
+    if (!box) return;
     injectCss();
-    box.innerHTML = playerHtml(src);              // remove o player nativo (que não gira)
+    box.innerHTML = playerHtml(src); // remove o player nativo (que não gira)
     setupPlayer(box, durationFromModal());
   }
 
-  new MutationObserver(upgrade).observe(document.body, {childList:true, subtree:true});
+  new MutationObserver(upgrade).observe(document.body, { childList: true, subtree: true });
 
-  document.addEventListener('keydown', e => {
+  document.addEventListener('keydown', (e) => {
     const t = e.target || {};
     const typing = /^(TEXTAREA|SELECT)$/.test(t.tagName || '') || (t.tagName === 'INPUT' && t.type !== 'range');
-    if((e.key === 'r' || e.key === 'R') && rotateNow && $('#ckModal') && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) rotateNow();
+    if (
+      (e.key === 'r' || e.key === 'R') &&
+      rotateNow &&
+      $('#ckModal') &&
+      !typing &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey
+    )
+      rotateNow();
   });
 })();

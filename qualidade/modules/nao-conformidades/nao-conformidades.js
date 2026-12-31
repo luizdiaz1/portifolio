@@ -38,7 +38,9 @@ const NCModule = {
       this._pintar(NCQuery.listarTodas(filtros));
     };
 
-    ['nf-crit', 'nf-status', 'nf-setor', 'nf-prazo-ini', 'nf-prazo-fim'].forEach((id) => Utils.qs(id).addEventListener('change', aplicar));
+    ['nf-crit', 'nf-status', 'nf-setor', 'nf-prazo-ini', 'nf-prazo-fim'].forEach((id) =>
+      Utils.qs(id).addEventListener('change', aplicar),
+    );
     Utils.qs('nf-resp').addEventListener('input', Utils.debounce(aplicar, 200));
     Utils.qs('nf-limpar').addEventListener('click', () => {
       ['nf-crit', 'nf-status', 'nf-setor', 'nf-prazo-ini', 'nf-prazo-fim'].forEach((id) => (Utils.qs(id).value = ''));
@@ -74,7 +76,9 @@ const NCModule = {
       <thead><tr><th>NC</th><th>Área/Local</th><th>Vistoria</th><th>Responsável</th><th>Prazo</th><th>Criticidade</th><th>Status</th><th></th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
-    el.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)));
+    el.querySelectorAll('[data-abrir]').forEach((b) =>
+      b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)),
+    );
   },
 };
 

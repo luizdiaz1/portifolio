@@ -5,5 +5,5 @@ window.FROTA_CONFIG = {
   enableRealtime: false,
   enableAutoRefresh: false,
   pageSize: 5000,
-  chamadosBaseUrl: ''
+  chamadosBaseUrl: '',
 };

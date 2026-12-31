@@ -1,5 +1,4 @@
 /**
- * modules/evidencias/evidencias.js
  * Galeria de todas as evidências fotográficas cadastradas no sistema,
  * com contexto (vistoria / NC / área / data) e visualizador ampliado.
  */
@@ -16,22 +15,25 @@ const EvidenciasModule = {
       <div class="filter-bar">
         <div class="field search"><label>Buscar por área</label><input type="search" id="ev-busca" placeholder="Ex: Expedição"></div>
       </div>
-      <div class="foto-grid" id="ev-grid" style="grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));"></div>
+      <div class="foto-grid" id="ev-grid"></div>
     `;
 
     const pintar = (lista) => {
       Utils.qs('ev-grid').innerHTML = lista
         .map(
           (e, i) => `
-          <div class="foto-thumb" style="aspect-ratio:4/3" data-idx="${i}">
-            <img src="${e.foto_url}">
-          </div>`
+          <figure class="ev-item">
+            <div class="foto-thumb" data-idx="${i}"><img src="${e.foto_url}" alt="Evidência em ${Utils.escapeHtml(e.nc_area || 'setor não informado')}" loading="lazy"></div>
+            <figcaption>${Utils.escapeHtml(e.nc_area || 'Setor não informado')}<small>${e.vistoria_data !== '-' ? Utils.formatarData(e.vistoria_data) : 'Sem data'}, NC ${String(e.nc_numero).padStart(2, '0')}</small></figcaption>
+          </figure>`,
         )
         .join('');
 
-      Utils.qs('ev-grid').querySelectorAll('.foto-thumb').forEach((el) => {
-        el.addEventListener('click', () => Lightbox.open(lista, parseInt(el.dataset.idx, 10)));
-      });
+      Utils.qs('ev-grid')
+        .querySelectorAll('.foto-thumb')
+        .forEach((el) => {
+          el.addEventListener('click', () => Lightbox.open(lista, parseInt(el.dataset.idx, 10)));
+        });
     };
 
     pintar(evidencias);
@@ -41,7 +43,7 @@ const EvidenciasModule = {
       Utils.debounce((e) => {
         const termo = e.target.value.toLowerCase();
         pintar(evidencias.filter((ev) => (ev.nc_area || '').toLowerCase().includes(termo)));
-      }, 200)
+      }, 200),
     );
 
     // Legenda com contexto (vistoria/NC/área/data) abaixo da galeria
@@ -60,13 +62,15 @@ const EvidenciasModule = {
               <td>${Utils.escapeHtml(e.nc_area)}</td>
               <td>${Utils.formatarDataHora(e.created_at)}</td>
               <td>${e.vistoria_id ? `<button class="btn btn-ghost btn-sm" data-abrir="${e.vistoria_id}">Abrir vistoria</button>` : ''}</td>
-            </tr>`
+            </tr>`,
             )
             .join('')}
         </tbody>
       </table></div>`;
     container.appendChild(legenda);
-    legenda.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)));
+    legenda
+      .querySelectorAll('[data-abrir]')
+      .forEach((b) => b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)));
   },
 };
 

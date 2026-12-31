@@ -1,23 +1,8 @@
-/**
- * assets/js/store.js
- * ---------------------------------------------------------
- * Cache local EM MEMÓRIA (nada é salvo no navegador/localStorage).
- * Fonte de dados real é sempre o Supabase:
- *   - ao abrir o app, database/supabase.js -> pullAll() busca tudo
- *     do Supabase e chama Store.hydrate(table, rows) para preencher
- *     este cache;
- *   - toda escrita (insert/update/delete) atualiza este cache
- *     imediatamente (tela responde na hora) E é replicada ao
- *     Supabase em segundo plano (database/supabase.js -> push);
- *   - mudanças feitas por outros usuários chegam via Supabase
- *     Realtime e são aplicadas aqui por Store.applyRemote(...).
- *
- * Dar F5 sempre recarrega os dados de novo a partir do Supabase —
- * não existe persistência local. Os módulos e a camada
- * database/queries/*.js continuam lendo/escrevendo em Store de
- * forma síncrona, exatamente como liam antes; só a origem dos
- * dados mudou.
- * ---------------------------------------------------------
+/*
+ * Cache em memória; a fonte dos dados é o Supabase.
+ * - pullAll() preenche com Store.hydrate() ao abrir o app;
+ * - toda escrita atualiza o cache na hora e vai para o Supabase em segundo plano;
+ * - mudanças de outros usuários chegam pelo Realtime, em Store.applyRemote().
  */
 
 const TABLES = [
@@ -34,7 +19,9 @@ const TABLES = [
 ];
 
 const _data = {};
-TABLES.forEach((t) => { _data[t] = []; });
+TABLES.forEach((t) => {
+  _data[t] = [];
+});
 
 function _uuid() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -108,9 +95,11 @@ const Store = {
     return _data[table].length !== before;
   },
 
-  /** Remove todas as linhas relacionadas a um filtro (cascade manual em memória).
+  /**
+   * Remove todas as linhas relacionadas a um filtro (cascade manual em memória).
    * Não replica ao Supabase: lá o cascade já acontece via FK "on delete cascade",
-   * e o evento realtime de DELETE dessas linhas filhas volta sozinho. */
+   * e o evento realtime de DELETE dessas linhas filhas volta sozinho.
+   */
   deleteWhere(table, filterFn) {
     const rows = _data[table];
     const before = rows.length;
@@ -118,8 +107,10 @@ const Store = {
     return before - _data[table].length;
   },
 
-  /** Substitui o conteúdo em memória de uma tabela (usado ao hidratar a partir
-   * do Supabase). Não dispara sync de volta. */
+  /**
+   * Substitui o conteúdo em memória de uma tabela (usado ao hidratar a partir
+   * do Supabase). Não dispara sync de volta.
+   */
   hydrate(table, rows) {
     _data[table] = rows || [];
   },

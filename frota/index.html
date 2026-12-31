@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gestão de Frota | Demonstração</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%231f4fa3'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate(4.2 4.2) scale(.65)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%231b1d1c'/%3E%3Cg fill='none' stroke='%23ffc20e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate(4.2 4.2) scale(.65)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/app.css" />
   <link rel="stylesheet" href="assets/css/relatorios-visual.css" />
   <link rel="stylesheet" href="assets/css/design-foundation.css" />
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="assets/css/autocomplete.css?v=2" />
   <link rel="stylesheet" href="assets/css/dia-semana.css?v=2" />
   <link rel="stylesheet" href="assets/css/tema.css" media="screen" />
+  <link rel="stylesheet" href="assets/css/painel.css" media="screen" />
   <script type="importmap">
   {
     "imports": {
@@ -53,46 +54,43 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
         </div>
         <div class="brand-text">
-          <h1>Frota</h1>
-          <small>Gestão de veículos e custos</small>
+          <strong class="brand-nome">Frota</strong>
+          <small>Gestão da frota</small>
         </div>
       </div>
-      <button class="collapse-btn" id="collapseBtn" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg><span>Recolher menu</span></button>
-      <div class="nav-title">Módulos</div>
+      <button class="menu-btn" id="menuBtn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+      <button class="busca-btn" id="buscaBtn" type="button" aria-label="Buscar placa, motorista ou tela"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
       <nav class="nav" id="nav" aria-label="Módulos do sistema"></nav>
-      <div class="sidebar-footer">
-        <button class="btn ghost full" id="logoutBtn" type="button">Sair</button>
+      <div class="user-chip-wrap" id="userChipWrap">
+        <button class="user-chip" id="userChipBtn" type="button" aria-label="Minha conta">
+          <span class="user-chip-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span>
+          <span class="user-chip-name" id="userChipName">—</span>
+        </button>
+        <div class="user-chip-menu" id="userChipMenu">
+          <div class="user-chip-row"><span>Perfil</span><b id="userChipPerfil">—</b></div>
+          <div class="user-chip-row"><span>Último acesso</span><b id="userChipUltimo">—</b></div>
+          <button class="user-chip-action admin-only" id="userChipPassBtn" type="button">Alterar senha</button>
+          <button class="user-chip-action" id="userChipLogoutBtn" type="button">Sair do sistema</button>
+        </div>
       </div>
+      <div class="trilha"></div>
     </aside>
 
     <main class="main">
       <header class="topbar">
         <div class="topbar-title">
-          <h2 id="pageTitle">Dashboard</h2>
-          <p id="pageSubtitle">Resumo geral da frota e dos controles operacionais</p>
+          <h1 id="pageTitle">Painel</h1>
+          <p id="pageSubtitle"></p>
         </div>
         <div class="topbar-actions" id="topbarActions"></div>
-        <div class="user-chip-wrap" id="userChipWrap">
-          <button class="user-chip" id="userChipBtn" type="button" aria-label="Minha conta">
-            <span class="user-chip-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg></span>
-            <span class="user-chip-name" id="userChipName">—</span>
-          </button>
-          <div class="user-chip-menu" id="userChipMenu">
-            <div class="user-chip-row"><span>Perfil</span><b id="userChipPerfil">—</b></div>
-            <div class="user-chip-row"><span>Último acesso</span><b id="userChipUltimo">—</b></div>
-            <button class="user-chip-action admin-only" id="userChipPassBtn" type="button">Alterar senha</button>
-            <button class="user-chip-action" id="userChipLogoutBtn" type="button">Sair do sistema</button>
-          </div>
-        </div>
       </header>
 
+      <section class="page" id="pageRoot"></section>
       <section class="stable-status" id="statusBar">
         <span id="connectionDot" class="dot"></span>
         <span id="statusText">Pronto.</span>
         <span id="lastLoad"></span>
       </section>
-
-      <section class="page" id="pageRoot"></section>
     </main>
   </div>
 
@@ -148,7 +146,12 @@
       <div class="modal-foot" id="sysModalFoot"></div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+  <dialog class="busca" id="buscaRapida" aria-label="Busca rápida">
+    <input id="buscaCampo" type="search" placeholder="Placa, motorista, multa ou tela" role="combobox" aria-expanded="true" aria-controls="buscaLista" aria-autocomplete="list" aria-label="Buscar" autocomplete="off" />
+    <div id="buscaLista" role="listbox" aria-label="Resultados"></div>
+  </dialog>
+  <div class="dica" id="dica" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status"></div>
   <div class="save-error-banner" id="saveErrorBanner" hidden>
     <span class="save-error-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
     <span class="save-error-text" id="saveErrorText"></span>
@@ -171,7 +174,7 @@
         <button class="assistant-send" type="submit" aria-label="Enviar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
       </form>
     </div>
-    <button class="assistant-fab" id="assistantFab" type="button" title="Assistente da frota"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+    <button class="assistant-fab" id="assistantFab" type="button" title="Assistente da frota" aria-label="Assistente da frota"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
   </div>
 
   <script src="assets/js/icones.js"></script>
@@ -184,6 +187,7 @@
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
   <script src="assets/js/vendor/xlsx.full.min.js"></script>
+  <script src="assets/js/fotos.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="demo/legacy-seed.js"></script>
   <script src="assets/js/app.js?v=ad1"></script>

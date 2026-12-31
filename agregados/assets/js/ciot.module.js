@@ -1,14 +1,18 @@
 import { supabase } from './supabase.js';
 
-const esc = (value) => String(value ?? '')
-    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+const esc = (value) =>
+  String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 
-const formatDate = (value) => value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-BR') : '-';
+const formatDate = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString('pt-BR') : '-');
 
 export async function renderizarCiots(containerId) {
-    const container = document.getElementById(containerId);
-    container.innerHTML = `
+  const container = document.getElementById(containerId);
+  container.innerHTML = `
         <div class="modulo-header">
             <h2>CIOTs</h2>
             <button class="btn-primary" data-role="gestor" onclick="window.novoCiot()">Novo CIOT</button>
@@ -16,17 +20,17 @@ export async function renderizarCiots(containerId) {
         <div class="content-panel">Carregando CIOTs…</div>
     `;
 
-    const { data, error } = await supabase
-        .from('ciots')
-        .select('*, agregados(nome)')
-        .order('data_emissao', { ascending: false });
+  const { data, error } = await supabase
+    .from('ciots')
+    .select('*, agregados(nome)')
+    .order('data_emissao', { ascending: false });
 
-    if (error) {
-        container.innerHTML = `<div class="content-panel text-danger">Erro ao carregar CIOTs: ${esc(error.message)}</div>`;
-        return;
-    }
+  if (error) {
+    container.innerHTML = `<div class="content-panel text-danger">Erro ao carregar CIOTs: ${esc(error.message)}</div>`;
+    return;
+  }
 
-    container.innerHTML = `
+  container.innerHTML = `
         <div class="modulo-header">
             <h2>CIOTs</h2>
             <button class="btn-primary" data-role="gestor" onclick="window.novoCiot()">Novo CIOT</button>
@@ -35,7 +39,12 @@ export async function renderizarCiots(containerId) {
             <table>
                 <thead><tr><th>CIOT</th><th>Motorista</th><th>Emissão</th><th>Origem</th><th>Destino</th><th>Status</th><th>Ação</th></tr></thead>
                 <tbody>
-                    ${!data?.length ? '<tr><td colspan="7">Nenhum CIOT cadastrado.</td></tr>' : data.map(c => `
+                    ${
+                      !data?.length
+                        ? '<tr><td colspan="7">Nenhum CIOT cadastrado.</td></tr>'
+                        : data
+                            .map(
+                              (c) => `
                         <tr>
                             <td style="font-weight:600;">${esc(c.numero_ciot)}</td>
                             <td>${esc(c.agregados?.nome || '-')}</td>
@@ -45,7 +54,10 @@ export async function renderizarCiots(containerId) {
                             <td><span class="badge ${c.status === 'Cancelado' ? 'badge-danger' : c.status === 'Finalizado' ? 'badge-info' : 'badge-success'}">${esc(c.status)}</span></td>
                             <td><span class="link-code" data-role="gestor" onclick="window.editarCiot('${c.id}')">Abrir</span></td>
                         </tr>
-                    `).join('')}
+                    `,
+                            )
+                            .join('')
+                    }
                 </tbody>
             </table>
         </div>
@@ -53,29 +65,31 @@ export async function renderizarCiots(containerId) {
 }
 
 export async function renderizarCadastroCiot(containerId, editId = null, agregadoId = null) {
-    const container = document.getElementById(containerId);
-    container.innerHTML = `<div class="content-panel">Carregando formulário…</div>`;
+  const container = document.getElementById(containerId);
+  container.innerHTML = `<div class="content-panel">Carregando formulário…</div>`;
 
-    const { data: motoristas, error: motoristasError } = await supabase
-        .from('agregados').select('id, nome').order('nome');
+  const { data: motoristas, error: motoristasError } = await supabase
+    .from('agregados')
+    .select('id, nome')
+    .order('nome');
 
-    if (motoristasError) {
-        container.innerHTML = `<div class="content-panel text-danger">Erro: ${esc(motoristasError.message)}</div>`;
-        return;
+  if (motoristasError) {
+    container.innerHTML = `<div class="content-panel text-danger">Erro: ${esc(motoristasError.message)}</div>`;
+    return;
+  }
+
+  let ciot = null;
+  if (editId) {
+    const res = await supabase.from('ciots').select('*').eq('id', editId).single();
+    if (res.error) {
+      container.innerHTML = `<div class="content-panel text-danger">Erro: ${esc(res.error.message)}</div>`;
+      return;
     }
+    ciot = res.data;
+  }
 
-    let ciot = null;
-    if (editId) {
-        const res = await supabase.from('ciots').select('*').eq('id', editId).single();
-        if (res.error) {
-            container.innerHTML = `<div class="content-panel text-danger">Erro: ${esc(res.error.message)}</div>`;
-            return;
-        }
-        ciot = res.data;
-    }
-
-    const selectedMotorista = ciot?.agregado_id || agregadoId || '';
-    container.innerHTML = `
+  const selectedMotorista = ciot?.agregado_id || agregadoId || '';
+  container.innerHTML = `
         <div class="modulo-header">
             <div style="display:flex;gap:12px;align-items:center;">
                 <button onclick="window.navegarPara('ciots')" class="btn-outline">Voltar</button>
@@ -94,7 +108,7 @@ export async function renderizarCadastroCiot(containerId, editId = null, agregad
                         <label>Motorista</label>
                         <select id="ciot_agregado" required>
                             <option value="">Selecione...</option>
-                            ${(motoristas || []).map(m => `<option value="${m.id}" ${String(m.id) === String(selectedMotorista) ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}
+                            ${(motoristas || []).map((m) => `<option value="${m.id}" ${String(m.id) === String(selectedMotorista) ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}
                         </select>
                     </div>
                 </div>
@@ -106,7 +120,7 @@ export async function renderizarCadastroCiot(containerId, editId = null, agregad
                     <div class="form-group">
                         <label>Status</label>
                         <select id="ciot_status">
-                            ${['Ativo','Finalizado','Cancelado'].map(s => `<option ${s === (ciot?.status || 'Ativo') ? 'selected' : ''}>${s}</option>`).join('')}
+                            ${['Ativo', 'Finalizado', 'Cancelado'].map((s) => `<option ${s === (ciot?.status || 'Ativo') ? 'selected' : ''}>${s}</option>`).join('')}
                         </select>
                     </div>
                 </div>
@@ -130,51 +144,54 @@ export async function renderizarCadastroCiot(containerId, editId = null, agregad
         </div>
     `;
 
-    document.getElementById('form-ciot').addEventListener('submit', salvarCiot);
+  document.getElementById('form-ciot').addEventListener('submit', salvarCiot);
 
-    if (!ciot && !document.getElementById('ciot_data').value) {
-        document.getElementById('ciot_data').valueAsDate = new Date();
-    }
+  if (!ciot && !document.getElementById('ciot_data').value) {
+    document.getElementById('ciot_data').value = new Date().toLocaleDateString('sv');
+  }
 }
 
 async function salvarCiot(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btn-salvar-ciot');
-    btn.disabled = true;
-    btn.innerText = 'Salvando...';
+  e.preventDefault();
+  const btn = document.getElementById('btn-salvar-ciot');
+  btn.disabled = true;
+  btn.innerText = 'Salvando...';
 
-    const id = document.getElementById('ciot_id').value;
-    const payload = {
-        numero_ciot: document.getElementById('ciot_numero').value.trim(),
-        agregado_id: document.getElementById('ciot_agregado').value,
-        data_emissao: document.getElementById('ciot_data').value,
-        status: document.getElementById('ciot_status').value,
-        origem: document.getElementById('ciot_origem').value.trim(),
-        destino: document.getElementById('ciot_destino').value.trim(),
-        valor_contrato: parseFloat(document.getElementById('ciot_valor').value) || 0,
-        observacoes: document.getElementById('ciot_observacoes').value.trim()
-    };
+  const id = document.getElementById('ciot_id').value;
+  const payload = {
+    numero_ciot: document.getElementById('ciot_numero').value.trim(),
+    agregado_id: document.getElementById('ciot_agregado').value,
+    data_emissao: document.getElementById('ciot_data').value,
+    status: document.getElementById('ciot_status').value,
+    origem: document.getElementById('ciot_origem').value.trim(),
+    destino: document.getElementById('ciot_destino').value.trim(),
+    valor_contrato: parseFloat(document.getElementById('ciot_valor').value) || 0,
+    observacoes: document.getElementById('ciot_observacoes').value.trim(),
+  };
 
-    const result = id
-        ? await supabase.from('ciots').update(payload).eq('id', id)
-        : await supabase.from('ciots').insert([payload]);
+  const result = id
+    ? await supabase.from('ciots').update(payload).eq('id', id)
+    : await supabase.from('ciots').insert([payload]);
 
-    if (result.error) {
-        window.mostrarToast('Erro ao salvar CIOT: ' + result.error.message, 'error');
-        btn.disabled = false;
-        btn.innerText = id ? 'Atualizar CIOT' : 'Salvar CIOT';
-        return;
-    }
+  if (result.error) {
+    window.mostrarToast('Erro ao salvar CIOT: ' + result.error.message, 'error');
+    btn.disabled = false;
+    btn.innerText = id ? 'Atualizar CIOT' : 'Salvar CIOT';
+    return;
+  }
 
-    window.mostrarToast(id ? 'CIOT atualizado.' : 'CIOT cadastrado.', 'success');
-    window.navegarPara('ciots');
+  window.mostrarToast(id ? 'CIOT atualizado.' : 'CIOT cadastrado.', 'success');
+  window.navegarPara('ciots');
 }
 
 window.novoCiot = () => window.navegarPara('cadastrar_ciot');
 window.editarCiot = (id) => window.navegarPara('editar_ciot', id);
 window.cancelarCiot = async (id) => {
-    if (!confirm('Deseja cancelar este CIOT? O registro será mantido no histórico.')) return;
-    const { error } = await supabase.from('ciots').update({ status: 'Cancelado' }).eq('id', id);
-    if (error) window.mostrarToast(error.message, 'error');
-    else { window.mostrarToast('CIOT cancelado.', 'success'); window.navegarPara('ciots'); }
+  if (!confirm('Deseja cancelar este CIOT? O registro será mantido no histórico.')) return;
+  const { error } = await supabase.from('ciots').update({ status: 'Cancelado' }).eq('id', id);
+  if (error) window.mostrarToast(error.message, 'error');
+  else {
+    window.mostrarToast('CIOT cancelado.', 'success');
+    window.navegarPara('ciots');
+  }
 };

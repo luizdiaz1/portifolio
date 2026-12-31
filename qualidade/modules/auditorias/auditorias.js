@@ -1,5 +1,4 @@
 /**
- * modules/auditorias/auditorias.js
  * Módulo "Auditorias 10S": lista de auditorias e, dentro de cada uma,
  *   - Checklist  : perguntas dos 10 sensos (Sim/Não + pontos + observação)
  *   - Plano de ação : uma linha por não conformidade encontrada
@@ -22,15 +21,16 @@ const Auditorias10SModule = {
     return this._renderLista(container);
   },
 
-  // =========================================================
-  // LISTA
-  // =========================================================
+  // Lista
   _renderLista(container) {
     const todas = Auditorias10SQuery.listar();
     const rodadas = [...new Set(todas.map((a) => a.rodada))].sort((a, b) => a - b);
 
     // KPIs
-    const notas = todas.map((a) => Auditorias10SQuery.calcular(a.id)).filter((c) => c && c.completa).map((c) => c.geral);
+    const notas = todas
+      .map((a) => Auditorias10SQuery.calcular(a.id))
+      .filter((c) => c && c.completa)
+      .map((c) => c.geral);
     const media = notas.length ? notas.reduce((s, n) => s + n, 0) / notas.length : null;
     const acoes = Store.select('auditoria_acoes');
     const abertas = acoes.filter((a) => Auditorias10SQuery.acaoAberta(a));
@@ -78,17 +78,20 @@ const Auditorias10SModule = {
     const box = Utils.qs('al-lista');
     if (!lista.length) {
       box.innerHTML = `<div class="table-empty">${
-        totalGeral ? 'Nenhuma auditoria encontrada com esses filtros.' : 'Nenhuma auditoria cadastrada ainda. Use “+ Nova auditoria” para começar.'
+        totalGeral
+          ? 'Nenhuma auditoria encontrada com esses filtros.'
+          : 'Nenhuma auditoria cadastrada ainda. Use “+ Nova auditoria” para começar.'
       }</div>`;
       return;
     }
-    const linhas = lista.map((a) => {
-      const c = Auditorias10SQuery.calcular(a.id);
-      const area = [a.area_numero ? `Área ${a.area_numero}` : '', a.area_descricao].filter(Boolean).join(' · ');
-      const notaCel = c.completa
-        ? `<strong>${Nota10S.fmt(c.geral)}</strong>`
-        : '<span class="tag tag-atencao" title="Faltam dados para fechar a nota (checklist, NCs aceitas ou notas comportamentais)">incompleta</span>';
-      return `<tr class="linha-clicavel" data-abrir="${a.id}">
+    const linhas = lista
+      .map((a) => {
+        const c = Auditorias10SQuery.calcular(a.id);
+        const area = [a.area_numero ? `Área ${a.area_numero}` : '', a.area_descricao].filter(Boolean).join(' · ');
+        const notaCel = c.completa
+          ? `<strong>${Nota10S.fmt(c.geral)}</strong>`
+          : '<span class="tag tag-atencao" title="Faltam dados para fechar a nota (checklist, NCs aceitas ou notas comportamentais)">incompleta</span>';
+        return `<tr class="linha-clicavel" data-abrir="${a.id}">
         <td>${Utils.formatarData(a.data)}</td>
         <td>${a.rodada}ª</td>
         <td class="al-area" title="${Utils.escapeHtml(area)}">${Utils.escapeHtml(area) || '—'}</td>
@@ -103,7 +106,8 @@ const Auditorias10SModule = {
           <button class="btn btn-ghost btn-sm" data-excluir="${a.id}" data-w title="Excluir auditoria">${icone('trash-2')}</button>
         </td>
       </tr>`;
-    }).join('');
+      })
+      .join('');
     box.innerHTML = `<table class="data-table al-table">
       <thead><tr><th>Data</th><th>Auditoria</th><th>Área</th><th>Prefeito / Sub</th><th>Checklist</th><th>NCs<br><span class="hint-inline">enc. / aceitas</span></th><th>Nota geral</th><th>Status</th><th></th></tr></thead>
       <tbody>${linhas}</tbody></table>`;
@@ -115,20 +119,26 @@ const Auditorias10SModule = {
           Edicao.pedir('auditorias-10s/' + tr.dataset.abrir);
           return Router.navigate('auditorias-10s/' + tr.dataset.abrir + '/checklist');
         }
-        if (e.target.closest('[data-relatorio]')) return Router.navigate('auditorias-10s/' + tr.dataset.abrir + '/relatorio');
+        if (e.target.closest('[data-relatorio]'))
+          return Router.navigate('auditorias-10s/' + tr.dataset.abrir + '/relatorio');
         Router.navigate('auditorias-10s/' + tr.dataset.abrir + '/checklist');
-      })
+      }),
     );
     box.querySelectorAll('[data-excluir]').forEach((btn) =>
       btn.addEventListener('click', () => {
         const a = Auditorias10SQuery.obter(btn.dataset.excluir);
         if (!a) return;
         const nAcoes = Auditorias10SQuery.acoes(a.id).length;
-        if (!Utils.confirmar(`Excluir a ${a.rodada}ª auditoria da Área ${a.area_numero ?? '?'} (${Utils.formatarData(a.data)})?\n\nO checklist e ${nAcoes} ação(ões) do plano também serão apagados. Isso não pode ser desfeito.`)) return;
+        if (
+          !Utils.confirmar(
+            `Excluir a ${a.rodada}ª auditoria da Área ${a.area_numero ?? '?'} (${Utils.formatarData(a.data)})?\n\nO checklist e as ações do plano (${nAcoes}) também serão apagados. Isso não pode ser desfeito.`,
+          )
+        )
+          return;
         Auditorias10SQuery.excluir(a.id);
         Utils.toast('Auditoria excluída.');
         this._renderLista(Utils.qs('view-root'));
-      })
+      }),
     );
   },
 
@@ -179,9 +189,7 @@ const Auditorias10SModule = {
     Utils.qs('na-data').focus();
   },
 
-  // =========================================================
-  // DETALHE
-  // =========================================================
+  // Detalhe
   _renderDetalhe(container, id, aba) {
     const aud = Auditorias10SQuery.obter(id);
     if (!aud) {
@@ -235,21 +243,30 @@ const Auditorias10SModule = {
 
     Utils.qs('au-voltar').addEventListener('click', () => Router.navigate('auditorias-10s'));
     Utils.qs('au-relatorio').addEventListener('click', () => Router.navigate(`auditorias-10s/${id}/relatorio`));
-    container.querySelectorAll('[data-aba]').forEach((b) =>
-      b.addEventListener('click', () => Router.navigate(`auditorias-10s/${id}/${b.dataset.aba}`))
-    );
+    container
+      .querySelectorAll('[data-aba]')
+      .forEach((b) => b.addEventListener('click', () => Router.navigate(`auditorias-10s/${id}/${b.dataset.aba}`)));
 
     Edicao.ligarBarra();
 
     // Dados da auditoria: salva ao sair do campo
     const campos = {
-      'a-data': 'data', 'a-area': 'area_numero', 'a-desc': 'area_descricao', 'a-audit': 'auditores',
-      'a-pref': 'prefeito', 'a-rodada': 'rodada', 'a-status': 'status', 'a-obs': 'observacao',
+      'a-data': 'data',
+      'a-area': 'area_numero',
+      'a-desc': 'area_descricao',
+      'a-audit': 'auditores',
+      'a-pref': 'prefeito',
+      'a-rodada': 'rodada',
+      'a-status': 'status',
+      'a-obs': 'observacao',
     };
     Object.entries(campos).forEach(([elId, campo]) => {
       Utils.qs(elId).addEventListener('change', (e) => {
         let v = e.target.value;
-        if (campo === 'data' && !v) { e.target.value = Auditorias10SQuery.obter(id).data; return; }
+        if (campo === 'data' && !v) {
+          e.target.value = Auditorias10SQuery.obter(id).data;
+          return;
+        }
         if (campo === 'area_numero') v = v === '' ? null : Math.max(1, parseInt(v, 10) || 1);
         if (campo === 'rodada') v = parseInt(v, 10);
         Auditorias10SQuery.atualizar(id, { [campo]: v });
@@ -298,7 +315,9 @@ const Auditorias10SModule = {
       'pond-comp': N.fmt(calc.ponderadoComp),
       'acoes-abertas': String(Auditorias10SQuery.acoes(id).filter((a) => Auditorias10SQuery.acaoAberta(a)).length),
     };
-    calc.comp.linhas.forEach((l) => { saidas['comp-' + l.campo] = N.fmt(l.ponderada); });
+    calc.comp.linhas.forEach((l) => {
+      saidas['comp-' + l.campo] = N.fmt(l.ponderada);
+    });
     Object.entries(calc.chk.porSenso).forEach(([s, v]) => {
       saidas['senso-' + s] = v.possiveis ? `${N.fmtPontos(v.pontos)} / ${v.possiveis} pts` : 'sem pontuação';
     });
@@ -313,16 +332,14 @@ const Auditorias10SModule = {
     const falta = [];
     if (calc.nc.nota === null) falta.push('NCs aceitas');
     if (calc.chk.nota === null) falta.push('pontos do checklist');
-    if (calc.comp.faltando) falta.push(`${calc.comp.faltando} nota(s) comportamental(is)`);
+    if (calc.comp.faltando) falta.push(`notas comportamentais (${calc.comp.faltando})`);
     return 'Nota geral incompleta — falta: ' + falta.join(', ');
   },
 
-  // =========================================================
   // RELATÓRIO (A4 · tela, imprimir, PDF e DOCX)
   // Mesmo padrão visual do relatório de vistoria (classes .rpt-*).
   // O modelo abaixo alimenta a tela e a exportação
   // (RelatorioExport.pdfAuditoria / docxAuditoria).
-  // =========================================================
 
   /** Monta todos os dados do relatório da auditoria (sem HTML). */
   modeloRelatorio(id) {
@@ -354,7 +371,8 @@ const Auditorias10SModule = {
           pergunta: i.pergunta || '',
           resposta: i.resposta || '',
           pontos: i.pontos === null || i.pontos === undefined || i.pontos === '' ? null : Number(i.pontos),
-          pontosTxt: i.pontos === null || i.pontos === undefined || i.pontos === '' ? '—' : N.fmtPontos(Number(i.pontos)),
+          pontosTxt:
+            i.pontos === null || i.pontos === undefined || i.pontos === '' ? '—' : N.fmtPontos(Number(i.pontos)),
           obs: i.obs || '',
         })),
       };
@@ -377,7 +395,10 @@ const Auditorias10SModule = {
     const compFaltaTudo = calc.comp.faltando === CRITERIOS_COMPORTAMENTAIS.length;
     return {
       id,
-      codigo: `AUD-${dataCod}-${String(id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}`,
+      codigo: `AUD-${dataCod}-${String(id)
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .slice(0, 4)
+        .toUpperCase()}`,
       data: Utils.formatarData(aud.data),
       area: aud.area_numero ? `Área ${aud.area_numero}` : '',
       rodada: aud.rodada ? `${aud.rodada}ª auditoria` : '',
@@ -392,17 +413,40 @@ const Auditorias10SModule = {
       geralTxt: calc.completa ? N.fmt(calc.geral) : '—',
       geralParcialTxt: N.fmt(calc.geral),
       componentes: [
-        { nome: 'Não conformidades', peso: P.nc, nota: calc.nc.nota, notaTxt: notaTxt(calc.nc.nota),
-          detalhe: `${calc.nc.encontradas} encontradas · ${calc.nc.aceitas ?? '—'} aceitas`, ponderado: N.fmt(calc.ponderadoNc) },
-        { nome: 'Checklist 10S', peso: P.checklist, nota: calc.chk.nota, notaTxt: notaTxt(calc.chk.nota),
-          detalhe: `${N.fmtPontos(calc.chk.pontos)} de ${calc.chk.possiveis} pontos`, ponderado: N.fmt(calc.ponderadoChk) },
-        { nome: 'Comportamental / técnica', peso: P.comportamental, nota: compFaltaTudo ? null : calc.comp.total,
+        {
+          nome: 'Não conformidades',
+          peso: P.nc,
+          nota: calc.nc.nota,
+          notaTxt: notaTxt(calc.nc.nota),
+          detalhe: `${calc.nc.encontradas} encontradas · ${calc.nc.aceitas ?? '—'} aceitas`,
+          ponderado: N.fmt(calc.ponderadoNc),
+        },
+        {
+          nome: 'Checklist 10S',
+          peso: P.checklist,
+          nota: calc.chk.nota,
+          notaTxt: notaTxt(calc.chk.nota),
+          detalhe: `${N.fmtPontos(calc.chk.pontos)} de ${calc.chk.possiveis} pontos`,
+          ponderado: N.fmt(calc.ponderadoChk),
+        },
+        {
+          nome: 'Comportamental / técnica',
+          peso: P.comportamental,
+          nota: compFaltaTudo ? null : calc.comp.total,
           notaTxt: compFaltaTudo ? '—' : N.fmt(calc.comp.total),
-          detalhe: calc.comp.faltando ? `${calc.comp.faltando} critério(s) sem nota` : `${CRITERIOS_COMPORTAMENTAIS.length} critérios avaliados`,
-          ponderado: N.fmt(calc.ponderadoComp) },
+          detalhe: calc.comp.faltando
+            ? `Critérios sem nota: ${calc.comp.faltando}`
+            : `${CRITERIOS_COMPORTAMENTAIS.length} critérios avaliados`,
+          ponderado: N.fmt(calc.ponderadoComp),
+        },
       ],
       semPontuacao: calc.chk.semPontuacao,
-      comportamental: calc.comp.linhas.map((l) => ({ nome: l.nome, peso: l.peso, notaTxt: l.nota === null ? '—' : N.fmt(l.nota, 1), ponderada: N.fmt(l.ponderada) })),
+      comportamental: calc.comp.linhas.map((l) => ({
+        nome: l.nome,
+        peso: l.peso,
+        notaTxt: l.nota === null ? '—' : N.fmt(l.nota, 1),
+        ponderada: N.fmt(l.ponderada),
+      })),
       compTotal: N.fmt(calc.comp.total),
       sensos,
       acoes,
@@ -422,31 +466,48 @@ const Auditorias10SModule = {
     }
     const esc = (s) => Utils.escapeHtml(String(s ?? ''));
     const txt = (s, vazio = 'Não informado.') => (s ? Utils.nl2br(s) : `<span class="rpt-vazio">${vazio}</span>`);
-    const campo = (rotulo, valor) => `<div class="rpt-campo"><span class="rpt-rotulo">${rotulo}</span><span class="rpt-valor">${valor ? esc(valor) : '—'}</span></div>`;
-    const barra = (n, max = 10) => `<span class="rpt-barra" aria-hidden="true"><i style="width:${n === null || n === undefined ? 0 : Math.max(0, Math.min(100, (n / max) * 100)).toFixed(1)}%"></i></span>`;
-    const resultado = (p) => (p === null ? '<span class="rpt-res res-na">Não avaliado</span>'
-      : p >= 1 ? '<span class="rpt-res res-ok">Conforme</span>'
-      : p > 0 ? '<span class="rpt-res res-parcial">Em parte</span>'
-      : '<span class="rpt-res res-nok">Não conforme</span>');
+    const campo = (rotulo, valor) =>
+      `<div class="rpt-campo"><span class="rpt-rotulo">${rotulo}</span><span class="rpt-valor">${valor ? esc(valor) : '—'}</span></div>`;
+    const barra = (n, max = 10) =>
+      `<span class="rpt-barra" aria-hidden="true"><i style="width:${n === null || n === undefined ? 0 : Math.max(0, Math.min(100, (n / max) * 100)).toFixed(1)}%"></i></span>`;
+    const resultado = (p) =>
+      p === null
+        ? '<span class="rpt-res res-na">Não avaliado</span>'
+        : p >= 1
+          ? '<span class="rpt-res res-ok">Conforme</span>'
+          : p > 0
+            ? '<span class="rpt-res res-parcial">Em parte</span>'
+            : '<span class="rpt-res res-nok">Não conforme</span>';
 
-    const blocosSenso = m.sensos.map((s) => `
+    const blocosSenso = m.sensos
+      .map(
+        (s) => `
       <div class="rpt-senso">
         <div class="rpt-senso-cab">
           <h3><span class="rpt-nc-num">${String(s.num).padStart(2, '0')}</span>Senso de ${esc(s.nome)}${s.japones ? ` <em>${esc(s.japones)}</em>` : ''}</h3>
           <span class="rpt-senso-pts">${esc(s.pontosTxt)}</span>
         </div>
-        ${s.itens.length ? `<div class="rpt-tabela-wrap"><table class="rpt-tabela rpt-chk">
+        ${
+          s.itens.length
+            ? `<div class="rpt-tabela-wrap"><table class="rpt-tabela rpt-chk">
           <thead><tr><th class="c-cod">Nº</th><th>Item auditado</th><th class="c-resp-chk">Resposta</th><th class="c-pts">Pontos</th><th class="c-res">Resultado</th><th class="c-obs">Observação</th></tr></thead>
-          <tbody>${s.itens.map((i) => `<tr>
+          <tbody>${s.itens
+            .map(
+              (i) => `<tr>
             <td class="c-cod">${esc(i.codigo)}</td>
             <td data-label="Item auditado">${esc(i.pergunta)}</td>
             <td class="c-resp-chk" data-label="Resposta">${esc(i.resposta) || '—'}</td>
             <td class="c-pts" data-label="Pontos">${esc(i.pontosTxt)}</td>
             <td class="c-res" data-label="Resultado">${resultado(i.pontos)}</td>
             <td class="c-obs" data-label="Observação">${i.obs ? esc(i.obs) : '<span class="rpt-vazio">—</span>'}</td>
-          </tr>`).join('')}</tbody></table></div>`
-        : `<div class="rpt-sem-fotos">${esc(s.aviso || 'Sem itens neste senso.')}</div>`}
-      </div>`).join('');
+          </tr>`,
+            )
+            .join('')}</tbody></table></div>`
+            : `<div class="rpt-sem-fotos">${esc(s.aviso || 'Sem itens neste senso.')}</div>`
+        }
+      </div>`,
+      )
+      .join('');
 
     container.innerHTML = `
       <div class="report-toolbar rpt-toolbar no-print">
@@ -500,11 +561,15 @@ const Auditorias10SModule = {
               <span class="rpt-aud-geral-sub">${m.completa ? 'NCs 40% · Checklist 30% · Comportamental 30%' : 'Cálculo incompleto'}</span>
             </div>
             <div class="rpt-aud-comps">
-              ${m.componentes.map((c) => `<div class="rpt-aud-comp">
+              ${m.componentes
+                .map(
+                  (c) => `<div class="rpt-aud-comp">
                 <div class="rpt-aud-comp-top"><span class="rpt-rotulo">${esc(c.nome)}</span><span class="rpt-peso">Peso ${c.peso}%</span></div>
                 <strong>${esc(c.notaTxt)}</strong>${barra(c.nota)}
                 <span class="rpt-aud-comp-det">${esc(c.detalhe)}</span>
-              </div>`).join('')}
+              </div>`,
+                )
+                .join('')}
             </div>
           </div>
           ${m.completa ? '' : `<div class="rpt-alerta">${esc(m.aviso)}</div>`}
@@ -525,12 +590,16 @@ const Auditorias10SModule = {
           <div class="rpt-tabela-wrap">
             <table class="rpt-tabela rpt-desemp">
               <thead><tr><th class="c-cod">Senso</th><th>Descrição</th><th class="c-pts2">Pontos</th><th class="c-bar">Aproveitamento</th></tr></thead>
-              <tbody>${m.sensos.map((s) => `<tr>
+              <tbody>${m.sensos
+                .map(
+                  (s) => `<tr>
                 <td class="c-cod">${String(s.num).padStart(2, '0')}</td>
                 <td data-label="Descrição"><strong>${esc(s.nome)}</strong>${s.japones ? ` <em class="rpt-jp">${esc(s.japones)}</em>` : ''}</td>
                 <td class="c-pts2" data-label="Pontos">${s.possiveis ? `${Nota10S.fmtPontos(s.pontos)} / ${s.possiveis}` : '—'}</td>
                 <td class="c-bar" data-label="Aproveitamento">${s.pct === null ? '<span class="rpt-vazio">Não avaliado</span>' : `<span class="rpt-pct">${barra(s.pct, 100)}<b>${Math.round(s.pct)}%</b></span>`}</td>
-              </tr>`).join('')}</tbody>
+              </tr>`,
+                )
+                .join('')}</tbody>
             </table>
           </div>
         </section>
@@ -546,15 +615,33 @@ const Auditorias10SModule = {
           <div class="rpt-tabela-wrap">
             <table class="rpt-tabela rpt-plano">
               <thead><tr><th class="c-nc">Nº</th><th class="c-ncdesc">Não conformidade</th><th>Ação</th><th class="c-resp">Responsável</th><th class="c-prazo">Prazo previsto</th><th class="c-prazo">Realizado</th><th class="c-status">Status</th></tr></thead>
-              <tbody>${m.acoes.length ? m.acoes.map((a) => `<tr>
+              <tbody>${
+                m.acoes.length
+                  ? m.acoes
+                      .map(
+                        (a) => `<tr>
                 <td class="c-nc">${esc(a.numero)}</td>
                 <td class="c-ncdesc" data-label="Não conformidade">${esc(a.nc) || '—'}</td>
                 <td data-label="Ação">${esc(a.acao) || '—'}${a.obs ? `<div class="rpt-obs-acao"><strong>Obs.:</strong> ${esc(a.obs)}</div>` : ''}</td>
                 <td class="c-resp" data-label="Responsável">${esc(a.responsavel) || '—'}${a.onde ? `<div class="rpt-sub">${esc(a.onde)}</div>` : ''}</td>
                 <td class="c-prazo" data-label="Prazo previsto">${esc(a.prazoPrevisto)}</td>
                 <td class="c-prazo" data-label="Realizado">${esc(a.prazoRealizado)}</td>
-                <td class="c-status" data-label="Status"><span class="rpt-st ${a.atrasada ? 'st-atrasada' : 'st-' + esc(a.status.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''))}">${esc(a.status)}${a.atrasada ? ' · atrasada' : ''}</span></td>
-              </tr>`).join('') : '<tr><td colspan="7" class="rpt-vazio">Nenhuma ação registrada.</td></tr>'}</tbody>
+                <td class="c-status" data-label="Status"><span class="rpt-st ${
+                  a.atrasada
+                    ? 'st-atrasada'
+                    : 'st-' +
+                      esc(
+                        a.status
+                          .toLowerCase()
+                          .normalize('NFD')
+                          .replace(/[^a-z]/g, ''),
+                      )
+                }">${esc(a.status)}${a.atrasada ? ' · atrasada' : ''}</span></td>
+              </tr>`,
+                      )
+                      .join('')
+                  : '<tr><td colspan="7" class="rpt-vazio">Nenhuma ação registrada.</td></tr>'
+              }</tbody>
             </table>
           </div>
         </section>
@@ -564,18 +651,26 @@ const Auditorias10SModule = {
           <div class="rpt-tabela-wrap">
             <table class="rpt-tabela rpt-notas">
               <thead><tr><th>Nota comportamental / técnica</th><th class="c-num">Peso</th><th class="c-num">Nota</th><th class="c-num">Ponderada</th></tr></thead>
-              <tbody>${m.comportamental.map((l) => `<tr>
+              <tbody>${m.comportamental
+                .map(
+                  (l) => `<tr>
                 <td>${esc(l.nome)}</td><td class="c-num" data-label="Peso">${l.peso}%</td><td class="c-num" data-label="Nota">${esc(l.notaTxt)}</td><td class="c-num" data-label="Ponderada">${esc(l.ponderada)}</td>
-              </tr>`).join('')}
+              </tr>`,
+                )
+                .join('')}
               <tr class="rpt-total"><td colspan="3">Total comportamental</td><td class="c-num" data-label="Total">${esc(m.compTotal)}</td></tr></tbody>
             </table>
           </div>
           <div class="rpt-tabela-wrap rpt-mt">
             <table class="rpt-tabela rpt-notas">
               <thead><tr><th>Avaliação integrada</th><th class="c-num">Peso</th><th class="c-num">Resultado</th><th class="c-num">Ponderado</th></tr></thead>
-              <tbody>${m.componentes.map((c) => `<tr>
+              <tbody>${m.componentes
+                .map(
+                  (c) => `<tr>
                 <td>${esc(c.nome)} <span class="rpt-sub-in">(${esc(c.detalhe)})</span></td><td class="c-num" data-label="Peso">${c.peso}%</td><td class="c-num" data-label="Resultado">${esc(c.notaTxt)}</td><td class="c-num" data-label="Ponderado">${esc(c.ponderado)}</td>
-              </tr>`).join('')}
+              </tr>`,
+                )
+                .join('')}
               <tr class="rpt-total"><td colspan="3">Nota geral${m.completa ? '' : ' (incompleta)'}</td><td class="c-num" data-label="Nota geral">${esc(m.geralParcialTxt)}</td></tr></tbody>
             </table>
           </div>
@@ -595,11 +690,16 @@ const Auditorias10SModule = {
   },
 
   async _exportar(tipo, id, btn) {
-    if (!window.RelatorioExport) { Utils.toast('Módulo de exportação não carregado.', 'erro'); return; }
+    if (!window.RelatorioExport) {
+      Utils.toast('Módulo de exportação não carregado.', 'erro');
+      return;
+    }
     const m = this.modeloRelatorio(id);
     if (!m) return;
     const rotulo = btn.textContent;
-    document.querySelectorAll('#rel-pdf, #rel-docx').forEach((b) => { b.disabled = true; });
+    document.querySelectorAll('#rel-pdf, #rel-docx').forEach((b) => {
+      b.disabled = true;
+    });
     btn.textContent = tipo === 'pdf' ? 'Gerando PDF…' : 'Gerando DOCX…';
     try {
       if (tipo === 'pdf') await window.RelatorioExport.pdfAuditoria(m);
@@ -607,11 +707,16 @@ const Auditorias10SModule = {
       Utils.toast(tipo === 'pdf' ? 'PDF gerado.' : 'Documento editável (DOCX) gerado.');
     } catch (err) {
       console.error('[Qualidade10S] Falha ao exportar relatório da auditoria:', err);
-      Utils.toast(tipo === 'pdf'
-        ? 'Não foi possível gerar o PDF (' + (err.message || err) + '). Use "Imprimir" → Salvar como PDF.'
-        : 'Não foi possível gerar o DOCX (' + (err.message || err) + ').', 'erro');
+      Utils.toast(
+        tipo === 'pdf'
+          ? 'Não foi possível gerar o PDF (' + (err.message || err) + '). Use "Imprimir" → Salvar como PDF.'
+          : 'Não foi possível gerar o DOCX (' + (err.message || err) + ').',
+        'erro',
+      );
     } finally {
-      document.querySelectorAll('#rel-pdf, #rel-docx').forEach((b) => { b.disabled = false; });
+      document.querySelectorAll('#rel-pdf, #rel-docx').forEach((b) => {
+        b.disabled = false;
+      });
       btn.textContent = rotulo;
     }
   },
@@ -623,7 +728,9 @@ const Auditorias10SModule = {
       aud.area_numero ? `Area ${aud.area_numero}` : '',
       `${aud.rodada}a auditoria`,
       aud.data || '',
-    ].filter(Boolean).join(' - ');
+    ]
+      .filter(Boolean)
+      .join(' - ');
     const tituloOriginal = document.title;
     document.title = nomeArquivo;
     document.body.classList.add('printing-report');
@@ -636,9 +743,7 @@ const Auditorias10SModule = {
     setTimeout(() => window.print(), 50);
   },
 
-  // =========================================================
-  // ABA: CHECKLIST
-  // =========================================================
+  // Aba: checklist
   _abaChecklist(container, id) {
     const holder = Utils.qs('aud-aba');
     const esc = Utils.escapeHtml;
@@ -647,8 +752,14 @@ const Auditorias10SModule = {
     itens.forEach((i) => (porSenso[i.senso] = porSenso[i.senso] || []).push(i));
     const pontosOpt = (v) => {
       const cur = v === null || v === undefined ? '' : String(Number(v));
-      return [['', '—'], ['0', '0'], ['0.5', '0,5'], ['1', '1']]
-        .map(([val, txt]) => `<option value="${val}" ${cur === val ? 'selected' : ''}>${txt}</option>`).join('');
+      return [
+        ['', '—'],
+        ['0', '0'],
+        ['0.5', '0,5'],
+        ['1', '1'],
+      ]
+        .map(([val, txt]) => `<option value="${val}" ${cur === val ? 'selected' : ''}>${txt}</option>`)
+        .join('');
     };
 
     const blocos = CHECKLIST_10S.map((s) => {
@@ -656,7 +767,9 @@ const Auditorias10SModule = {
       const corpo = lista.length
         ? `<table class="data-table chk-table">
             <thead><tr><th>Item auditado</th><th>Resposta</th><th>Pontos</th><th>Observação</th></tr></thead>
-            <tbody>${lista.map((i) => `
+            <tbody>${lista
+              .map(
+                (i) => `
               <tr data-item="${i.id}">
                 <td class="chk-pergunta">${esc(i.pergunta)}</td>
                 <td><select data-w data-c="resposta" aria-label="Resposta">
@@ -666,7 +779,9 @@ const Auditorias10SModule = {
                 </select></td>
                 <td><select data-w data-c="pontos" aria-label="Pontos">${pontosOpt(i.pontos)}</select></td>
                 <td><input type="text" data-w data-c="obs" value="${esc(i.obs)}" placeholder="Observação"></td>
-              </tr>`).join('')}
+              </tr>`,
+              )
+              .join('')}
             </tbody></table>`
         : `<div class="table-empty">${esc(s.aviso || 'Sem itens neste senso.')}</div>`;
       return `
@@ -686,12 +801,12 @@ const Auditorias10SModule = {
       Item sem pontos não foi avaliado e fica fora do cálculo. <strong data-out="chk-aviso" class="chk-aviso"></strong></p>
       ${blocos}`;
 
-    holder.querySelectorAll('[data-toggle]').forEach((h) =>
-      h.addEventListener('click', () => h.parentElement.classList.toggle('open'))
-    );
-    holder.querySelectorAll('tr[data-item] [data-c]').forEach((el) =>
-      el.addEventListener('change', () => this._salvarItem(container, id, el.closest('tr'), el))
-    );
+    holder
+      .querySelectorAll('[data-toggle]')
+      .forEach((h) => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+    holder
+      .querySelectorAll('tr[data-item] [data-c]')
+      .forEach((el) => el.addEventListener('change', () => this._salvarItem(container, id, el.closest('tr'), el)));
   },
 
   _salvarItem(container, id, tr, el) {
@@ -718,18 +833,17 @@ const Auditorias10SModule = {
     this._atualizarSaidas(container, id);
   },
 
-  // =========================================================
-  // ABA: PLANO DE AÇÃO
-  // =========================================================
+  // Aba: plano de ação
   _abaPlano(container, id) {
     const holder = Utils.qs('aud-aba');
     const esc = Utils.escapeHtml;
     const Q = Auditorias10SQuery;
     const acoes = Q.acoes(id);
 
-    const linhas = acoes.map((a) => {
-      const atrasada = Q.acaoAtrasada(a);
-      return `<tr class="${a.status === 'Cancelado' ? 'row-cancelada' : ''}" data-acao="${a.id}">
+    const linhas = acoes
+      .map((a) => {
+        const atrasada = Q.acaoAtrasada(a);
+        return `<tr class="${a.status === 'Cancelado' ? 'row-cancelada' : ''}" data-acao="${a.id}">
         <td><strong>${a.numero}</strong></td>
         <td>${esc(a.nao_conformidade) || '—'}</td>
         <td><div class="plano-acao" title="${esc(a.acao)}">${esc(a.acao) || '—'}</div></td>
@@ -748,7 +862,8 @@ const Auditorias10SModule = {
           <button class="btn btn-ghost btn-sm" data-del="${a.id}" data-w title="Excluir ação">${icone('trash-2')}</button>
         </td>
       </tr>`;
-    }).join('');
+      })
+      .join('');
 
     holder.innerHTML = `
       <div class="section-row" style="margin-top:0">
@@ -756,26 +871,35 @@ const Auditorias10SModule = {
         <button class="btn btn-primary btn-sm" id="p-nova" data-w>+ Nova ação</button>
       </div>
       <div class="table-wrap">
-        ${acoes.length ? `<table class="data-table plano-table">
+        ${
+          acoes.length
+            ? `<table class="data-table plano-table">
           <thead><tr><th>Nº</th><th>Não conformidade</th><th>Ação</th><th>Responsável<br><span class="hint-inline">Prefeito / Sub</span></th><th>Onde</th><th>Prazo previsto</th><th>Prazo realizado</th><th>Status</th><th></th></tr></thead>
           <tbody>${linhas}</tbody></table>`
-          : '<div class="table-empty">Nenhuma ação cadastrada. Cada não conformidade encontrada na auditoria vira uma linha aqui.</div>'}
+            : '<div class="table-empty">Nenhuma ação cadastrada. Cada não conformidade encontrada na auditoria vira uma linha aqui.</div>'
+        }
       </div>
       <p class="hint-inline" style="margin-top:10px">As ações que não estão canceladas contam como “NCs encontradas” na nota. Ações abertas com prazo vencido aparecem como “Atrasada”.</p>`;
 
     Utils.qs('p-nova').addEventListener('click', () => this._abrirModalAcao(container, id, null));
-    holder.querySelectorAll('[data-ver]').forEach((b) =>
-      b.addEventListener('click', () => this._abrirModalAcao(container, id, b.dataset.ver))
-    );
+    holder
+      .querySelectorAll('[data-ver]')
+      .forEach((b) => b.addEventListener('click', () => this._abrirModalAcao(container, id, b.dataset.ver)));
     holder.querySelectorAll('[data-del]').forEach((b) =>
       b.addEventListener('click', () => {
         const a = Store.getById('auditoria_acoes', b.dataset.del);
-        if (!a || !Utils.confirmar(`Excluir a ação nº ${a.numero}? Se a NC só foi desconsiderada, prefira marcar como “Cancelado”.`)) return;
+        if (
+          !a ||
+          !Utils.confirmar(
+            `Excluir a ação nº ${a.numero}? Se a NC só foi desconsiderada, prefira marcar como “Cancelado”.`,
+          )
+        )
+          return;
         Q.excluirAcao(a.id);
         Utils.toast('Ação excluída.');
         this._abaPlano(container, id);
         this._atualizarSaidas(container, id);
-      })
+      }),
     );
     holder.querySelectorAll('[data-acao-status]').forEach((sel) =>
       sel.addEventListener('change', () => {
@@ -789,7 +913,7 @@ const Auditorias10SModule = {
         Q.atualizarAcao(a.id, patch);
         this._abaPlano(container, id);
         this._atualizarSaidas(container, id);
-      })
+      }),
     );
   },
 
@@ -823,8 +947,9 @@ const Auditorias10SModule = {
     });
 
     if (somenteLeitura) {
-      ['pa-num', 'pa-status', 'pa-nc', 'pa-acao', 'pa-resp', 'pa-onde', 'pa-prev', 'pa-real', 'pa-obs']
-        .forEach((i) => { Utils.qs(i).disabled = true; });
+      ['pa-num', 'pa-status', 'pa-nc', 'pa-acao', 'pa-resp', 'pa-onde', 'pa-prev', 'pa-real', 'pa-obs'].forEach((i) => {
+        Utils.qs(i).disabled = true;
+      });
     }
     Utils.qs('pa-cancelar').addEventListener('click', () => Modal.close());
     const salvar = Utils.qs('pa-salvar');
@@ -833,8 +958,16 @@ const Auditorias10SModule = {
       const numero = parseInt(Utils.qs('pa-num').value, 10);
       const erro = Utils.qs('pa-erro');
       const nc = Utils.qs('pa-nc').value.trim();
-      if (!Number.isInteger(numero) || numero < 1) { erro.textContent = 'Informe o número da ação.'; erro.classList.remove('hidden'); return; }
-      if (!nc) { erro.textContent = 'Descreva a não conformidade.'; erro.classList.remove('hidden'); return; }
+      if (!Number.isInteger(numero) || numero < 1) {
+        erro.textContent = 'Informe o número da ação.';
+        erro.classList.remove('hidden');
+        return;
+      }
+      if (!nc) {
+        erro.textContent = 'Descreva a não conformidade.';
+        erro.classList.remove('hidden');
+        return;
+      }
       const dados = {
         numero,
         nao_conformidade: nc,
@@ -855,9 +988,7 @@ const Auditorias10SModule = {
     });
   },
 
-  // =========================================================
-  // ABA: NOTA DO PREFEITO
-  // =========================================================
+  // Aba: nota do prefeito
   _abaNota(container, id) {
     const holder = Utils.qs('aud-aba');
     const aud = Auditorias10SQuery.obter(id);
@@ -894,9 +1025,11 @@ const Auditorias10SModule = {
         <table class="data-table nota-table">
           <thead><tr><th>Critério</th><th class="nota-num">Peso</th><th class="nota-num">Nota</th><th class="nota-num">Nota ponderada</th></tr></thead>
           <tbody>
-            ${CRITERIOS_COMPORTAMENTAIS.map((c) => `<tr>
+            ${CRITERIOS_COMPORTAMENTAIS.map(
+              (c) => `<tr>
               <td>${Utils.escapeHtml(c.nome)}</td><td class="nota-num">${c.peso}%</td>
-              <td class="nota-num">${notaInput(c)}</td><td class="nota-num" data-out="comp-${c.campo}">—</td></tr>`).join('')}
+              <td class="nota-num">${notaInput(c)}</td><td class="nota-num" data-out="comp-${c.campo}">—</td></tr>`,
+            ).join('')}
             <tr class="nota-total"><td colspan="3"><strong>Total</strong></td><td class="nota-num"><strong data-out="comp-total">—</strong></td></tr>
           </tbody>
         </table>
@@ -936,7 +1069,7 @@ const Auditorias10SModule = {
         }
         Auditorias10SQuery.atualizar(id, { [inp.dataset.nota]: v });
         this._atualizarSaidas(container, id);
-      })
+      }),
     );
   },
 };

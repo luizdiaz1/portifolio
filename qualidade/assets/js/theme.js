@@ -1,7 +1,6 @@
 /**
- * assets/js/theme.js
  * Tema claro/escuro. Carregado no <head> para aplicar o tema antes da primeira pintura.
- * - Sem escolha salva: tema claro.
+ * - Sem escolha salva: tema escuro.
  * - Clique no botão #theme-toggle: alterna e guarda a escolha neste navegador.
  * Não toca em dados, Supabase nem rotas.
  */
@@ -10,10 +9,14 @@
   var root = document.documentElement;
 
   function salvo() {
-    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    try {
+      return localStorage.getItem(KEY);
+    } catch (e) {
+      return null;
+    }
   }
   function atual() {
-    return salvo() || 'light';
+    return salvo() || 'dark';
   }
   function aplicar(tema) {
     root.setAttribute('data-theme', tema);
@@ -33,7 +36,9 @@
     aplicar(atual());
     btn.addEventListener('click', function () {
       var novo = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(KEY, novo); } catch (e) {}
+      try {
+        localStorage.setItem(KEY, novo);
+      } catch (e) {}
       aplicar(novo);
     });
   });

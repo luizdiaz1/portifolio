@@ -1,5 +1,4 @@
 /**
- * modules/usuarios/usuarios.js
  * Gestão de usuários (somente administrador): cadastrar, trocar o perfil
  * entre Administrador e Visitante (somente leitura) e ativar/desativar acesso.
  */
@@ -53,8 +52,8 @@ const UsuariosModule = {
     container.innerHTML = `
       <div class="section-row" style="margin-top:0">
         <div>
-          <h2>Usuários (${usuarios.length})</h2>
-          <div class="hint-inline">${ativos} ativo(s) · Administrador altera tudo; Visitante apenas consulta.</div>
+          <h2>${ativos} de ${usuarios.length} ativos</h2>
+          <div class="hint-inline">Administrador altera tudo, visitante só consulta</div>
         </div>
         <button class="btn btn-primary" id="u-novo">+ Novo usuário</button>
       </div>
@@ -79,7 +78,7 @@ const UsuariosModule = {
           Utils.toast(err.message, 'erro');
         }
         sel.disabled = false;
-      })
+      }),
     );
 
     container.querySelectorAll('[data-ativo]').forEach((btn) =>
@@ -95,7 +94,7 @@ const UsuariosModule = {
           Utils.toast(err.message, 'erro');
           btn.disabled = false;
         }
-      })
+      }),
     );
   },
 
@@ -136,7 +135,9 @@ const UsuariosModule = {
         <button class="btn btn-primary" id="nu-salvar">Criar usuário</button>`,
     });
 
-    Utils.qs('nu-gerar').addEventListener('click', () => { Utils.qs('nu-senha').value = this._senhaAleatoria(); });
+    Utils.qs('nu-gerar').addEventListener('click', () => {
+      Utils.qs('nu-senha').value = this._senhaAleatoria();
+    });
     Utils.qs('nu-cancelar').addEventListener('click', () => Modal.close());
     Utils.qs('nu-salvar').addEventListener('click', () => this._salvarNovo());
     Utils.qs('nu-nome').focus();
@@ -167,7 +168,7 @@ const UsuariosModule = {
         mostrar(
           'Usuário criado, mas o Supabase está exigindo confirmação de e-mail: a pessoa só consegue entrar depois de confirmar. ' +
             'Para entrar direto, desative "Confirm email" em Authentication → Providers → Email.',
-          'atencao'
+          'atencao',
         );
         btn.textContent = 'Criado';
         Utils.qs('nu-cancelar').textContent = 'Fechar';

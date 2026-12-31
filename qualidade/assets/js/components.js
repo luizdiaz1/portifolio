@@ -1,5 +1,4 @@
 /**
- * assets/js/components.js
  * Componentes globais reutilizáveis por todos os módulos:
  *  - Modal genérico
  *  - Lightbox de evidências fotográficas (ampliar / navegar / excluir)
@@ -78,8 +77,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-/** Constrói o grid de fotos (miniaturas + botão adicionar) usado nos
- * blocos de NC do formulário de vistoria. `onAdd`/`onDelete` são callbacks. */
+/**
+ * Constrói o grid de fotos (miniaturas + botão adicionar) usado nos
+ * blocos de NC do formulário de vistoria. `onAdd`/`onDelete` são callbacks.
+ */
 function renderFotoGrid(fotos, { onAdd, onDelete, inputId }) {
   const thumbs = fotos
     .map(
@@ -87,7 +88,7 @@ function renderFotoGrid(fotos, { onAdd, onDelete, inputId }) {
       <div class="foto-thumb" data-idx="${i}" data-action="ver-foto">
         <img src="${f.foto_url}" alt="Evidência ${i + 1}">
         <button class="foto-del" data-action="del-foto" data-id="${f.id}" title="Excluir foto" aria-label="Excluir foto">${icone('x')}</button>
-      </div>`
+      </div>`,
     )
     .join('');
   return `

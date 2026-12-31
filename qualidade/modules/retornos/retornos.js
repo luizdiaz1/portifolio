@@ -1,5 +1,4 @@
 /**
- * modules/retornos/retornos.js
  * Componente de histórico de RETORNO / EFICÁCIA de uma NC.
  * Cada NC pode receber mais de um registro de retorno ao longo do
  * tempo (ex.: primeira verificação "Parcialmente eficaz", depois
@@ -25,7 +24,7 @@ const RetornosModule = {
                   <td>${Utils.escapeHtml(r.resultado_correcao) || '—'}</td>
                   <td><span class="tag ${Utils.eficaciaClass(r.eficacia)}">${r.eficacia}</span></td>
                   <td>${Utils.escapeHtml(r.responsavel) || '—'}</td>
-                </tr>`
+                </tr>`,
               )
               .join('')}
           </tbody>

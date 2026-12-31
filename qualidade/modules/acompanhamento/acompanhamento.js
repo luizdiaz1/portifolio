@@ -1,5 +1,4 @@
 /**
- * modules/acompanhamento/acompanhamento.js
  * Visão consolidada das ações corretivas (ACOMPANHAMENTO DAS AÇÕES),
  * com destaque visual para atrasadas, próximas do prazo e concluídas.
  */
@@ -19,7 +18,7 @@ const AcompanhamentoModule = {
         container.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         this._pintar(btn.dataset.tab);
-      })
+      }),
     );
     this._pintar('todas');
   },
@@ -53,7 +52,7 @@ const AcompanhamentoModule = {
             </select>
           </td>
           <td><button class="btn btn-ghost btn-sm" data-abrir="${i.vistoria_id}">Abrir vistoria</button></td>
-        </tr>`
+        </tr>`,
       )
       .join('');
     el.innerHTML = `<table class="data-table">
@@ -66,9 +65,11 @@ const AcompanhamentoModule = {
         AcompanhamentoQuery.atualizar(sel.dataset.setStatus, { status: e.target.value });
         Utils.toast('Status da ação atualizado.');
         this._pintar(document.querySelector('.tab-btn.active').dataset.tab);
-      })
+      }),
     );
-    el.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)));
+    el.querySelectorAll('[data-abrir]').forEach((b) =>
+      b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.abrir)),
+    );
   },
 };
 

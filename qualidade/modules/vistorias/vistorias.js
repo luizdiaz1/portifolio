@@ -1,5 +1,4 @@
 /**
- * modules/vistorias/vistorias.js
  * Lista de vistorias, wizard de cadastro (+ Nova Vistoria) e tela de
  * detalhe/edição de uma vistoria já existente (com gestão completa de
  * NCs, evidências, acompanhamento e retorno).
@@ -16,9 +15,7 @@ const VistoriasModule = {
     return this._renderLista(container);
   },
 
-  // =========================================================
-  // LISTA
-  // =========================================================
+  // Lista
   _renderLista(container) {
     container.innerHTML = `
       <div class="filter-bar">
@@ -78,7 +75,7 @@ const VistoriasModule = {
           <td>${Utils.escapeHtml(v.area_local)}</td>
           <td>${Utils.escapeHtml(v.setor_processo)}</td>
           <td>${Utils.escapeHtml(v.realizada_por)}</td>
-          <td>${resumo.total} NC${resumo.criticas ? ` <span class="tag tag-critica">${resumo.criticas} crítica(s)</span>` : ''}</td>
+          <td>${resumo.total} NC${resumo.criticas ? ` <span class="tag tag-critica">${resumo.criticas} ${resumo.criticas === 1 ? 'crítica' : 'críticas'}</span>` : ''}</td>
           <td><span class="tag ${Utils.statusClass(v.status)}">${v.status}</span></td>
           <td class="table-actions">
             <button class="btn btn-ghost btn-sm" data-act="ver" data-id="${v.id}">Visualizar</button>
@@ -94,28 +91,34 @@ const VistoriasModule = {
       <tbody>${rows}</tbody>
     </table>`;
 
-    el.querySelectorAll('[data-act="ver"]').forEach((b) => b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.id)));
+    el.querySelectorAll('[data-act="ver"]').forEach((b) =>
+      b.addEventListener('click', () => Router.navigate('vistorias/' + b.dataset.id)),
+    );
     el.querySelectorAll('[data-act="editar"]').forEach((b) =>
       b.addEventListener('click', () => {
         Edicao.pedir('vistorias/' + b.dataset.id);
         Router.navigate('vistorias/' + b.dataset.id);
-      })
+      }),
     );
-    el.querySelectorAll('[data-act="relatorio"]').forEach((b) => b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.id)));
+    el.querySelectorAll('[data-act="relatorio"]').forEach((b) =>
+      b.addEventListener('click', () => Router.navigate('relatorios/' + b.dataset.id)),
+    );
     el.querySelectorAll('[data-act="excluir"]').forEach((b) =>
       b.addEventListener('click', () => {
-        if (Utils.confirmar('Excluir esta vistoria e todas as suas NCs, fotos e históricos? Esta ação não pode ser desfeita.')) {
+        if (
+          Utils.confirmar(
+            'Excluir esta vistoria e todas as suas NCs, fotos e históricos? Esta ação não pode ser desfeita.',
+          )
+        ) {
           VistoriasQuery.excluir(b.dataset.id);
           Utils.toast('Vistoria excluída.');
           this._pintarListaVistorias(VistoriasQuery.listar());
         }
-      })
+      }),
     );
   },
 
-  // =========================================================
-  // WIZARD — + Nova Vistoria
-  // =========================================================
+  // WIZARD: + Nova Vistoria
   _renderWizard(container) {
     this.wizard = {
       step: 1,
@@ -219,7 +222,7 @@ const VistoriasModule = {
         (f, fi) => `<div class="foto-thumb" data-ver-foto="${i}:${fi}">
           <img src="${f.previewUrl}">
           <button class="foto-del" data-del-foto="${i}:${fi}" aria-label="Excluir foto">${icone('x')}</button>
-        </div>`
+        </div>`,
       )
       .join('');
     return `
@@ -242,7 +245,8 @@ const VistoriasModule = {
           <label>Criticidade</label>
           <div class="criticidade-picker">
             ${CRITICIDADES.map(
-              (c) => `<div class="crit-option sel-${c.toLowerCase().replace('í','i')} ${nc.criticidade === c ? 'selected' : ''}" data-crit="${c}" data-nc="${i}">${c}</div>`
+              (c) =>
+                `<div class="crit-option sel-${c.toLowerCase().replace('í', 'i')} ${nc.criticidade === c ? 'selected' : ''}" data-crit="${c}" data-nc="${i}">${c}</div>`,
             ).join('')}
           </div>
         </div>
@@ -253,13 +257,15 @@ const VistoriasModule = {
         </div>
 
         <div class="field" style="margin-top:14px">
-          <label>Senso(s) 10S infringido(s)</label>
+          <label>Sensos 10S infringidos</label>
           <div class="checkbox-grid">
-            ${SensosQuery.nomes().map(
-              (s) => `<label class="checkbox-item ${nc.sensos.includes(s) ? 'checked' : ''}">
+            ${SensosQuery.nomes()
+              .map(
+                (s) => `<label class="checkbox-item ${nc.sensos.includes(s) ? 'checked' : ''}">
                 <input type="checkbox" data-nc-senso="${s}" data-nc="${i}" ${nc.sensos.includes(s) ? 'checked' : ''}> ${s}
-              </label>`
-            ).join('')}
+              </label>`,
+              )
+              .join('')}
           </div>
         </div>
 
@@ -303,8 +309,8 @@ const VistoriasModule = {
                 <strong>NC ${String(i + 1).padStart(2, '0')} — ${Utils.escapeHtml(nc.area_local) || '—'}</strong>
                 <span class="tag ${Utils.criticidadeClass(nc.criticidade)}" style="margin-left:8px">${nc.criticidade}</span>
                 <p style="margin-top:8px">${Utils.escapeHtml(nc.descricao) || '<em>Sem descrição</em>'}</p>
-                <p style="color:var(--cinza-500); font-size:12px;">${nc.fotos.length} foto(s) anexada(s) · ${nc.sensos.length} senso(s) 10S selecionado(s)</p>
-              </div>`
+                <p style="color:var(--cinza-500); ">Fotos: ${nc.fotos.length}. Sensos marcados: ${nc.sensos.length}.</p>
+              </div>`,
               )
               .join('')
           : `<div class="empty-state"><p>Nenhuma NC cadastrada. Você pode salvar a vistoria mesmo assim e adicionar NCs depois.</p></div>`
@@ -321,54 +327,76 @@ const VistoriasModule = {
     const container = Utils.qs('view-root');
 
     if (w.step === 1) {
-      ['w-data:data', 'w-area:area_local', 'w-por:realizada_por', 'w-setor:setor_processo', 'w-obs:observacao'].forEach((pair) => {
-        const [id, field] = pair.split(':');
-        Utils.qs(id).addEventListener('input', (e) => (w.dados[field] = e.target.value));
-      });
+      ['w-data:data', 'w-area:area_local', 'w-por:realizada_por', 'w-setor:setor_processo', 'w-obs:observacao'].forEach(
+        (pair) => {
+          const [id, field] = pair.split(':');
+          Utils.qs(id).addEventListener('input', (e) => (w.dados[field] = e.target.value));
+        },
+      );
       Utils.qs('w-next1').addEventListener('click', () => {
-        if (this._validarStepAtual()) { w.step = 2; this._paintWizard(container); }
+        if (this._validarStepAtual()) {
+          w.step = 2;
+          this._paintWizard(container);
+        }
       });
     }
 
     if (w.step === 2) {
       Utils.qs('w-add-nc').addEventListener('click', () => {
-        w.ncs.push({ area_local: '', responsavel: '', prazo: '', criticidade: 'Média', descricao: '', impacto_risco: '', acao_corretiva: '', sensos: [], fotos: [] });
+        w.ncs.push({
+          area_local: '',
+          responsavel: '',
+          prazo: '',
+          criticidade: 'Média',
+          descricao: '',
+          impacto_risco: '',
+          acao_corretiva: '',
+          sensos: [],
+          fotos: [],
+        });
         this._paintWizard(container);
       });
-      Utils.qs('w-back2').addEventListener('click', () => { w.step = 1; this._paintWizard(container); });
-      Utils.qs('w-next2').addEventListener('click', () => { w.step = 3; this._paintWizard(container); });
+      Utils.qs('w-back2').addEventListener('click', () => {
+        w.step = 1;
+        this._paintWizard(container);
+      });
+      Utils.qs('w-next2').addEventListener('click', () => {
+        w.step = 3;
+        this._paintWizard(container);
+      });
 
       container.querySelectorAll('[data-toggle-nc]').forEach((el) =>
         el.addEventListener('click', (e) => {
           if (e.target.closest('[data-remove-nc]')) return;
           el.closest('.nc-block').classList.toggle('open');
-        })
+        }),
       );
       container.querySelectorAll('[data-remove-nc]').forEach((el) =>
         el.addEventListener('click', () => {
           w.ncs.splice(parseInt(el.dataset.removeNc, 10), 1);
           this._paintWizardStep();
-        })
+        }),
       );
       container.querySelectorAll('[data-nc-field]').forEach((el) =>
         el.addEventListener('input', (e) => {
           w.ncs[parseInt(el.dataset.nc, 10)][el.dataset.ncField] = e.target.value;
-        })
+        }),
       );
       container.querySelectorAll('[data-crit]').forEach((el) =>
         el.addEventListener('click', () => {
           w.ncs[parseInt(el.dataset.nc, 10)].criticidade = el.dataset.crit;
           this._paintWizardStep();
-        })
+        }),
       );
       container.querySelectorAll('[data-nc-senso]').forEach((el) =>
         el.addEventListener('change', (e) => {
           const nc = w.ncs[parseInt(el.dataset.nc, 10)];
           const s = el.dataset.ncSenso;
-          if (e.target.checked) { if (!nc.sensos.includes(s)) nc.sensos.push(s); }
-          else nc.sensos = nc.sensos.filter((x) => x !== s);
+          if (e.target.checked) {
+            if (!nc.sensos.includes(s)) nc.sensos.push(s);
+          } else nc.sensos = nc.sensos.filter((x) => x !== s);
           el.closest('.checkbox-item').classList.toggle('checked', e.target.checked);
-        })
+        }),
       );
       container.querySelectorAll('[data-nc-foto]').forEach((el) =>
         el.addEventListener('change', (e) => {
@@ -377,7 +405,7 @@ const VistoriasModule = {
             w.ncs[idx].fotos.push({ file, previewUrl: URL.createObjectURL(file) });
           });
           this._paintWizardStep();
-        })
+        }),
       );
       container.querySelectorAll('[data-del-foto]').forEach((el) =>
         el.addEventListener('click', (e) => {
@@ -385,19 +413,22 @@ const VistoriasModule = {
           const [ni, fi] = el.dataset.delFoto.split(':').map(Number);
           w.ncs[ni].fotos.splice(fi, 1);
           this._paintWizardStep();
-        })
+        }),
       );
       container.querySelectorAll('[data-ver-foto]').forEach((el) =>
         el.addEventListener('click', () => {
           const [ni, fi] = el.dataset.verFoto.split(':').map(Number);
           const fotos = w.ncs[ni].fotos.map((f) => ({ foto_url: f.previewUrl }));
           Lightbox.open(fotos, fi);
-        })
+        }),
       );
     }
 
     if (w.step === 3) {
-      Utils.qs('w-back3').addEventListener('click', () => { w.step = 2; this._paintWizard(container); });
+      Utils.qs('w-back3').addEventListener('click', () => {
+        w.step = 2;
+        this._paintWizard(container);
+      });
       Utils.qs('w-salvar').addEventListener('click', () => this._salvarVistoria());
     }
   },
@@ -454,10 +485,12 @@ const VistoriasModule = {
       if (falhas.fotos) partes.push(falhas.fotos + ' foto(s)');
       if (falhas.sensos) partes.push('os sensos de ' + falhas.sensos + ' NC(s)');
       Utils.toast(
-        'Vistoria criada, mas não foi possível salvar ' + partes.join(' e ') + ': ' +
+        'Vistoria criada, mas não foi possível salvar ' +
+          partes.join(' e ') +
+          ': ' +
           ((ultimoErro && ultimoErro.message) || 'erro desconhecido') +
           '. Abra a vistoria para tentar de novo.',
-        'erro'
+        'erro',
       );
     } else {
       Utils.toast('Vistoria criada com sucesso!');
@@ -465,9 +498,7 @@ const VistoriasModule = {
     Router.navigate('relatorios/' + vistoria.id);
   },
 
-  // =========================================================
-  // DETALHE / EDIÇÃO DE VISTORIA EXISTENTE
-  // =========================================================
+  // Detalhe / edição de vistoria existente
   _renderDetail(container, id) {
     const vistoria = VistoriasQuery.obter(id);
     if (!vistoria) {
@@ -510,7 +541,13 @@ const VistoriasModule = {
     Edicao.ligarBarra();
 
     // Auto-save dados da vistoria
-    const campos = { 'd-data': 'data', 'd-area': 'area_local', 'd-por': 'realizada_por', 'd-setor': 'setor_processo', 'd-obs': 'observacao' };
+    const campos = {
+      'd-data': 'data',
+      'd-area': 'area_local',
+      'd-por': 'realizada_por',
+      'd-setor': 'setor_processo',
+      'd-obs': 'observacao',
+    };
     Object.entries(campos).forEach(([elId, field]) => {
       Utils.qs(elId).addEventListener('change', (e) => {
         VistoriasQuery.atualizar(id, { [field]: e.target.value });
@@ -547,9 +584,11 @@ const VistoriasModule = {
     const fotos = EvidenciasQuery.listarPorNC(nc.id);
     const retorno = RetornosQuery.ultimoPorNC(nc.id);
     const fotosThumbs = fotos
-      .map((f, i) => `<div class="foto-thumb" data-ver-foto-real data-nc="${nc.id}" data-idx="${i}">
+      .map(
+        (f, i) => `<div class="foto-thumb" data-ver-foto-real data-nc="${nc.id}" data-idx="${i}">
         <img src="${f.foto_url}"><button class="foto-del" data-del-foto-real="${f.id}" aria-label="Excluir foto">${icone('x')}</button>
-      </div>`)
+      </div>`,
+      )
       .join('');
     return `
     <div class="nc-block ${this._abertas.has(nc.id) ? 'open' : ''}" data-nc-id="${nc.id}">
@@ -570,14 +609,19 @@ const VistoriasModule = {
         <div class="field" style="margin-top:14px">
           <label>Criticidade</label>
           <div class="criticidade-picker">
-            ${CRITICIDADES.map((c) => `<div class="crit-option sel-${c.toLowerCase().replace('í','i')} ${nc.criticidade === c ? 'selected' : ''}" data-crit-real="${c}">${c}</div>`).join('')}
+            ${CRITICIDADES.map((c) => `<div class="crit-option sel-${c.toLowerCase().replace('í', 'i')} ${nc.criticidade === c ? 'selected' : ''}" data-crit-real="${c}">${c}</div>`).join('')}
           </div>
         </div>
         <div class="field" style="margin-top:14px"><label>Descrição do desvio</label><textarea data-f="descricao">${Utils.escapeHtml(nc.descricao)}</textarea></div>
         <div class="field" style="margin-top:14px">
-          <label>Senso(s) 10S infringido(s)</label>
+          <label>Sensos 10S infringidos</label>
           <div class="checkbox-grid">
-            ${SensosQuery.nomes().map((s) => `<label class="checkbox-item ${sensos.includes(s) ? 'checked' : ''}"><input type="checkbox" data-senso-real="${s}" ${sensos.includes(s) ? 'checked' : ''}> ${s}</label>`).join('')}
+            ${SensosQuery.nomes()
+              .map(
+                (s) =>
+                  `<label class="checkbox-item ${sensos.includes(s) ? 'checked' : ''}"><input type="checkbox" data-senso-real="${s}" ${sensos.includes(s) ? 'checked' : ''}> ${s}</label>`,
+              )
+              .join('')}
           </div>
         </div>
         <div class="field" style="margin-top:14px">
@@ -642,7 +686,11 @@ const VistoriasModule = {
       f.rodando = false;
       if (falhou) {
         // Volta ao que o servidor realmente tem.
-        try { await window.QualidadeDB.pullAll(); } catch (e) { /* segue */ }
+        try {
+          await window.QualidadeDB.pullAll();
+        } catch (e) {
+          /* segue */
+        }
         Router.resolve();
       }
     })();
@@ -658,7 +706,7 @@ const VistoriasModule = {
         bloco.classList.toggle('open');
         if (bloco.classList.contains('open')) this._abertas.add(bloco.dataset.ncId);
         else this._abertas.delete(bloco.dataset.ncId);
-      })
+      }),
     );
 
     holder.querySelectorAll('[data-remove-nc-real]').forEach((el) =>
@@ -669,7 +717,7 @@ const VistoriasModule = {
           this._pintarNCsDetalhe(vistoriaId);
           Utils.toast('NC excluída.');
         }
-      })
+      }),
     );
 
     holder.querySelectorAll('.nc-block').forEach((block) => {
@@ -679,7 +727,7 @@ const VistoriasModule = {
         el.addEventListener('change', (e) => {
           NCQuery.atualizar(ncId, { [el.dataset.f]: e.target.value });
           Utils.toast('NC atualizada.');
-        })
+        }),
       );
 
       block.querySelectorAll('[data-crit-real]').forEach((el) =>
@@ -687,7 +735,7 @@ const VistoriasModule = {
           if (Edicao.travado() || !Auth.podeEscrever()) return;
           NCQuery.atualizar(ncId, { criticidade: el.dataset.critReal });
           this._pintarNCsDetalhe(vistoriaId);
-        })
+        }),
       );
 
       // Sensos: a tela responde na hora (marca, atualiza o cache) e a gravação confirmada
@@ -696,10 +744,12 @@ const VistoriasModule = {
       block.querySelectorAll('[data-senso-real]').forEach((el) =>
         el.addEventListener('change', (e) => {
           el.closest('.checkbox-item').classList.toggle('checked', e.target.checked);
-          const desejado = Array.from(block.querySelectorAll('[data-senso-real]:checked')).map((c) => c.dataset.sensoReal);
+          const desejado = Array.from(block.querySelectorAll('[data-senso-real]:checked')).map(
+            (c) => c.dataset.sensoReal,
+          );
           NCQuery.definirSensosLocal(ncId, desejado);
           this._sincronizarSensosEmFila(ncId, desejado);
-        })
+        }),
       );
 
       block.querySelectorAll('[data-status-real]').forEach((el) =>
@@ -707,7 +757,7 @@ const VistoriasModule = {
           NCQuery.atualizarStatus(ncId, e.target.value);
           this._pintarNCsDetalhe(vistoriaId);
           Utils.toast('Status atualizado.');
-        })
+        }),
       );
 
       const inputFoto = block.querySelector('[data-foto-real-input]');
@@ -742,14 +792,14 @@ const VistoriasModule = {
             console.error('[Qualidade10S] Falha ao excluir evidência:', err);
             Utils.toast('Não foi possível excluir a foto: ' + (err.message || 'erro desconhecido'), 'erro');
           }
-        })
+        }),
       );
 
       block.querySelectorAll('[data-ver-foto-real]').forEach((el) =>
         el.addEventListener('click', () => {
           const fotos = EvidenciasQuery.listarPorNC(ncId);
           Lightbox.open(fotos, parseInt(el.dataset.idx, 10));
-        })
+        }),
       );
 
       const btnRetorno = block.querySelector('[data-salvar-retorno]');

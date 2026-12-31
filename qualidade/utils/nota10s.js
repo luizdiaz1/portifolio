@@ -1,5 +1,4 @@
 /**
- * utils/nota10s.js
  * Cálculo da nota do prefeito (planilha "Cálculo para avaliação dos prefeitos").
  * Funções puras: recebem os dados e devolvem números, sem tocar em tela nem banco.
  *

@@ -1,16 +1,19 @@
 import { supabase } from './supabase.js';
 import { usuarioAtual } from './auth.js';
 
-const esc = (v) => String(v ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const esc = (v) =>
+  String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 
 export function renderizarAlterarSenha(containerId) {
-    const container = document.getElementById(containerId);
-    const email = usuarioAtual?.email || '';
+  const container = document.getElementById(containerId);
+  const email = usuarioAtual?.email || '';
 
-    container.innerHTML = `
+  container.innerHTML = `
         <div class="modulo-header">
             <div>
                 <span class="eyebrow">Minha conta</span>
@@ -48,50 +51,52 @@ export function renderizarAlterarSenha(containerId) {
             </form>
         </div>`;
 
-    document.getElementById('form-alterar-senha').addEventListener('submit', async (e) => {
-        e.preventDefault();
+  document.getElementById('form-alterar-senha').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-        const novaSenha = document.getElementById('senha_nova').value;
-        const confirmacao = document.getElementById('senha_confirmacao').value;
-        const btn = document.getElementById('btn-alterar-senha');
+    const novaSenha = document.getElementById('senha_nova').value;
+    const confirmacao = document.getElementById('senha_confirmacao').value;
+    const btn = document.getElementById('btn-alterar-senha');
 
-        if (novaSenha.length < 6) {
-            window.mostrarToast('A senha precisa ter pelo menos 6 caracteres.', 'warning');
-            return;
-        }
+    if (novaSenha.length < 6) {
+      window.mostrarToast('A senha precisa ter pelo menos 6 caracteres.', 'warning');
+      return;
+    }
 
-        if (novaSenha !== confirmacao) {
-            window.mostrarToast('As senhas não coincidem.', 'warning');
-            return;
-        }
+    if (novaSenha !== confirmacao) {
+      window.mostrarToast('As senhas não coincidem.', 'warning');
+      return;
+    }
 
-        btn.disabled = true;
-        btn.textContent = 'Salvando...';
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
 
-        try {
-            const { error } = await supabase.auth.updateUser({ password: novaSenha });
-            if (error) throw error;
+    try {
+      const { error } = await supabase.auth.updateUser({ password: novaSenha });
+      if (error) throw error;
 
-            // Registra a troca de senha no histórico de auditoria.
-            const { error: auditError } = await supabase.from('auditoria').insert([{
-                usuario_id: usuarioAtual?.id,
-                usuario_email: usuarioAtual?.email,
-                operacao: 'ALTERAR_SENHA',
-                tabela: 'profiles',
-                registro_id: usuarioAtual?.id,
-                descricao: 'Usuário alterou a própria senha.'
-            }]);
-            if (auditError) console.warn('Não foi possível registrar a auditoria da senha:', auditError);
+      // Registra a troca de senha no histórico de auditoria.
+      const { error: auditError } = await supabase.from('auditoria').insert([
+        {
+          usuario_id: usuarioAtual?.id,
+          usuario_email: usuarioAtual?.email,
+          operacao: 'ALTERAR_SENHA',
+          tabela: 'profiles',
+          registro_id: usuarioAtual?.id,
+          descricao: 'Usuário alterou a própria senha.',
+        },
+      ]);
+      if (auditError) console.warn('Não foi possível registrar a auditoria da senha:', auditError);
 
-            document.getElementById('senha_nova').value = '';
-            document.getElementById('senha_confirmacao').value = '';
-            window.mostrarToast('Senha alterada com sucesso.', 'success');
-        } catch (error) {
-            console.error('Erro ao alterar senha:', error);
-            window.mostrarToast(error.message || 'Não foi possível alterar a senha.', 'error');
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Salvar nova senha';
-        }
-    });
+      document.getElementById('senha_nova').value = '';
+      document.getElementById('senha_confirmacao').value = '';
+      window.mostrarToast('Senha alterada com sucesso.', 'success');
+    } catch (error) {
+      console.error('Erro ao alterar senha:', error);
+      window.mostrarToast(error.message || 'Não foi possível alterar a senha.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Salvar nova senha';
+    }
+  });
 }

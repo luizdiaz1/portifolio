@@ -1,5 +1,4 @@
 /**
- * database/queries/acompanhamentos.js
  * CRUD de "acompanhamentos" (ação / tratativa / responsável / prazo / status
  * por NC), usado na tabela "ACOMPANHAMENTO DAS AÇÕES" do relatório e no
  * módulo Acompanhamento.
@@ -7,7 +6,7 @@
 const AcompanhamentoQuery = {
   listarPorNC(ncId) {
     return Store.select('acompanhamentos', (a) => a.nc_id === ncId).sort((a, b) =>
-      a.created_at.localeCompare(b.created_at)
+      a.created_at.localeCompare(b.created_at),
     );
   },
 
@@ -17,8 +16,10 @@ const AcompanhamentoQuery = {
     return rows;
   },
 
-  /** Gera automaticamente um acompanhamento "seed" quando uma NC é criada,
-   * usando a ação corretiva recomendada, responsável e prazo já informados. */
+  /**
+   * Gera automaticamente um acompanhamento "seed" quando uma NC é criada,
+   * usando a ação corretiva recomendada, responsável e prazo já informados.
+   */
   seedDesdeNC(nc) {
     const existentes = this.listarPorNC(nc.id);
     if (existentes.length) return existentes[0];
@@ -52,9 +53,7 @@ const AcompanhamentoQuery = {
 
   /** Visão completa (NC + vistoria) para tabela do módulo Acompanhamento e do relatório. */
   listarComContexto(vistoriaId = null) {
-    let ncs = vistoriaId
-      ? NCQuery.listarPorVistoria(vistoriaId)
-      : Store.select('nao_conformidades');
+    let ncs = vistoriaId ? NCQuery.listarPorVistoria(vistoriaId) : Store.select('nao_conformidades');
     return ncs.map((nc) => {
       let acomp = this.listarPorNC(nc.id)[0];
       if (!acomp) acomp = this.seedDesdeNC(nc);

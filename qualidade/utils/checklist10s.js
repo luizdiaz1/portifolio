@@ -1,5 +1,4 @@
 /**
- * utils/checklist10s.js
  * Modelo do checklist da Auditoria 10S (perguntas dos 10 sensos) e dos pesos
  * usados no cálculo da nota do prefeito. Vem das planilhas oficiais
  * "Checklist auditoria 2ª área" e "Cálculo para avaliação dos prefeitos".
@@ -10,16 +9,23 @@
  */
 const CHECKLIST_10S = [
   {
-    senso: 1, nome: 'Utilização', japones: 'Seiri',
+    senso: 1,
+    nome: 'Utilização',
+    japones: 'Seiri',
     itens: [
-      { pergunta: 'Há materiais, documentos ou objetos desnecessários no ambiente de trabalho ou nas mesas?', invertida: true },
+      {
+        pergunta: 'Há materiais, documentos ou objetos desnecessários no ambiente de trabalho ou nas mesas?',
+        invertida: true,
+      },
       { pergunta: 'Todos os equipamentos e utensílios estão sendo utilizados?' },
       { pergunta: 'Existe local definido para descarte ou guarda temporária?' },
       { pergunta: 'Há conhecimento sobre o senso em questão por parte dos colaboradores? (entrevista)' },
     ],
   },
   {
-    senso: 2, nome: 'Organização', japones: 'Seiton',
+    senso: 2,
+    nome: 'Organização',
+    japones: 'Seiton',
     itens: [
       { pergunta: 'Postos de trabalho organizados e padronizados' },
       { pergunta: 'As áreas de trânsito estão desobstruídas?' },
@@ -28,17 +34,24 @@ const CHECKLIST_10S = [
     ],
   },
   {
-    senso: 3, nome: 'Limpeza', japones: 'Seiso',
+    senso: 3,
+    nome: 'Limpeza',
+    japones: 'Seiso',
     itens: [
       { pergunta: 'Ambiente, mobiliários e equipamentos limpos' },
       { pergunta: 'Condições adequadas das instalações (elétrica, hidráulica e civil)' },
-      { pergunta: 'A manutenção do ambiente está em dia (persianas, luzes funcionando, tapetes bem conservados, paredes limpas)' },
+      {
+        pergunta:
+          'A manutenção do ambiente está em dia (persianas, luzes funcionando, tapetes bem conservados, paredes limpas)',
+      },
       { pergunta: 'No ambiente não existe nenhum equipamento, item ou objeto precisando de reparo?' },
       { pergunta: 'Lixeiras limpas, identificadas e em bom estado' },
     ],
   },
   {
-    senso: 4, nome: 'Padronização', japones: 'Seiketsu',
+    senso: 4,
+    nome: 'Padronização',
+    japones: 'Seiketsu',
     itens: [
       { pergunta: 'Controles visuais implantados e atualizados' },
       { pergunta: 'Existem POPs definidos do setor e conhecidos pelos colaboradores?' },
@@ -46,7 +59,9 @@ const CHECKLIST_10S = [
     ],
   },
   {
-    senso: 5, nome: 'Disciplina', japones: 'Shitsuke',
+    senso: 5,
+    nome: 'Disciplina',
+    japones: 'Shitsuke',
     itens: [
       { pergunta: 'Padrões e normas do setor são conhecidos e praticados pelos colaboradores' },
       { pergunta: 'As pessoas praticam as normas de segurança?' },
@@ -55,7 +70,9 @@ const CHECKLIST_10S = [
     ],
   },
   {
-    senso: 6, nome: 'Determinação e União', japones: 'Shikari Yaro',
+    senso: 6,
+    nome: 'Determinação e União',
+    japones: 'Shikari Yaro',
     itens: [
       { pergunta: 'A equipe demonstra cooperação e respeito no ambiente de trabalho (entrevista)' },
       { pergunta: 'Há apoio mútuo entre os colaboradores para cumprimento das rotinas (entrevista)' },
@@ -65,7 +82,9 @@ const CHECKLIST_10S = [
     ],
   },
   {
-    senso: 7, nome: 'Treinamento', japones: 'Shido',
+    senso: 7,
+    nome: 'Treinamento',
+    japones: 'Shido',
     itens: [
       { pergunta: 'Há orientação clara para novos colaboradores (integração ou acompanhamento inicial)' },
       { pergunta: 'Treinamentos necessários à função foram realizados ou orientações foram repassadas' },
@@ -73,25 +92,37 @@ const CHECKLIST_10S = [
     ],
   },
   {
-    senso: 8, nome: 'Economia e Combate aos Desperdícios', japones: 'Setsuyaku',
+    senso: 8,
+    nome: 'Economia e Combate aos Desperdícios',
+    japones: 'Setsuyaku',
     itens: [
-      { pergunta: 'Os recursos do setor (papel, energia, água, materiais e equipamentos) são utilizados de forma consciente' },
+      {
+        pergunta:
+          'Os recursos do setor (papel, energia, água, materiais e equipamentos) são utilizados de forma consciente',
+      },
       { pergunta: 'Não há desperdício visível de materiais de escritório ou insumos (ex.: impressão desnecessária)' },
       { pergunta: 'Equipamentos são desligados quando não estão em uso (computadores, luzes, ar-condicionado)' },
       { pergunta: 'Há cuidado com a conservação de mobiliários, equipamentos e materiais' },
     ],
   },
   {
-    senso: 9, nome: 'Princípios Morais e Éticos', japones: 'Shisei Rinri',
+    senso: 9,
+    nome: 'Princípios Morais e Éticos',
+    japones: 'Shisei Rinri',
     itens: [
       { pergunta: 'O ambiente de trabalho demonstra respeito mútuo e comportamento profissional' },
       { pergunta: 'Não há práticas inadequadas, favorecimentos ou condutas antiéticas perceptíveis' },
-      { pergunta: 'Os prestadores de serviço atendem as exigências do programa 10 Ss (verificar quais os prestadores do setor)' },
+      {
+        pergunta:
+          'Os prestadores de serviço atendem as exigências do programa 10 Ss (verificar quais os prestadores do setor)',
+      },
       { pergunta: 'As relações interpessoais ocorrem de forma respeitosa, sem assédio ou discriminação' },
     ],
   },
   {
-    senso: 10, nome: 'Responsabilidade Social', japones: 'Sekinin Shakai',
+    senso: 10,
+    nome: 'Responsabilidade Social',
+    japones: 'Sekinin Shakai',
     aviso: 'Somente Gestão, Direção e Prestadores de Serviços são auditados neste senso.',
     itens: [],
   },

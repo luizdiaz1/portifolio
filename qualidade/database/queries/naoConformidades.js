@@ -1,12 +1,7 @@
-/**
- * database/queries/naoConformidades.js
- * CRUD de "nao_conformidades" + "nc_sensos" (10S infringidos).
- */
+/** CRUD de "nao_conformidades" + "nc_sensos" (10S infringidos). */
 const NCQuery = {
   listarPorVistoria(vistoriaId) {
-    return Store.select('nao_conformidades', (n) => n.vistoria_id === vistoriaId).sort(
-      (a, b) => a.numero - b.numero
-    );
+    return Store.select('nao_conformidades', (n) => n.vistoria_id === vistoriaId).sort((a, b) => a.numero - b.numero);
   },
 
   listarTodas(filtros = {}) {
@@ -14,12 +9,10 @@ const NCQuery = {
     if (filtros.criticidade) rows = rows.filter((n) => n.criticidade === filtros.criticidade);
     if (filtros.status) rows = rows.filter((n) => n.status === filtros.status);
     if (filtros.responsavel)
-      rows = rows.filter((n) =>
-        (n.responsavel || '').toLowerCase().includes(filtros.responsavel.toLowerCase())
-      );
+      rows = rows.filter((n) => (n.responsavel || '').toLowerCase().includes(filtros.responsavel.toLowerCase()));
     if (filtros.setor) {
       const vistoriaIds = new Set(
-        Store.select('vistorias', (v) => v.setor_processo === filtros.setor).map((v) => v.id)
+        Store.select('vistorias', (v) => v.setor_processo === filtros.setor).map((v) => v.id),
       );
       rows = rows.filter((n) => vistoriaIds.has(n.vistoria_id));
     }
@@ -100,12 +93,12 @@ const NCQuery = {
     return ok;
   },
 
-  // --- Sensos 10S ---
+  // Sensos 10S
   sensosDaNC(ncId) {
     return [...new Set(Store.select('nc_sensos', (s) => s.nc_id === ncId).map((s) => s.senso))];
   },
 
-  /** Atualiza SÓ o cache em memória (resposta imediata na tela). A gravação real é sincronizarSensos. */
+  /** Atualiza só o cache em memória (resposta imediata na tela). A gravação real é sincronizarSensos. */
   definirSensosLocal(ncId, sensos = []) {
     Store.deleteWhere('nc_sensos', (s) => s.nc_id === ncId);
     [...new Set(sensos)].forEach((senso) => {
@@ -148,7 +141,13 @@ const NCQuery = {
     const remover = (atuais || []).filter((row) => !desejados.has(row.senso));
     if (remover.length) {
       // Uma única chamada para todos, em vez de uma ida ao servidor por senso.
-      const { error } = await db.client.from('nc_sensos').delete().in('id', remover.map((r) => r.id));
+      const { error } = await db.client
+        .from('nc_sensos')
+        .delete()
+        .in(
+          'id',
+          remover.map((r) => r.id),
+        );
       if (error) throw error;
     }
 
@@ -175,7 +174,7 @@ const NCQuery = {
     return this.sensosDaNC(ncId);
   },
 
-  // --- Indicadores agregados de uma vistoria ---
+  // Indicadores agregados de uma vistoria
   resumoVistoria(vistoriaId) {
     const ncs = this.listarPorVistoria(vistoriaId);
     ncs.forEach((n) => this.aplicarAtraso(n));

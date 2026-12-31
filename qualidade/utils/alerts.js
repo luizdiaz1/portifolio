@@ -1,5 +1,4 @@
 /**
- * utils/alerts.js
  * Calcula a "Central de Alertas" do sistema a partir dos dados atuais:
  * NC crítica, prazo próximo, prazo vencido, NC atrasada,
  * retorno pendente e eficácia ainda não verificada.
@@ -13,9 +12,7 @@ const AlertsEngine = {
 
     ncs.forEach((nc) => {
       const vistoria = Store.getById('vistorias', nc.vistoria_id);
-      const contexto = vistoria
-        ? `${vistoria.area_local} • ${Utils.formatarData(vistoria.data)}`
-        : '';
+      const contexto = vistoria ? `${vistoria.area_local} • ${Utils.formatarData(vistoria.data)}` : '';
 
       if (nc.criticidade === 'Crítica' && nc.status !== 'Concluída') {
         alertas.push({

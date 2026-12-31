@@ -1,27 +1,10 @@
-/**
- * assets/js/db.js
- * ---------------------------------------------------------
- * Adaptador de persistência local (localStorage).
- * Simula as tabelas do schema Supabase (database/sql/schema.sql)
- * para que o sistema funcione totalmente offline/local até a
- * conexão com o Supabase ser ativada (database/supabase.js).
- *
- * Cada "tabela" é uma chave no localStorage contendo um array
- * de objetos JSON. As funções abaixo replicam operações CRUD
- * básicas (select / insert / update / delete) com a mesma
- * semântica que as queries reais teriam.
- * ---------------------------------------------------------
+/*
+ * Persistência em localStorage, com as mesmas operações das consultas ao Supabase.
+ * Cada tabela é uma chave com um array de objetos.
  */
 
 const STORAGE_PREFIX = 'q10s_';
-const TABLES = [
-  'vistorias',
-  'nao_conformidades',
-  'nc_sensos',
-  'evidencias',
-  'acompanhamentos',
-  'retornos',
-];
+const TABLES = ['vistorias', 'nao_conformidades', 'nc_sensos', 'evidencias', 'acompanhamentos', 'retornos'];
 
 function _key(table) {
   return STORAGE_PREFIX + table;
