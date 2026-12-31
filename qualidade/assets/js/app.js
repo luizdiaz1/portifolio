@@ -4,29 +4,29 @@
  */
 
 const NAV_ITEMS = [
-  { route: 'dashboard', icon: 'layout-dashboard', label: 'Painel' },
-  { route: 'vistorias', icon: 'clipboard-list', grupo: 'Vistorias', label: 'Vistorias' },
+  { route: 'dashboard', icon: 'layout-dashboard', label: 'Fila' },
   { route: 'nao-conformidades', icon: 'triangle-alert', label: 'Não conformidades' },
-  { route: 'acompanhamento', icon: 'target', label: 'Acompanhamento' },
-  { route: 'evidencias', icon: 'image', label: 'Evidências' },
-  { route: 'relatorios', icon: 'file-text', label: 'Relatórios' },
-  { route: 'auditorias-10s', icon: 'list-checks', grupo: 'Programa 10S', label: 'Auditorias 10S' },
+  { route: 'vistorias', icon: 'clipboard-list', label: 'Vistorias' },
+  { route: 'acompanhamento', icon: 'target', label: 'Ações corretivas' },
+  { route: 'evidencias', icon: 'image', label: 'Fotos' },
+  { route: 'auditorias-10s', icon: 'list-checks', label: 'Auditorias 10S' },
   { route: 'alertas', icon: 'bell', label: 'Alertas', badgeKey: 'total' },
-  { route: 'usuarios', icon: 'users', grupo: 'Administração', label: 'Usuários', adminOnly: true },
-  { route: 'auditoria', icon: 'history', label: 'Log de atividades', adminOnly: true },
+  { route: 'relatorios', icon: 'file-text', label: 'Relatórios' },
+  { route: 'usuarios', icon: 'users', label: 'Usuários', adminOnly: true },
+  { route: 'auditoria', icon: 'history', label: 'Atividades', adminOnly: true },
 ];
 
 const TITLES = {
-  dashboard: ['Painel', ''],
+  dashboard: ['Para corrigir', ''],
   vistorias: ['Vistorias', 'Inspeções feitas em cada área'],
   'nao-conformidades': ['Não conformidades', 'De todas as vistorias'],
-  acompanhamento: ['Acompanhamento', 'Ações corretivas em andamento'],
-  evidencias: ['Evidências', 'Fotos cadastradas em todas as vistorias'],
+  acompanhamento: ['Ações corretivas', 'Andamento de cada correção'],
+  evidencias: ['Fotos', 'Evidências de todas as vistorias'],
   relatorios: ['Relatórios', 'Para ver, imprimir ou compartilhar'],
   alertas: ['Alertas', 'Críticas em aberto e prazos vencidos'],
   usuarios: ['Usuários', 'Cadastro de usuários e perfis de acesso'],
   'auditorias-10s': ['Auditorias 10S', 'Checklist dos 10 sensos, plano de ação e nota do prefeito'],
-  auditoria: ['Log de atividades', 'Registro de acessos e alterações feitas no sistema'],
+  auditoria: ['Atividades', 'Registro de acessos e alterações feitas no sistema'],
 };
 
 const Router = {
@@ -65,6 +65,7 @@ const Router = {
     this.current = { route, params };
     Edicao.sincronizar(route, params);
     this._updateNav(route);
+    document.body.dataset.tela = route;
     this._updateTopbar(route, params);
     const container = Utils.qs('view-root');
     container.innerHTML = '';
@@ -107,8 +108,7 @@ const Router = {
       .map((item) => {
         const active = route === item.route ? 'active' : '';
         const badge = item.badgeKey && alertCount > 0 ? `<span class="nav-badge">${alertCount}</span>` : '';
-        const grupo = item.grupo ? `<div class="nav-grupo">${item.grupo}</div>` : '';
-        return `${grupo}<div class="nav-item ${active}" data-route="${item.route}">
+        return `<div class="nav-item ${active}" data-route="${item.route}">
         <span class="nav-icon">${icone(item.icon)}</span>
         <span>${item.label}</span>
         ${badge}

@@ -46,8 +46,6 @@ export async function renderizarDashboard(containerId) {
 
   let mesAberto = meses[meses.length - 1];
   let motoristaAberto = null;
-  let extratoInteiro = false;
-  const LINHAS_DO_EXTRATO = 6;
 
   function resumoDoMes(mes) {
     const doMes = servicos.filter((s) => String(s.data_servico).startsWith(mes) && s.status !== 'Cancelado');
@@ -82,8 +80,6 @@ export async function renderizarDashboard(containerId) {
     };
   }
 
-  const valorDe = (s) => Number(s.status === 'Finalizado' ? s.valor_final : comissaoDe(s));
-
   // Semanas de domingo a sábado, dentro do mês
   function semanaDe(dia) {
     const [ano, numero] = mesAberto.split('-').map(Number);
@@ -91,37 +87,7 @@ export async function renderizarDashboard(containerId) {
   }
   const diaDe = (s) => Number(String(s.data_servico).slice(8, 10));
 
-  function semanasHtml(itens) {
-    const [ano, numero] = mesAberto.split('-').map(Number);
-    const total = new Date(ano, numero, 0).getDate();
-    const semanas = [];
-    for (let dia = 1; dia <= total; dia += 1) {
-      const n = semanaDe(dia);
-      semanas[n] = semanas[n] || { de: dia, itens: [] };
-      semanas[n].ate = dia;
-    }
-    itens.forEach((s) => semanas[semanaDe(diaDe(s))].itens.push(s));
-    const somaDe = (lista) => lista.reduce((n, s) => n + valorDe(s), 0);
-    const maior = Math.max(...semanas.map((s) => somaDe(s.itens)), 1);
-    return semanas
-      .map((semana, i) => {
-        const partes = [
-          ['aberto', semana.itens.filter((s) => s.status === 'Em andamento')],
-          ['pendente', semana.itens.filter((s) => s.status === 'Finalizado' && s.entregas_realizadas !== true)],
-          ['feito', semana.itens.filter((s) => s.status === 'Finalizado' && s.entregas_realizadas === true)],
-        ].filter(([, lista]) => lista.length);
-        const valor = somaDe(semana.itens);
-        const periodo = semana.de === semana.ate ? `${semana.de}` : `${semana.de} a ${semana.ate}`;
-        return `<li><button type="button" data-semana="${i}" aria-pressed="false" aria-label="Dias ${periodo}: ${formatarMoeda(valor)}, ${plural(semana.itens.length, 'serviço', 'serviços')}"${semana.itens.length ? '' : ' disabled'}>
-          <strong>${Math.round(valor).toLocaleString('pt-BR')}</strong>
-          ${partes.map(([tipo, lista]) => `<i class="${tipo}" style="height:${Math.max(4, Math.round((somaDe(lista) / maior) * 150))}px"></i>`).join('')}
-          <span>${periodo}</span>
-        </button></li>`;
-      })
-      .join('');
-  }
-
-  function linhaServico(s, i) {
+  function lancamento(s, saldo) {
     const fechado = s.status === 'Finalizado';
     const nota = !fechado
       ? 'Em andamento, bônus a apurar'
@@ -130,49 +96,65 @@ export async function renderizarDashboard(containerId) {
         : s.houve_reclamacao
           ? 'Com reclamação'
           : '';
-    return `<tr data-semana="${semanaDe(diaDe(s))}"${!extratoInteiro && i >= LINHAS_DO_EXTRATO ? ' hidden' : ''}>
+    return `<tr>
       <td>${diaMes(s.data_servico)}</td>
-      <td><button type="button" class="ac-texto" onclick="window.navegarPara('detalhe_servico','${s.id}')">${esc(s.descricao || s.codigo_servico || 'Serviço')}</button>${nota ? `<small>${nota}</small>` : ''}</td>
+      <td><button type="button" class="ex-servico" onclick="window.navegarPara('detalhe_servico','${s.id}')">${esc(s.descricao || s.codigo_servico || 'Serviço')}</button>${nota ? `<small>${nota}</small>` : ''}</td>
       <td>${semCifra(s.valor_base)}</td>
       <td>${semCifra(comissaoDe(s))}</td>
-      <td>${fechado ? `${semCifra(s.valor_bonus)}<small>${String(s.bonus_percentual ?? 0).replace('.', ',')}%</small>` : ''}</td>
-      <td>${semCifra(fechado ? s.valor_final : comissaoDe(s))}</td>
+      <td>${fechado ? semCifra(s.valor_bonus) : ''}</td>
+      <td>${semCifra(saldo)}</td>
     </tr>`;
+  }
+
+  // Lançamentos em ordem de data, separados por semana, com o saldo somado linha a linha
+  function lancamentosHtml(itens) {
+    const emOrdem = [...itens].sort((a, b) => String(a.data_servico).localeCompare(String(b.data_servico)));
+    const [ano, numero] = mesAberto.split('-').map(Number);
+    const ultimoDia = new Date(ano, numero, 0).getDate();
+    const inicio = new Date(ano, numero - 1, 1).getDay();
+    let saldo = 0;
+    let semanaAtual = -1;
+    return emOrdem
+      .map((s) => {
+        const semana = semanaDe(diaDe(s));
+        saldo += comissaoDe(s) + (s.status === 'Finalizado' ? Number(s.valor_bonus || 0) : 0);
+        let titulo = '';
+        if (semana !== semanaAtual) {
+          semanaAtual = semana;
+          const de = Math.max(1, semana * 7 - inicio + 1);
+          const ate = Math.min(ultimoDia, semana * 7 - inicio + 7);
+          titulo = `<tr class="ex-semana"><th colspan="6" scope="rowgroup">${de === ate ? `Dia ${de}` : `De ${de} a ${ate}`}</th></tr>`;
+        }
+        return titulo + lancamento(s, saldo);
+      })
+      .join('');
   }
 
   function extratoHtml(r) {
     const cadastro = String(r.motorista.observacoes || '');
     const placa = cadastro.match(/Placa:\s*([^|\n]+)/)?.[1]?.trim();
     const modelo = cadastro.match(/Modelo:\s*([^|\n]+)/)?.[1]?.trim();
-    const itens = [...r.itens].sort((a, b) => String(a.data_servico).localeCompare(String(b.data_servico)));
     return `
-      <div class="ac-resumo">
-        <div class="ac-valores">
-          <h3>${esc(r.motorista.nome)}</h3>
-          <p>${[modelo, placa && `placa ${placa}`, r.motorista.telefone].filter(Boolean).map(esc).join(', ')}</p>
-          <strong class="ac-total">${formatarMoeda(r.total)}</strong>
-          <dl>
-            <div><dt>Comissão</dt><dd>${formatarMoeda(r.comissao)}</dd></div>
-            <div><dt>Bônus</dt><dd>${formatarMoeda(r.bonus)}</dd></div>
-          </dl>
-          <div class="ac-acoes">
-            <button type="button" class="btn-primary" onclick="window.navegarPara('calculadora_salario')">Separar por quinzena</button>
-            <button type="button" class="btn-outline" onclick="window.navegarPara('perfil_agregado','${r.motorista.id}')">Abrir ficha</button>
-          </div>
-        </div>
+      <header class="ex-topo">
         <div>
-          <h4>Por semana, em reais</h4>
-          <ol class="ac-semanas">${semanasHtml(r.itens)}</ol>
-          <p class="ac-legenda"><span><i class="feito"></i>Feito</span><span><i class="pendente"></i>Entrega pendente</span><span><i class="aberto"></i>Em andamento</span></p>
+          <h2>${esc(r.motorista.nome)}</h2>
+          <p>${[modelo, placa && `placa ${placa}`, r.motorista.telefone].filter(Boolean).map(esc).join(', ')}</p>
         </div>
-      </div>
-      <div class="ac-rolagem"><table class="ac-extrato">
-        <thead><tr><th>Dia</th><th>Serviço</th><th>Valor base</th><th>Comissão 2,5%</th><th>Bônus</th><th>A receber</th></tr></thead>
-        <tbody>${itens.map(linhaServico).join('')}</tbody>
+        <div class="ex-acoes">
+          <button type="button" class="btn-outline" onclick="window.navegarPara('perfil_agregado','${r.motorista.id}')">Abrir ficha</button>
+          <button type="button" class="btn-primary" onclick="window.navegarPara('calculadora_salario')">Separar por quinzena</button>
+        </div>
+      </header>
+      <dl class="ex-conta">
+        <div><dt>Comissão</dt><dd>${formatarMoeda(r.comissao)}</dd></div>
+        <div><dt>Bônus</dt><dd>${formatarMoeda(r.bonus)}</dd></div>
+        <div class="ex-total"><dt>Total a pagar</dt><dd>${formatarMoeda(r.total)}</dd></div>
+      </dl>
+      <table class="extrato">
+        <thead><tr><th>Dia</th><th>Serviço</th><th>Valor base</th><th>Comissão 2,5%</th><th>Bônus</th><th>Saldo</th></tr></thead>
+        <tbody>${lancamentosHtml(r.itens)}</tbody>
         <tfoot><tr><th scope="row" colspan="2">${plural(r.itens.length, 'serviço no mês', 'serviços no mês')}</th><td>${semCifra(r.base)}</td><td>${semCifra(r.comissao)}</td><td>${semCifra(r.bonus)}</td><td>${semCifra(r.total)}</td></tr></tfoot>
-      </table></div>
-      ${itens.length > LINHAS_DO_EXTRATO && !extratoInteiro ? `<button type="button" class="ac-texto" data-extrato-inteiro>Mostrar os ${itens.length} serviços</button>` : ''}
-`;
+      </table>`;
   }
 
   function desenharAcerto() {
@@ -180,34 +162,39 @@ export async function renderizarDashboard(containerId) {
     if (!resumo.some((r) => r.motorista.id === motoristaAberto)) motoristaAberto = resumo[0]?.motorista.id;
     const conferir = conferenciaDoMes();
     const conferencias = [
-      ['andamento', 'Em andamento', 'sem bônus apurado'],
-      ['pendentes', 'Entregas pendentes', 'conferir antes de pagar'],
-      ['reclamacoes', 'Reclamações', 'reduzem o bônus'],
+      ['pendentes', 'Entregas pendentes'],
+      ['andamento', 'Serviços em andamento'],
+      ['reclamacoes', 'Reclamações'],
     ];
     document.getElementById('acerto').innerHTML = `
-      <div class="ac-numeros">
-        <div><span>Total a pagar</span><strong>${formatarMoeda(resumo.reduce((n, r) => n + r.total, 0))}</strong><small>${plural(resumo.length, 'motorista', 'motoristas')}</small></div>
-        ${conferencias
-          .map(
-            ([tipo, nome, nota]) =>
-              `<button type="button" onclick="window.abrirTimelineDashboard('${tipo}')"><span>${nome}</span><strong>${conferir[tipo].length}</strong><small>${nota}</small></button>`,
-          )
-          .join('')}
-      </div>
-      <div class="ac">
-        <nav class="ac-lista" aria-label="Motoristas do mês">
-          <h3>A pagar</h3>
+      <aside class="ex-lado">
+        <label class="ex-mes"><span>Mês do acerto</span>
+          <select onchange="window.trocarMesDaFolha(this.value)">${[...meses]
+            .reverse()
+            .map((m) => `<option value="${m}"${m === mesAberto ? ' selected' : ''}>${nomeMes(m)}</option>`)
+            .join('')}</select>
+        </label>
+        <nav class="ex-motoristas" aria-label="Motoristas do mês">
           ${resumo
             .map(
               (r) => `<button type="button" data-motorista="${r.motorista.id}" aria-current="${r.motorista.id === motoristaAberto}">
-              <b>${esc(r.motorista.nome)}</b><strong>${semCifra(r.total)}</strong>
-              <span>${plural(r.itens.length, 'serviço', 'serviços')}${r.abertos ? `, ${r.abertos} em andamento` : ''}</span>
+              <span>${esc(r.motorista.nome)}</span><b>${semCifra(r.total)}</b>
             </button>`,
             )
             .join('')}
+          <p><span>Total do mês</span><b>${semCifra(resumo.reduce((n, r) => n + r.total, 0))}</b></p>
         </nav>
-        <article class="ac-folha">${extratoHtml(resumo.find((r) => r.motorista.id === motoristaAberto))}</article>
-      </div>`;
+        <div class="ex-conferir">
+          <h3>Conferir antes de pagar</h3>
+          ${conferencias
+            .map(
+              ([tipo, nome]) =>
+                `<button type="button" onclick="window.abrirTimelineDashboard('${tipo}')"><span>${nome}</span><b>${conferir[tipo].length}</b></button>`,
+            )
+            .join('')}
+        </div>
+      </aside>
+      <article class="ex-folha">${extratoHtml(resumo.find((r) => r.motorista.id === motoristaAberto))}</article>`;
   }
 
   window.trocarMesDaFolha = function (mes) {
@@ -278,42 +265,16 @@ export async function renderizarDashboard(containerId) {
     };
   };
 
-  container.innerHTML = `
-    <div class="modulo-header ac-topo">
-      <h2>Acerto do mês</h2>
-      ${
-        meses.length
-          ? `<label>Mês <select onchange="window.trocarMesDaFolha(this.value)">${[...meses]
-              .reverse()
-              .map((m) => `<option value="${m}">${nomeMes(m)}</option>`)
-              .join('')}</select></label>`
-          : ''
-      }
-    </div>
-    <div id="acerto">${meses.length ? '' : '<p>O acerto aparece depois do primeiro serviço cadastrado.</p>'}</div>`;
+  container.innerHTML = `<div id="acerto">${meses.length ? '' : '<p>O acerto aparece depois do primeiro serviço cadastrado.</p>'}</div>`;
   if (!meses.length) return;
 
   desenharAcerto();
   document.getElementById('acerto').addEventListener('click', (e) => {
-    if (e.target.closest('[data-extrato-inteiro]')) {
-      extratoInteiro = true;
-      desenharAcerto();
-      return;
-    }
-    const semana = e.target.closest('button[data-semana]');
-    if (semana) {
-      const marcar = semana.getAttribute('aria-pressed') !== 'true';
-      document.querySelectorAll('.ac-semanas button').forEach((b) => b.setAttribute('aria-pressed', String(marcar && b === semana)));
-      document.querySelectorAll('.ac-extrato tr[data-semana]').forEach((linha, i) => {
-        linha.hidden = marcar ? linha.dataset.semana !== semana.dataset.semana : !extratoInteiro && i >= LINHAS_DO_EXTRATO;
-      });
-      return;
-    }
     const botao = e.target.closest('[data-motorista]');
     if (!botao) return;
     motoristaAberto = botao.dataset.motorista;
-    extratoInteiro = false;
     desenharAcerto();
-    if (window.innerWidth < 900) document.querySelector('.ac-folha').scrollIntoView({ block: 'start' });
+    if (window.innerWidth < 900) document.querySelector('.ex-folha').scrollIntoView({ block: 'start' });
+    else document.querySelector(`[data-motorista="${motoristaAberto}"]`).focus();
   });
 }

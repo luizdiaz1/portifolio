@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&display=swap">
     <link rel="stylesheet" href="assets/css/tema.css" media="screen">
     <link rel="stylesheet" href="assets/css/painel.css" media="screen">
     <script src="assets/js/icones.js"></script>
@@ -21,49 +21,31 @@
     <div id="app-container-wrapper" style="display: none;">
         <div class="layout">
             <header class="cabeca">
-                <div class="cabeca-marca">
-                    <i data-icone="truck"></i>
-                    <h1>Agregados <span>Fretes e CIOT</span></h1>
-                </div>
+                <h1>Agregados</h1>
                 <button id="btn-menu" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
                 <nav class="menu" id="main-menu" aria-label="Navegação principal">
-                    <div>
-                        <a href="#" data-module="dashboard" class="active"><i data-icone="wallet"></i>Acerto do mês</a>
-                    </div>
-                    <div>
-                        <h2>Serviços</h2>
-                        <a href="#" data-module="listagem"><i data-icone="clipboard"></i>Serviços</a>
-                        <a href="#" data-module="servicos" class="acao-gestor"><i data-icone="plus"></i>Novo serviço</a>
-                        <a href="#" data-module="ciots"><i data-icone="file"></i>CIOTs</a>
-                        <a href="#" data-module="ocorrencias"><i data-icone="triangle-alert"></i>Ocorrências</a>
-                    </div>
-                    <div>
-                        <h2>Motoristas</h2>
-                        <a href="#" data-module="agregados_lista"><i data-icone="users"></i>Motoristas</a>
-                        <a href="#" data-module="cadastrar_agregado" class="acao-gestor"><i data-icone="user-plus"></i>Cadastrar motorista</a>
-                    </div>
-                    <div>
-                        <h2>Pagamento</h2>
-                        <a href="#" data-module="calculadora_salario"><i data-icone="calendar"></i>Quinzenas</a>
-                        <a href="#" data-module="relatorios"><i data-icone="chart"></i>Relatórios</a>
-                    </div>
-                    <div data-role="gestor">
-                        <h2>Sistema</h2>
-                        <a href="#" data-module="auditoria" data-role="gestor"><i data-icone="history"></i>Auditoria</a>
-                    </div>
+                    <a href="#" data-module="dashboard" class="active">Acerto</a>
+                    <a href="#" data-module="listagem">Serviços</a>
+                    <a href="#" data-module="ciots">CIOTs</a>
+                    <a href="#" data-module="ocorrencias">Ocorrências</a>
+                    <a href="#" data-module="agregados_lista">Motoristas</a>
+                    <a href="#" data-module="calculadora_salario">Quinzenas</a>
+                    <a href="#" data-module="relatorios">Relatórios</a>
+                    <a href="#" data-module="auditoria" data-role="gestor">Auditoria</a>
+                    <a href="#" data-module="servicos" class="acao-gestor menu-novo">Novo serviço</a>
                 </nav>
                 <div class="cabeca-conta">
-                    <span id="usuario-logado"></span>
-                    <div>
+                    <button id="btn-conta" type="button" aria-expanded="false" aria-controls="conta-lista"><span id="usuario-logado"></span></button>
+                    <div id="conta-lista">
                         <a href="#" data-module="alterar_senha">Alterar senha</a>
                         <button id="btn-theme-toggle" type="button">Tema claro</button>
                         <button id="btn-logout" type="button">Sair</button>
                     </div>
-                    <div data-selo></div>
                 </div>
             </header>
             <main class="main-content">
                 <div id="app-container"></div>
+                <div data-selo></div>
             </main>
         </div>
     </div>

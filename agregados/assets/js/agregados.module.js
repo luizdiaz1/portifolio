@@ -14,7 +14,7 @@ export async function renderizarListaAgregados(containerId) {
   }
 
   container.innerHTML = `
-        <div class="modulo-header"><h2>Motoristas</h2></div>
+        <div class="modulo-header"><h2>Motoristas</h2><button type="button" class="btn-primary acao-gestor" onclick="window.navegarPara('cadastrar_agregado')">Cadastrar motorista</button></div>
         <div class="table-container">
             <table>
                 <thead><tr><th>Nome</th><th>Contato e placa</th><th>Status</th><th>Ação</th></tr></thead>
@@ -43,6 +43,7 @@ export async function renderizarListaAgregados(containerId) {
             </table>
         </div>
     `;
+  window.aplicarPermissoes();
 }
 
 // C (CREATE) e U (UPDATE) - Formulário Híbrido

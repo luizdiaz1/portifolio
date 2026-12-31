@@ -58,12 +58,12 @@ window.navegarPara = function (modulo, param = null) {
   const container = document.getElementById(APP_CONTAINER);
   container.innerHTML = '<div style="padding: 24px; color: var(--text-muted);">Carregando dados…</div>';
 
+  document.body.dataset.tela = modulo;
   document.querySelectorAll('.menu a').forEach((l) => l.classList.remove('active'));
   const menuRef = modulo === 'editar_agregado' ? 'cadastrar_agregado' : modulo;
   const linkAtivo = document.querySelector(`.menu a[data-module="${menuRef}"]`);
   if (linkAtivo) {
     linkAtivo.classList.add('active');
-    linkAtivo.scrollIntoView({ block: 'nearest' });
   }
 
   switch (modulo) {
@@ -160,7 +160,18 @@ async function iniciarAplicacao() {
       botaoMenu.setAttribute('aria-expanded', String(aberto));
     };
     botaoMenu.addEventListener('click', () => abrirMenu(!cabeca.classList.contains('aberta')));
+    const botaoConta = document.getElementById('btn-conta');
+    const abrirConta = (aberta) => botaoConta.setAttribute('aria-expanded', String(aberta));
+    botaoConta.addEventListener('click', () => abrirConta(botaoConta.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.cabeca-conta')) abrirConta(false);
+    });
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && botaoConta.getAttribute('aria-expanded') === 'true') {
+        abrirConta(false);
+        botaoConta.focus();
+        return;
+      }
       if (e.key !== 'Escape' || !cabeca.classList.contains('aberta')) return;
       abrirMenu(false);
       botaoMenu.focus();
@@ -170,6 +181,7 @@ async function iniciarAplicacao() {
       if (!link) return;
       e.preventDefault();
       abrirMenu(false);
+      abrirConta(false);
       window.navegarPara(link.getAttribute('data-module'));
       window.scrollTo(0, 0);
     });

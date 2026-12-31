@@ -4255,6 +4255,7 @@ function renderMonitor() {
       <div class="gg-corpo">
         ${!can('write') ? `<div class="readonly-note">${icon('shield')}<span>Seu perfil permite apenas consultar as informações.</span></div>` : ''}
         <main class="main">${renderTab()}</main>
+        <div data-selo></div>
       </div>
       <div class="nav-scrim" data-nav-close></div>
       ${bottomNav()}
@@ -4264,63 +4265,47 @@ function renderMonitor() {
   bindMonitor();
 }
 function menuHtml(ocorrenciasAbertas, usuario, perfil) {
-  const grupos = [
-    ['', [['painel', 'home', 'Início']]],
-    [
-      'Operação',
-      [
-        ['movimentacoes', 'route', 'Rotas'],
-        ['manutencao', 'wrench', 'Manutenção'],
-        ['ocorrencias', 'alert', 'Ocorrências'],
-      ],
-    ],
-    [
-      'Frota',
-      [
-        ['veiculos', 'car', 'Veículos'],
-        ['motoristas', 'user', 'Condutores'],
-        ['clientes', 'pin', 'Clientes'],
-      ],
-    ],
-    [
-      'Consultas',
-      [
-        ['historico', 'clock', 'Histórico'],
-        ['dashboard', 'chart', 'Uso da frota'],
-        ['relatorios', 'file', 'Relatórios'],
-      ],
-    ],
+  const abas = [
+    ['painel', 'home', 'Quadro'],
+    ['movimentacoes', 'route', 'Rotas'],
+    ['veiculos', 'car', 'Veículos'],
+    ['motoristas', 'user', 'Condutores'],
+    ['clientes', 'pin', 'Clientes'],
+    ['manutencao', 'wrench', 'Manutenção'],
+    ['ocorrencias', 'alert', 'Ocorrências'],
   ];
-  if (can('admin'))
-    grupos.push([
-      'Administração',
-      [
-        ['usuarios', 'users', 'Usuários'],
-        ['auditoria', 'shield', 'Auditoria'],
-      ],
-    ]);
+  const outras = [
+    ['historico', 'clock', 'Histórico'],
+    ['dashboard', 'chart', 'Uso da frota'],
+    ['relatorios', 'file', 'Relatórios'],
+  ];
+  if (can('admin')) outras.push(['usuarios', 'users', 'Usuários'], ['auditoria', 'shield', 'Auditoria']);
   const itemHtml = ([id, ico, nome]) => {
     const ativo = state.tab === id;
     const aviso = id === 'ocorrencias' && ocorrenciasAbertas ? `<b>${ocorrenciasAbertas}</b>` : '';
     return `<button type="button" class="mn-item ${ativo ? 'ativo' : ''}" data-tab="${id}" ${ativo ? 'aria-current="page"' : ''}>${icon(ico)}<span>${nome}</span>${aviso}</button>`;
   };
-  return `<aside class="menu-lateral">
-    <div class="mn-marca"><i>${icon('car')}</i><p><b>Passeio</b><span>Frota comercial</span></p></div>
+  const escondida = outras.find(([id]) => id === state.tab);
+  return `<header class="faixa">
+    <div class="mn-marca">${icon('car')}<b>Passeio</b></div>
     <button class="gg-icone mn-fechar" type="button" data-nav-close aria-label="Fechar menu">${icon('x')}</button>
     <nav aria-label="Navegação principal">
-      ${grupos.map(([nome, itens]) => `<div class="mn-grupo">${nome ? `<h2>${nome}</h2>` : ''}${itens.map(itemHtml).join('')}</div>`).join('')}
+      ${abas.map(itemHtml).join('')}
+      <div class="mn-outras">
+        <button type="button" class="mn-abrir ${escondida ? 'ativo' : ''}" data-abrir-outras aria-expanded="false">${escondida ? escondida[2] : 'Consultas'}${icon('chevron')}</button>
+        <div class="mn-lista">${outras.map(itemHtml).join('')}</div>
+      </div>
     </nav>
     <div class="mn-conta">
       <p><b>${escapeHtml(usuario)}</b><span>${escapeHtml(perfil || 'Administrador')}</span></p>
       <button class="gg-icone" type="button" data-theme-toggle aria-label="${themeToggleLabel()}" title="${themeToggleLabel()}">${icon(state.theme === 'light' ? 'moon' : 'sun')}</button>
       <button class="gg-icone" type="button" data-monitor-logout aria-label="Sair do controle" title="Sair do controle">${icon('logout')}</button>
     </div>
-    <div data-selo></div>
-  </aside>`;
+  </header>`;
 }
 function bottomNav() {
   const items = [
-    ['painel', 'home', 'Início'],
+    ['painel', 'home', 'Quadro'],
     ['veiculos', 'car', 'Veículos'],
     ['movimentacoes', 'route', 'Rotas'],
     ['ocorrencias', 'alert', 'Ocorrências'],
@@ -4854,47 +4839,54 @@ function visitasHtml(m) {
   if (!proxima) return `${feitas} ${feitas === 1 ? 'cliente visitado' : 'clientes visitados'}, sem próximo destino`;
   return `Indo para ${escapeHtml(proxima.cliente_nome)}${feitas ? `, ${feitas} já ${feitas === 1 ? 'visitado' : 'visitados'}` : ''}`;
 }
-function linhaCarroHtml({ modelo, titulo, detalhe, nota, acoes }) {
-  return `<li>
-    ${fotoCarroHtml(modelo)}
-    <div class="cr-texto"><b>${titulo}</b><span>${detalhe}</span></div>
-    <div class="cr-nota">${nota}</div>
-    <div class="cr-acoes">${acoes}</div>
+function placaHtml(placa) {
+  return `<span class="placa">${escapeHtml(placa || 'Sem placa')}</span>`;
+}
+function cartaoCarroHtml({ v, titulo, detalhe, nota, acoes, saida }) {
+  const foto = fotoCarroHtml(v.modelo);
+  return `<li class="qd-carro">
+    ${saida ? `<button type="button" class="qd-foto" data-open-manual="${v.id}" aria-label="Registrar saída de ${escapeHtml(v.modelo)}, placa ${escapeHtml(v.placa)}">${foto}</button>` : `<div class="qd-foto">${foto}</div>`}
+    ${placaHtml(v.placa)}
+    <h3>${titulo}</h3>
+    ${detalhe ? `<p>${detalhe}</p>` : ''}
+    ${nota ? `<p class="qd-nota">${nota}</p>` : ''}
+    ${acoes ? `<div class="qd-acoes">${acoes}</div>` : ''}
   </li>`;
 }
-function carrosNaRuaHtml(abertos) {
-  if (!abertos.length) return '<p class="gg-vazio">Nenhum carro na rua. As saídas registradas aparecem aqui.</p>';
-  return `<ul class="cr-lista">${abertos
-    .map((m) => {
-      const minutos = Math.max(0, Math.round((Date.now() - new Date(m.saida_at)) / 60000));
-      return linhaCarroHtml({
-        modelo: m.modelo,
-        titulo: escapeHtml(m.motorista || 'Sem condutor'),
-        detalhe: `${escapeHtml(m.modelo || '')}, ${escapeHtml(m.placa)}`,
-        nota: `<b>${visitasHtml(m)}</b><span>Saiu às ${timeBR(m.saida_at)}, há ${formatDuration(minutos)}</span>`,
-        acoes: `<button type="button" class="btn quieto" data-route-details="${m.id}">Ver rota</button>${can('write') ? `<button type="button" class="btn" data-return-manual="${m.id}">Registrar entrega</button>` : ''}`,
-      });
-    })
-    .join('')}</ul>`;
+function cartaoNaRua(m) {
+  const minutos = Math.max(0, Math.round((Date.now() - new Date(m.saida_at)) / 60000));
+  return cartaoCarroHtml({
+    v: m,
+    titulo: escapeHtml(m.motorista || 'Sem condutor'),
+    detalhe: visitasHtml(m),
+    nota: `${escapeHtml(m.modelo || '')}, saiu às ${timeBR(m.saida_at)}, há ${formatDuration(minutos)}`,
+    acoes: `${can('write') ? `<button type="button" class="btn" data-return-manual="${m.id}">Registrar entrega</button>` : ''}<button type="button" class="btn quieto" data-route-details="${m.id}">Ver rota</button>`,
+  });
 }
-function carrosNaGaragemHtml(veiculos) {
-  const parados = veiculos
-    .map((v) => ({ v, livre: vehicleStatus(v) === 'disponivel' }))
-    .filter(({ v }) => vehicleStatus(v) !== 'em_uso')
-    .sort((a, b) => b.livre - a.livre);
-  return `<ul class="cr-lista curta">${parados
-    .map(({ v, livre }) => {
-      const servico = (state.maintenances || []).find((m) => m.veiculo_id === v.id && MAINT_ACTIVE.includes(m.status));
-      const volta = servico?.previsao_conclusao ? `, volta ${dateOnlyBR(servico.previsao_conclusao)}` : '';
-      return linhaCarroHtml({
-        modelo: v.modelo,
-        titulo: escapeHtml(v.modelo),
-        detalhe: escapeHtml(v.placa),
-        nota: livre ? '' : `<b class="na-oficina">Em manutenção</b><span>${escapeHtml(servico?.tipo || 'Serviço')}${volta}</span>`,
-        acoes: livre && can('write') ? `<button type="button" class="btn quieto" data-open-manual="${v.id}">Registrar saída</button>` : '',
-      });
-    })
-    .join('')}</ul>`;
+function cartaoNaGaragem(v) {
+  const saida = can('write');
+  return cartaoCarroHtml({
+    v,
+    saida,
+    titulo: escapeHtml(v.modelo),
+    acoes: saida ? `<button type="button" class="btn" data-open-manual="${v.id}">Registrar saída</button>` : '',
+  });
+}
+function cartaoParado(v) {
+  const servico = (state.maintenances || []).find((m) => m.veiculo_id === v.id && MAINT_ACTIVE.includes(m.status));
+  return cartaoCarroHtml({
+    v,
+    titulo: escapeHtml(v.modelo),
+    detalhe: servico ? escapeHtml(servico.tipo || 'Serviço') : 'Fora de uso',
+    nota: servico?.previsao_conclusao ? `Volta prevista para ${dateOnlyBR(servico.previsao_conclusao)}` : '',
+    acoes: '<button type="button" class="btn quieto" data-tab="manutencao">Ver manutenção</button>',
+  });
+}
+function colunaHtml(classe, nome, cartoes, vazio) {
+  return `<section class="qd-coluna ${classe}">
+    <h2>${nome} <span>${cartoes.length}</span></h2>
+    ${cartoes.length ? `<ul>${cartoes.join('')}</ul>` : `<p class="gg-vazio">${vazio}</p>`}
+  </section>`;
 }
 function paraResolver() {
   const itens = (state.occurrences || [])
@@ -4925,11 +4917,9 @@ function paraResolver() {
 function tabDashboard() {
   const veiculos = state.vehicles || [];
   const naRua = state.movements.filter((m) => m.status === 'em_uso');
-  const quantos = (situacao) => veiculos.filter((v) => vehicleStatus(v) === situacao).length;
+  const livres = veiculos.filter((v) => vehicleStatus(v) === 'disponivel');
+  const parados = veiculos.filter((v) => !['disponivel', 'em_uso'].includes(vehicleStatus(v)));
   const pendencias = paraResolver();
-  const ocorrencias = getMetrics().occurrences;
-  const urgentes = pendencias.filter((p) => p.tab === 'ocorrencias' && !p.peso).length;
-  const parados = quantos('manutencao');
   const acoes = can('write')
     ? `<details class="mais-acoes"><summary class="btn">Mais ações</summary><div>
         <button type="button" data-new-occurrence>Registrar ocorrência</button>
@@ -4940,39 +4930,26 @@ function tabDashboard() {
     : '';
 
   return `
-    ${hero('Início', '', acoes)}
-    <div class="grid-cards">
-      ${kpiCard({ icon: 'car', label: 'Na rua', value: naRua.length, sub: `de ${veiculos.length} veículos`, tab: 'movimentacoes' })}
-      ${kpiCard({ icon: 'check', label: 'Disponíveis', value: quantos('disponivel'), sub: 'prontos para sair', tab: 'veiculos' })}
-      ${kpiCard({ icon: 'wrench', label: 'Em manutenção', value: parados, sub: parados === 1 ? 'veículo parado' : 'veículos parados', tab: 'manutencao' })}
-      ${kpiCard({ icon: 'alert', label: 'Ocorrências abertas', value: ocorrencias, sub: urgentes ? `${urgentes} de prioridade alta` : 'nenhuma urgente', tab: 'ocorrencias' })}
+    ${hero('Onde está cada carro', '', acoes)}
+    <div class="qd">
+      ${colunaHtml('garagem', 'Na garagem', livres.map(cartaoNaGaragem), 'Nenhum carro livre agora.')}
+      ${colunaHtml('rua', 'Na rua', naRua.map(cartaoNaRua), 'Nenhum carro na rua. As saídas aparecem aqui.')}
+      ${colunaHtml('oficina', 'Na oficina', parados.map(cartaoParado), 'Nenhum carro parado.')}
     </div>
-
-    <section class="panel">
-      <div class="panel-title"><h3>Na rua agora</h3></div>
-      ${carrosNaRuaHtml(naRua)}
-    </section>
-
-    <div class="in-dupla">
-      <section class="panel">
-        <div class="panel-title"><h3>Na garagem</h3></div>
-        ${carrosNaGaragemHtml(veiculos)}
-      </section>
-      <section class="panel">
-        <div class="panel-title"><h3>Para resolver</h3></div>
-        ${
-          pendencias.length
-            ? `<ul class="in-pendencias">${pendencias
-                .slice(0, 5)
-                .map(
-                  (p) =>
-                    `<li><button type="button" data-tab="${p.tab}"><span><b>${escapeHtml(p.titulo)}</b><small>${escapeHtml(p.detalhe)}</small></span><em class="${p.peso ? '' : 'urgente'}">${escapeHtml(p.nota)}</em></button></li>`,
-                )
-                .join('')}</ul>`
-            : '<p class="gg-vazio">Nenhuma pendência no momento.</p>'
-        }
-      </section>
-    </div>
+    ${
+      pendencias.length
+        ? `<section class="qd-pendencias">
+      <h2>Para resolver</h2>
+      <ul>${pendencias
+        .slice(0, 6)
+        .map(
+          (p) =>
+            `<li><button type="button" data-tab="${p.tab}"><b>${escapeHtml(p.titulo)}</b><span>${escapeHtml(p.detalhe)}</span><em class="${p.peso ? '' : 'urgente'}">${escapeHtml(p.nota)}</em></button></li>`,
+        )
+        .join('')}</ul>
+    </section>`
+        : ''
+    }
     <p class="gg-creditos">Fotos dos modelos: ${window
       .creditosDasFotos()
       .map((f) => `<a href="${escapeHtml(f.pagina)}" target="_blank" rel="noopener">${f.modelo}, ${escapeHtml(f.autor)}, ${f.licenca}</a>`)
@@ -6727,8 +6704,20 @@ document.addEventListener('click', (ev) => {
 
 init();
 
-// Menu "Mais ações": fecha com Esc ou ao tocar fora
+// "Mais ações" e "Consultas": fecham com Esc ou ao tocar fora
+function fecharConsultas() {
+  const botao = document.querySelector('[data-abrir-outras][aria-expanded="true"]');
+  botao?.setAttribute('aria-expanded', 'false');
+  return botao;
+}
+document.addEventListener('click', (e) => {
+  const botao = e.target.closest('[data-abrir-outras]');
+  const estavaAberto = botao?.getAttribute('aria-expanded') === 'true';
+  fecharConsultas();
+  if (botao && !estavaAberto) botao.setAttribute('aria-expanded', 'true');
+});
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') fecharConsultas()?.focus();
   const menu = e.key === 'Escape' && document.querySelector('.mais-acoes[open]');
   if (!menu) return;
   menu.open = false;

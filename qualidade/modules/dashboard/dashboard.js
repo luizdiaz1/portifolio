@@ -1,58 +1,130 @@
 const DashboardModule = {
+  _filtro: 'abertas',
+  _aberto: null,
+
   render(container) {
-    const vistorias = VistoriasQuery.listar();
     const ncs = NCQuery.listarTodas();
     const dias = (nc) => Utils.diasAte(nc.prazo) ?? 9999;
     const abertas = ncs.filter((n) => n.status !== 'Concluída').sort((a, b) => dias(a) - dias(b));
-    const vencidas = abertas.filter((n) => dias(n) < 0).length;
-    const criticas = abertas.filter((n) => n.criticidade === 'Crítica').length;
-    const numero = (rota, nome, valor, nota) =>
-      `<button type="button" class="kpi-card" data-ir="${rota}"><span class="kpi-label">${nome}</span><strong class="kpi-value">${valor}</strong><small>${nota}</small></button>`;
+    const listas = {
+      abertas,
+      vencidas: abertas.filter((n) => dias(n) < 0),
+      resolvidas: ncs.filter((n) => n.status === 'Concluída').sort((a, b) => dias(b) - dias(a)),
+    };
+    const lista = listas[this._filtro];
+    const caso = lista.find((n) => n.id === this._aberto) || lista[0];
+    const filtro = (id, nome) =>
+      `<button type="button" data-filtro="${id}" aria-pressed="${this._filtro === id}">${nome} <b>${listas[id].length}</b></button>`;
 
-    container.innerHTML = `<div class="pq">
-      <div class="kpi-grid">
-        ${numero('nao-conformidades', 'Em aberto', abertas.length, `de ${ncs.length} não conformidades`)}
-        ${numero('acompanhamento', 'Fora do prazo', vencidas, vencidas ? 'precisam de correção' : 'tudo em dia')}
-        ${numero('alertas', 'Críticas', criticas, 'ainda sem correção')}
-        ${numero('vistorias', 'Vistorias', vistorias.length, 'realizadas')}
-      </div>
-
-      <section class="card">
-        <div class="pq-topo"><h2>Para corrigir primeiro</h2><a href="#/nao-conformidades">Ver todas</a></div>
-        <ul class="pq-fila">${this._fila(abertas)}</ul>
+    container.innerHTML = `<div class="fc">
+      <section class="fc-fila" aria-label="Fila de não conformidades">
+        <h1>Para corrigir</h1>
+        <div class="fc-filtros" role="group" aria-label="Mostrar">
+          ${filtro('abertas', 'Em aberto')}${filtro('vencidas', 'Vencidas')}${filtro('resolvidas', 'Resolvidas')}
+        </div>
+        <ul>${lista.map((nc) => this._itemDaFila(nc, nc === caso)).join('') || '<li class="fc-vazio">Nada por aqui.</li>'}</ul>
       </section>
-
-      <div class="pq-dupla">
-        <section class="card">
-          <div class="pq-topo">
-            <h2>Onde se repete</h2>
-            <div class="pq-modo" role="group" aria-label="Agrupar por">
-              <button type="button" data-modo="setor" aria-pressed="true">Setor</button>
-              <button type="button" data-modo="senso" aria-pressed="false">Senso</button>
-            </div>
-          </div>
-          <ul class="pq-barras" id="pqBarras">${this._barras(ncs, 'setor')}</ul>
-          <p class="pq-legenda"><i class="aberta"></i>Em aberto <i class="resolvida"></i>Resolvidas</p>
-        </section>
-        <section class="card">
-          <div class="pq-topo"><h2>Últimas vistorias</h2><a href="#/vistorias">Ver todas</a></div>
-          <ul class="pq-vistorias">${vistorias.slice(0, 5).map((v) => this._linhaVistoria(v)).join('')}</ul>
-        </section>
-      </div>
-      <p class="pq-creditos">Fotos públicas, sem relação com a empresa fictícia: ${Object.values(window.DEMO_FOTOS || {}).map((f) => `<a href="${Utils.escapeHtml(f.pagina)}" target="_blank" rel="noopener">${Utils.escapeHtml(f.autor)}, ${f.licenca}</a>`).join('; ')}.</p>
+      <article class="fc-caso" tabindex="-1">${caso ? this._casoHtml(caso, ncs) : '<p class="fc-vazio">Nenhum caso nesta lista.</p>'}</article>
     </div>`;
+    this._ligar(container, ncs, caso);
+  },
 
-    const barras = container.querySelector('#pqBarras');
-    container.querySelector('.pq').addEventListener('click', (e) => {
-      const alvo = e.target.closest('[data-ir], [data-goto-vistoria]');
-      if (alvo) Router.navigate(alvo.dataset.ir || 'vistorias/' + alvo.dataset.gotoVistoria);
-    });
-    container.querySelectorAll('[data-modo]').forEach((botao) => {
-      botao.addEventListener('click', () => {
+  _ligar(container, ncs, caso) {
+    const tela = container.querySelector('.fc');
+    const fila = container.querySelector('.fc-fila');
+    fila.scrollTop = this._rolagem || 0;
+    fila.addEventListener('scroll', () => (this._rolagem = fila.scrollTop));
+
+    tela.addEventListener('click', (e) => {
+      const botao = e.target.closest('button');
+      if (!botao) return;
+      const { filtro, caso: id, status, foto, modo, vistoria } = botao.dataset;
+      if (filtro) {
+        this._filtro = filtro;
+        this._aberto = null;
+        this._rolagem = 0;
+        this.render(container);
+        container.querySelector(`[data-filtro="${filtro}"]`).focus();
+      } else if (id) {
+        this._aberto = id;
+        this.render(container);
+        container.querySelector('.fc').classList.add('vendo-caso');
+        const noCelular = window.matchMedia('(max-width: 720px)').matches;
+        if (noCelular) container.querySelector('.fc-caso').focus({ preventScroll: true });
+        else container.querySelector(`[data-caso="${id}"]`).focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      } else if (status) {
+        NCQuery.atualizarStatus(caso.id, status);
+        Utils.toast(status === 'Concluída' ? 'Caso resolvido.' : 'Correção iniciada.');
+        if (status === 'Concluída') this._aberto = null;
+        this.render(container);
+      } else if (foto) {
+        Lightbox.open(EvidenciasQuery.listarPorNC(caso.id), Number(foto));
+      } else if (vistoria) {
+        Router.navigate('vistorias/' + vistoria);
+      } else if (modo) {
         container.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b === botao)));
-        barras.innerHTML = this._barras(ncs, botao.dataset.modo);
-      });
+        container.querySelector('.fc-barras').innerHTML = this._barras(ncs, modo);
+      } else if (botao.classList.contains('fc-voltar')) {
+        tela.classList.remove('vendo-caso');
+        container.querySelector(`[data-caso="${caso.id}"]`)?.focus();
+      }
     });
+  },
+
+  _itemDaFila(nc, atual) {
+    const prazo = this._prazo(nc);
+    return `<li><button type="button" data-caso="${nc.id}" aria-current="${atual}">
+      <b>${Utils.escapeHtml(nc.descricao || 'Sem descrição')}</b>
+      <span>${Utils.escapeHtml(nc.area_local || this._area(nc))}</span>
+      <em class="${prazo.classe}">${prazo.texto}</em>
+    </button></li>`;
+  },
+
+  _casoHtml(nc, ncs) {
+    const fotos = EvidenciasQuery.listarPorNC(nc.id);
+    const prazo = this._prazo(nc);
+    const texto = (v) => Utils.escapeHtml(v || 'Não informado');
+    const botaoFoto = (f, i) =>
+      `<button type="button" data-foto="${i}" aria-label="Ampliar foto ${i + 1}"><img src="${Utils.escapeHtml(f.foto_url)}" alt="Foto ${i + 1} do caso"></button>`;
+    const escreve = Auth.podeEscrever() && nc.status !== 'Concluída';
+    return `
+      <button type="button" class="fc-voltar">${icone('chevron-left')}Voltar para a fila</button>
+      <div class="fc-fotos">${fotos.map(botaoFoto).join('') || '<p>Sem foto</p>'}</div>
+      <div class="fc-corpo">
+        <div class="fc-texto">
+          <h2>${texto(nc.descricao)}</h2>
+          <h3>O que fazer</h3>
+          <p>${texto(nc.acao_corretiva)}</p>
+          <h3>Se nada for feito</h3>
+          <p>${texto(nc.impacto_risco)}</p>
+          <div class="fc-acoes">
+            ${escreve ? '<button type="button" class="btn btn-primary" data-status="Concluída">Marcar como resolvido</button>' : ''}
+            ${escreve && nc.status === 'Pendente' ? '<button type="button" class="btn btn-ghost" data-status="Em andamento">Iniciar correção</button>' : ''}
+            <button type="button" class="btn btn-ghost" data-vistoria="${nc.vistoria_id}">Abrir vistoria</button>
+          </div>
+        </div>
+        <dl class="fc-ficha">
+          <div class="${prazo.classe}"><dt>Prazo</dt><dd>${prazo.texto}<small>${nc.prazo ? Utils.formatarData(nc.prazo) : ''}</small></dd></div>
+          <div><dt>Responsável</dt><dd>${texto(nc.responsavel)}</dd></div>
+          <div><dt>Local</dt><dd>${Utils.escapeHtml(nc.area_local || this._area(nc))}</dd></div>
+          <div><dt>Situação</dt><dd>${texto(nc.status)}</dd></div>
+          <div><dt>Criticidade</dt><dd>${texto(nc.criticidade)}</dd></div>
+          <div><dt>Sensos</dt><dd>${texto(NCQuery.sensosDaNC(nc.id).join(', '))}</dd></div>
+        </dl>
+      </div>
+      <section class="fc-repete">
+        <div class="fc-repete-topo">
+          <h2>Onde se repete</h2>
+          <div class="fc-filtros" role="group" aria-label="Agrupar por">
+            <button type="button" data-modo="setor" aria-pressed="true">Setor</button>
+            <button type="button" data-modo="senso" aria-pressed="false">Senso</button>
+          </div>
+        </div>
+        <ul class="fc-barras">${this._barras(ncs, 'setor')}</ul>
+        <p class="pq-legenda"><i class="aberta"></i>Em aberto <i class="resolvida"></i>Resolvidas</p>
+      </section>
+      <p class="pq-creditos">Fotos públicas, sem relação com a empresa fictícia: ${Object.values(window.DEMO_FOTOS || {}).map((f) => `<a href="${Utils.escapeHtml(f.pagina)}" target="_blank" rel="noopener">${Utils.escapeHtml(f.autor)}, ${f.licenca}</a>`).join('; ')}.</p>`;
   },
 
   renderAlertasFull(container) {
@@ -111,31 +183,6 @@ const DashboardModule = {
     if (dias < 0) return { texto: `Venceu há ${-dias} ${dias === -1 ? 'dia' : 'dias'}`, classe: 'vencido' };
     if (dias === 0) return { texto: 'Vence hoje', classe: 'vencido' };
     return { texto: `Vence em ${dias} ${dias === 1 ? 'dia' : 'dias'}`, classe: '' };
-  },
-
-  _fila(ncs) {
-    if (!ncs.length) return '<li class="pq-vazio">Nada em aberto. A próxima vistoria aparece aqui.</li>';
-    return ncs
-      .slice(0, 5)
-      .map((nc) => {
-        const foto = EvidenciasQuery.listarPorNC(nc.id)[0]?.foto_url;
-        const prazo = this._prazo(nc);
-        return `<li><button type="button" data-goto-vistoria="${nc.vistoria_id}">
-          ${foto ? `<img src="${Utils.escapeHtml(foto)}" alt="" loading="lazy">` : '<i class="pq-semfoto">Sem foto</i>'}
-          <span class="pq-caso"><b>${Utils.escapeHtml(nc.descricao || 'Sem descrição')}</b><small>${Utils.escapeHtml(nc.area_local || this._area(nc))}, com ${Utils.escapeHtml(nc.responsavel || 'ninguém ainda')}</small></span>
-          <span class="tag ${prazo.classe}">${prazo.texto}</span>
-        </button></li>`;
-      })
-      .join('');
-  },
-
-  _linhaVistoria(v) {
-    const { total } = NCQuery.resumoVistoria(v.id);
-    return `<li><button type="button" data-goto-vistoria="${v.id}">
-      <span>${Utils.formatarData(v.data)}</span>
-      <b>${Utils.escapeHtml(v.area_local)}</b>
-      <span>${total} ${total === 1 ? 'caso' : 'casos'}</span>
-    </button></li>`;
   },
 
   _listaAlertas(alertas) {

@@ -1,7 +1,7 @@
 // No celular cada linha da tabela vira um bloco, com o nome da coluna acima do valor.
 (function () {
   function rotular() {
-    document.querySelectorAll('#app-container table:not(.ac-extrato)').forEach(function (tabela) {
+    document.querySelectorAll('#app-container table:not(.extrato)').forEach(function (tabela) {
       var titulos = Array.from(tabela.querySelectorAll('thead th'), function (th) {
         return th.textContent.trim();
       });
